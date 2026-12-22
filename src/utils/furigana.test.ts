@@ -19,6 +19,7 @@ function assertScenarioFuriganaClean(scn: GuestScenario) {
       texts.push(choice.textJa);
       if (choice.guestReplyJa) texts.push(choice.guestReplyJa);
       if (choice.recommendedJa) texts.push(choice.recommendedJa);
+      if (choice.mistakeExplanationJa) texts.push(choice.mistakeExplanationJa);
     }
   }
   for (const kp of scn.keyPhrases) {

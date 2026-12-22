@@ -774,3 +774,53 @@ export function selectGuestProfileFromPool(options: {
   const picked = shuffleChoices(candidates, rng)[0] || basePool[0];
   return { profile: picked, poolExhausted };
 }
+
+export interface BackgroundOccupantProfiles {
+  room203: GuestProfile;
+  room304: GuestProfile;
+  room502: GuestProfile;
+}
+
+/**
+ * Picks 3 background PMS occupant profiles (203 JP male, 304 foreign, 502 JP female)
+ * from the 34-guest pool that do not overlap any excluded active shift guest names.
+ */
+export function selectBackgroundOccupants(
+  excludeGuestNames: string[] = []
+): BackgroundOccupantProfiles {
+  const excluded = new Set(
+    excludeGuestNames.map((name) => name.trim().toLowerCase()).filter(Boolean)
+  );
+  const isExcluded = (profile: GuestProfile) => {
+    const baseName = profile.guestName.replace(/\s*\([^)]*\)\s*/, '').trim().toLowerCase();
+    return (
+      excluded.has(profile.id.toLowerCase()) ||
+      excluded.has(profile.guestName.toLowerCase()) ||
+      excluded.has(profile.romajiFull.toLowerCase()) ||
+      excluded.has(baseName)
+    );
+  };
+
+  const jpMales = JAPANESE_GUEST_POOL.filter((p) => p.gender === 'male');
+  const jpFemales = JAPANESE_GUEST_POOL.filter((p) => p.gender === 'female');
+
+  const room203 =
+    jpMales.find((p) => !isExcluded(p)) ??
+    JAPANESE_GUEST_POOL.find((p) => !isExcluded(p)) ??
+    jpMales[0];
+  const room304 =
+    FOREIGN_GUEST_POOL.find((p) => !isExcluded(p) && p.id !== room203.id) ??
+    ALL_GUEST_PROFILES.find((p) => !isExcluded(p) && p.id !== room203.id) ??
+    FOREIGN_GUEST_POOL[0];
+  const room502 =
+    jpFemales.find(
+      (p) => !isExcluded(p) && p.id !== room203.id && p.id !== room304.id
+    ) ??
+    ALL_GUEST_PROFILES.find(
+      (p) => !isExcluded(p) && p.id !== room203.id && p.id !== room304.id
+    ) ??
+    jpFemales[0];
+
+  return { room203, room304, room502 };
+}
+

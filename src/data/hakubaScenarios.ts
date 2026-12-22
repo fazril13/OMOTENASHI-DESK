@@ -23,16 +23,16 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
     titleJa: '予約相談[よやくそうだん]・ツイン比較[ひかく]（朝食付[ちょうしょくつ]き）',
     titleId: 'Reservasi: Perbandingan Twin vs. Classic Twin (Tanpa Deposit)',
     category: 'walkin',
-    guestName: '高橋 誠 (Takahashi Makoto)',
-    guestNameRuby: '高橋[たかはし] 誠[まこと]',
+    guestName: '{guest_name}',
+    guestNameRuby: '{guest_name}',
     archetype: 'salaryman',
     preferredPayment: 'Card',
     memoSummaryId:
       'Tamu membandingkan Twin Bedroom (¥60,000/mlm) vs Classic Twin (¥80,000/mlm, 禁煙 + Sarapan), lalu memilih Classic Twin 2 malam (¥160,000, Tanpa Deposit, Kartu) & konfirmasi jam tiba.',
     document: {
       docType: 'DriverLicense',
-      holderName: 'TAKAHASHI MAKOTO',
-      holderNameRuby: '高橋[たかはし] 誠[まこと]',
+      holderName: '{guest_name}',
+      holderNameRuby: '{guest_name}',
       documentNumber: 'JP-6102-8834',
       nationality: 'Japan',
       expiryDate: '2029-08-15',
@@ -56,7 +56,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
         stepRole: 'opening',
         waitFor: 'dialogue',
         guestLineJa:
-          'すみません、アルプスホテル白馬[はくば]で2泊[はく]したいのですが、ツインとクラシックツインの違いは何ですか？',
+          'すみません、アルプスホテル白馬[はくば]で2泊[はく]したいのですが、ツインとクラシックツインの違[ちが]いは何[なに]ですか？',
         guestLineId:
           'Permisi, saya ingin memesan kamar 2 malam di Alps Hotel Hakuba. Apa bedanya Twin dan Classic Twin?',
         expression: 'neutral',
@@ -64,7 +64,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
           {
             id: 'hk1-keigo',
             textJa:
-              'ツインは6万円[まんえん]、禁煙[きんえん]・朝食付[ちょうしょくつ]きクラシックは8万円[まんえん]でございます。',
+              'ツインは60,000円[えん]、禁煙[きんえん]・朝食付[ちょうしょくつ]きクラシックツインは80,000円[えん]でございます。',
             textId:
               'Twin tarifnya ¥60,000, sedangkan Classic (Non-Smoking + Sarapan) ¥80,000.',
             isCorrect: true,
@@ -79,7 +79,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
           {
             id: 'hk1-baito',
             textJa:
-              'ツインの方[ほう]6万円[まんえん]、クラシックの方[ほう]8万円[まんえん]になりますがよろしかったですか。',
+              'ツインは6万円[まんえん]、クラシックは8万円[まんえん]になりますがよろしかったですか。',
             textId:
               'Bagian Twin menjadi ¥60,000, lalu Classic menjadi ¥80,000, apakah oke tadi?',
             isCorrect: false,
@@ -93,7 +93,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             mistakeExplanationId:
               '[Baito Keigo] Pengulangan "〜の方", "〜になります", dan lupa menjelaskan fasilitas pembedanya (禁煙・朝食付き).',
             recommendedJa:
-              'クラシックツインは禁煙[きんえん]・ご朝食付[ちょうしょくつ]きで8万円[まんえん]でございます。',
+              'ツインは60,000円[えん]、禁煙[きんえん]・朝食付[ちょうしょくつ]きクラシックツインは80,000円[えん]でございます。',
             recommendedId:
               'Classic Twin adalah kamar Non-Smoking dengan sarapan seharga ¥80,000.',
           },
@@ -114,7 +114,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             mistakeExplanationId:
               '[Salah Sonkeigo] "お召し上がりになられます" adalah bentuk hormat untuk tamu makan, bukan staf ("私が").',
             recommendedJa:
-              'クラシックツインは禁煙[きんえん]・ご朝食付[ちょうしょくつ]きで8万円[まんえん]でございます。',
+              'ツインは60,000円[えん]、禁煙[きんえん]・朝食付[ちょうしょくつ]きクラシックツインは80,000円[えん]でございます。',
             recommendedId:
               'Classic Twin Non-Smoking termasuk sarapan adalah ¥80,000.',
           },
@@ -146,25 +146,6 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
               'Ya, ini SIM saya. Jadi totalnya berapa untuk 2 malam?',
           },
           {
-            id: 'hk1b-baito',
-            textJa:
-              '了解[りょうかい]です！登録[とうろく]の方[ほう]、免許証[めんきょしょう]とか見[み]せてもらえます？',
-            textId:
-              'Siap! Bagian daftarnya boleh lihat SIM atau semacamnya?',
-            isCorrect: false,
-            quality: 'baito_keigo',
-            reputationDelta: -8,
-            reactionExpression: 'confused',
-            guestReplyJa:
-              'はい、こちら免許証[めんきょしょう]です。合計[ごうけい]はおいくらですか？',
-            guestReplyId: 'Ya, ini SIM saya. Totalnya berapa ya?',
-            mistakeExplanationId:
-              '[Terlalu Kasual] "了解です" dan "免許証とか" tidak cocok untuk front desk hotel.',
-            recommendedJa:
-              'ご登録[とうろく]のため身分証明書[みぶんしょうめいしょ]を拝見[はいけん]できますでしょうか。',
-            recommendedId: 'Bolehkah saya melihat kartu identitas Anda?',
-          },
-          {
             id: 'hk1b-sop',
             textJa:
               'お名前[なまえ]だけで十分[じゅうぶん]ですので、身分証[みぶんしょう]の確認[かくにん]は不要[ふよう]でございます。',
@@ -179,7 +160,26 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             mistakeExplanationId:
               '[SOP Verifikasi ID] Verifikasi kartu identitas tamu di 本人確認 wajib dilakukan untuk registrasi reservasi baru.',
             recommendedJa:
-              'ご登録[とうろく]のため身分証明書[みぶんしょうめいしょ]を拝見[はいけん]できますでしょうか。',
+              'かしこまりました。ご登録[とうろく]のため身分証明書[みぶんしょうめいしょ]を拝見[はいけん]できますでしょうか。',
+            recommendedId: 'Bolehkah saya melihat kartu identitas Anda?',
+          },
+          {
+            id: 'hk1b-baito',
+            textJa:
+              '了解[りょうかい]です！登録[とうろく]で免許証[めんきょしょう]とか見[み]せてもらえます？',
+            textId:
+              'Siap! Bagian daftarnya boleh lihat SIM atau semacamnya?',
+            isCorrect: false,
+            quality: 'baito_keigo',
+            reputationDelta: -8,
+            reactionExpression: 'confused',
+            guestReplyJa:
+              'はい、こちら免許証[めんきょしょう]です。合計[ごうけい]はおいくらですか？',
+            guestReplyId: 'Ya, ini SIM saya. Totalnya berapa ya?',
+            mistakeExplanationId:
+              '[Terlalu Kasual] "了解です" dan "免許証とか" tidak cocok untuk front desk hotel.',
+            recommendedJa:
+              'かしこまりました。ご登録[とうろく]のため身分証明書[みぶんしょうめいしょ]を拝見[はいけん]できますでしょうか。',
             recommendedId: 'Bolehkah saya melihat kartu identitas Anda?',
           },
         ],
@@ -197,7 +197,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
           {
             id: 'hk1c-keigo',
             textJa:
-              '1泊[ぱく]8万円[まんえん]で2泊[はく]合計[ごうけい]160,000円[えん]でございます。保証金[ほしょうきん]は不要[ふよう]です。',
+              '1泊[ぱく]80,000円[えん]で2泊[はく]合計[ごうけい]160,000円[えん]でございます。保証金[ほしょうきん]は不要[ふよう]です。',
             textId:
               '¥80,000/malam jadi total 2 malam ¥160,000. Tanpa deposit.',
             isCorrect: true,
@@ -212,7 +212,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
           {
             id: 'hk1c-math',
             textJa:
-              '1泊[ぱく]8万円[まんえん]ですので、2泊[はく]で合計[ごうけい]140,000円[えん]でございます。',
+              '1泊[ぱく]80,000円[えん]ですので、2泊[はく]で合計[ごうけい]140,000円[えん]でございます。',
             textId:
               'Classic Twin ¥80,000/malam, jadi total 2 malam adalah ¥140,000.',
             isCorrect: false,
@@ -226,13 +226,13 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             mistakeExplanationId:
               '[Salah Hitung Tagihan] 2 malam × ¥80,000 = ¥160,000, bukan ¥140,000!',
             recommendedJa:
-              '1泊[ぱく]80,000円[えん]で2泊[はく]合計[ごうけい]160,000円[えん]でございます。',
+              '1泊[ぱく]80,000円[えん]で2泊[はく]合計[ごうけい]160,000円[えん]でございます。保証金[ほしょうきん]は不要[ふよう]です。',
             recommendedId: 'Tarif ¥80,000/malam, jadi 2 malam totalnya ¥160,000.',
           },
           {
             id: 'hk1c-baito',
             textJa:
-              'クラシックの方[ほう]、160,000円[えん]になりますがよろしかったでしょうか。',
+              'クラシックは160,000円[えん]になりますがよろしかったでしょうか。',
             textId:
               'Bagian Classic Twin-nya menjadi ¥160,000, apakah oke tadi?',
             isCorrect: false,
@@ -245,7 +245,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             mistakeExplanationId:
               '[Baito Keigo] "〜の方", "〜になります", dan "〜よろしかったでしょうか" tidak cocok di meja reservasi hotel.',
             recommendedJa:
-              '2泊[はく]で合計[ごうけい]160,000円[えん]でございます。',
+              '1泊[ぱく]80,000円[えん]で2泊[はく]合計[ごうけい]160,000円[えん]でございます。保証金[ほしょうきん]は不要[ふよう]です。',
             recommendedId: 'Totalnya untuk 2 malam adalah ¥160,000.',
           },
         ],
@@ -255,7 +255,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
         stepRole: 'calculation',
         waitFor: 'dialogue',
         guestLineJa:
-          '当日[とうじつ]の到着[とうちゃく]予定[よてい]と支払[しはら]い方法[ほうほう]もお伝[つた]えした方[ほう]がいいですか？',
+          '当日[とうじつ]の到着予定[とうちゃくよてい]と支払[しはら]い方法[ほうほう]もお伝[つた]えした方[ほう]がいいですか？',
         guestLineId:
           'Apakah saya perlu menginformasikan perkiraan jam tiba dan metode pembayaran juga?',
         expression: 'neutral',
@@ -278,7 +278,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
           {
             id: 'hk1c2-baito',
             textJa:
-              '到着[とうちゃく]は何時[なんじ]頃[ごろ]になります？カードの方[ほう]で大丈夫[だいじょうぶ]ですか？',
+              '到着[とうちゃく]は何時頃[なんじごろ]になります？カードで大丈夫[だいじょうぶ]ですか？',
             textId: 'Tiba kira-kira jam berapa? Bagian kartunya aman kok kan?',
             isCorrect: false,
             quality: 'baito_keigo',
@@ -290,7 +290,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             mistakeExplanationId:
               '[Baito Keigo] "〜になります" dan "カードの方で大丈夫" kurang sopan.',
             recommendedJa:
-              'ご到着[とうちゃく]予定[よてい]時刻[じこく]とお支払[しはら]い方法[ほうほう]をお伺[うかが]いできますでしょうか。',
+              'はい、ご到着[とうちゃく]予定[よてい]時刻[じこく]とお支払[しはら]い方法[ほうほう]をお伺[うかが]いできますでしょうか。',
             recommendedId:
               'Bolehkah saya mencatat perkiraan jam tiba dan metode pembayaran Anda?',
           },
@@ -309,7 +309,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             mistakeExplanationId:
               '[Salah Subjek] Tamu yang tiba; jangan pakai "私どもが" bersama "ご到着なさいます".',
             recommendedJa:
-              'ご到着[とうちゃく]予定[よてい]時刻[じこく]をお伺[うかが]いできますでしょうか。',
+              'はい、ご到着[とうちゃく]予定[よてい]時刻[じこく]とお支払[しはら]い方法[ほうほう]をお伺[うかが]いできますでしょうか。',
             recommendedId: 'Bolehkah saya tanyakan perkiraan jam kedatangan Anda?',
           },
         ],
@@ -339,7 +339,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
         guestWaitingCueOnly: true,
         waitFor: 'dialogue',
         guestLineJa:
-          '（クラシックツイン予約[よやく]の控[ひか]えと到着[とうちゃく]案内[あんない]を待[ま]っている…）',
+          '（クラシックツイン予約[よやく]の控[ひか]えと到着案内[とうちゃくあんない]を待[ま]っている…）',
         guestLineId:
           'Menunggu staf menyerahkan bukti reservasi Classic Twin dan menutup konfirmasi pemesanan...',
         expression: 'neutral',
@@ -362,7 +362,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
           {
             id: 'hk1e-baito',
             textJa:
-              '予約[よやく]の方[ほう]、登録[とうろく]になりました！当日[とうじつ]よろしくお願[ねが]いします。',
+              '予約[よやく]は登録[とうろく]になりました！当日[とうじつ]よろしくお願[ねが]いします。',
             textId:
               'Bagian reservasinya sudah menjadi terdaftar! Mohon kerja samanya nanti.',
             isCorrect: false,
@@ -375,14 +375,14 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             mistakeExplanationId:
               '[Baito Keigo] "予約の方" dan "〜になります" terdengar seperti kasir toko, bukan reservasi hotel resmi.',
             recommendedJa:
-              'ご予約[よやく]の確認書[かくにんしょ]をお渡[わた]しいたします。お越[こ]しをお待[ま]ちしております。',
+              'ご予約[よやく]確認書[かくにんしょ]をお渡[わた]しいたします。15時[じ]のお越[こ]しをお待[ま]ちしております。',
             recommendedId:
               'Berikut kami serahkan konfirmasi reservasi Anda. Kami nantikan kedatangan Anda.',
           },
           {
             id: 'hk1e-sonkeigo',
             textJa:
-              '私[わたくし]どもが当日[とうじつ]ご到着[とうちゃく]なさいます。確認書[かくにんしょ]をどうぞ。',
+              '私[わたくし]どもが当日[とうじつ]ご到着[とうちゃく]されます。確認書[かくにんしょ]をどうぞ。',
             textId:
               'Kami sendiri yang akan tiba pada hari H, silakan buktinya.',
             isCorrect: false,
@@ -395,7 +395,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             mistakeExplanationId:
               '[Salah Subjek Sonkeigo] "ご到着なさいます" hanya untuk tamu, tidak boleh dipakai dengan subjek "私ども".',
             recommendedJa:
-              '当日[とうじつ]のお越[こ]しを心[こころ]よりお待[ま]ち申[もう]し上[あ]げております。',
+              'ご予約[よやく]確認書[かくにんしょ]をお渡[わた]しいたします。15時[じ]のお越[こ]しをお待[ま]ちしております。',
             recommendedId: 'Kami menantikan kedatangan Anda pada hari tersebut.',
           },
         ],
@@ -423,16 +423,16 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
     titleJa: '複数泊[ふくすうはく]予約[よやく]とデポジット説明[せつめい]',
     titleId: 'Reservasi: Menginap 2 Malam + Penjelasan Deposit per Malam',
     category: 'walkin',
-    guestName: '伊藤 大輔 (Ito Daisuke)',
-    guestNameRuby: '伊藤[いとう] 大輔[だいすけ]',
+    guestName: '{guest_name}',
+    guestNameRuby: '{guest_name}',
     archetype: 'salaryman',
     preferredPayment: 'Card',
     memoSummaryId:
       'Tamu pesan Classic Twin 2 malam (¥80,000/mlm = ¥160,000) + Deposit ¥20,000/mlm (¥40,000, total ¥200,000 Kartu). Jelaskan deposit dikembalikan saat check-out.',
     document: {
       docType: 'DriverLicense',
-      holderName: 'ITO DAISUKE',
-      holderNameRuby: '伊藤[いとう] 大輔[だいすけ]',
+      holderName: '{guest_name}',
+      holderNameRuby: '{guest_name}',
       documentNumber: 'JP-7201-4451',
       nationality: 'Japan',
       expiryDate: '2030-03-20',
@@ -477,27 +477,6 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
               'Oh begitu. Apakah deposit tersebut akan dikembalikan nanti?',
           },
           {
-            id: 'hk2-baito',
-            textJa:
-              'デポジットの方[ほう]、1泊[ぱく]20,000円[えん]になりますが大丈夫[だいじょうぶ]ですか？',
-            textId:
-              'Bagian deposit-nya menjadi ¥20,000 per malam, tidak masalah kan?',
-            isCorrect: false,
-            quality: 'baito_keigo',
-            reputationDelta: -8,
-            reactionExpression: 'confused',
-            guestReplyJa:
-              'えっと…チェックアウト時[じ]に返[かえ]ってくるのでしょうか？',
-            guestReplyId:
-              'Umm... apakah itu dikembalikan saat check-out?',
-            mistakeExplanationId:
-              '[Baito Keigo] "〜の方", "〜になります", dan "大丈夫ですか" kurang formal untuk menjelaskan aturan uang jaminan.',
-            recommendedJa:
-              '1泊[ぱく]20,000円[えん]の保証金[ほしょうきん]をお預[あず]かりしております。',
-            recommendedId:
-              'Kami menitipkan uang jaminan sebesar ¥20,000 per malam.',
-          },
-          {
             id: 'hk2-wrong-proc',
             textJa:
               '保証金[ほしょうきん]は1泊[ぱく]20,000円[えん]ですが、ホテルの手数料[てすうりょう]ですので戻[もど]りません。',
@@ -514,9 +493,30 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             mistakeExplanationId:
               '[Kesalahan SOP Deposit] Deposit (保証金 / デポジット) BUKAN biaya admin hangus—deposit wajib dikembalikan atau dipotong sesuai pemakaian tambahan saat check-out!',
             recommendedJa:
-              '保証金[ほしょうきん]はチェックアウト時[じ]に追加分[ついかぶん]を差[さ]し引[ひ]きご返金[へんきん]いたします。',
+              'はい、1泊[ぱく]20,000円[えん]の保証金[ほしょうきん]をお預[あず]かりしております。',
             recommendedId:
               'Deposit akan dikembalikan saat check-out setelah dipotong pemakaian tambahan jika ada.',
+          },
+          {
+            id: 'hk2-baito',
+            textJa:
+              'デポジットは1泊[ぱく]20,000円[えん]になりますが大丈夫[だいじょうぶ]ですか？',
+            textId:
+              'Bagian deposit-nya menjadi ¥20,000 per malam, tidak masalah kan?',
+            isCorrect: false,
+            quality: 'baito_keigo',
+            reputationDelta: -8,
+            reactionExpression: 'confused',
+            guestReplyJa:
+              'えっと…チェックアウト時[じ]に返[かえ]ってくるのでしょうか？',
+            guestReplyId:
+              'Umm... apakah itu dikembalikan saat check-out?',
+            mistakeExplanationId:
+              '[Baito Keigo] "〜の方", "〜になります", dan "大丈夫ですか" kurang formal untuk menjelaskan aturan uang jaminan.',
+            recommendedJa:
+              'はい、1泊[ぱく]20,000円[えん]の保証金[ほしょうきん]をお預[あず]かりしております。',
+            recommendedId:
+              'Kami menitipkan uang jaminan sebesar ¥20,000 per malam.',
           },
         ],
       },
@@ -525,7 +525,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
         stepRole: 'opening',
         waitFor: 'dialogue',
         guestLineJa:
-          '追加[ついか]利用[りよう]がなければチェックアウト時[じ]に戻[もど]ってきますか？',
+          '追加利用[ついかりよう]がなければチェックアウト時[じ]に戻[もど]ってきますか？',
         guestLineId:
           'Jika tidak ada pemakaian tambahan, apakah uangnya kembali saat check-out?',
         expression: 'neutral',
@@ -533,7 +533,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
           {
             id: 'hk2b-keigo',
             textJa:
-              'はい、ご精算後[せいさんご]に全額[ぜんがく]ご返金[へんきん]いたしますのでご安心[あんしん]くださいませ。',
+              'はい、ご精算[せいさん]後[あと]に全額[ぜんがく]ご返金[へんきん]いたしますのでご安心[あんしん]くださいませ。',
             textId:
               'Ya, akan kami kembalikan penuh setelah penyelesaian check-out, jadi silakan tenang.',
             isCorrect: true,
@@ -548,7 +548,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
           {
             id: 'hk2b-baito',
             textJa:
-              'はい、使[つか]わなければそのまま返[かえ]ってくる方[ほう]になりますので安心[あんしん]です！',
+              'はい、使[つか]わなければそのまま返[かえ]ってくるので安心[あんしん]です！',
             textId: 'Ya, kalau tidak dipakai jadi bagian yang kembali kok, aman!',
             isCorrect: false,
             quality: 'baito_keigo',
@@ -560,7 +560,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             mistakeExplanationId:
               '[Baito Keigo] "返ってくる方になります" tidak pantas untuk layanan hotel.',
             recommendedJa:
-              'ご精算後[せいさんご]にご返金[へんきん]いたしますのでご安心[あんしん]くださいませ。',
+              'はい、ご精算[せいさん]後[あと]に全額[ぜんがく]ご返金[へんきん]いたしますのでご安心[あんしん]くださいませ。',
             recommendedId:
               'Akan kami kembalikan saat check-out, jadi silakan merasa tenang.',
           },
@@ -580,7 +580,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             mistakeExplanationId:
               '[Salah Sonkeigo] Jangan gunakan "ご返金なさいます" untuk tindakan staf sendiri ("私が").',
             recommendedJa:
-              'チェックアウト時[じ]に全額[ぜんがく]ご返金[へんきん]いたします。',
+              'はい、ご精算[せいさん]後[あと]に全額[ぜんがく]ご返金[へんきん]いたしますのでご安心[あんしん]くださいませ。',
             recommendedId: 'Kami kembalikan secara penuh saat check-out.',
           },
         ],
@@ -590,7 +590,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
         stepRole: 'calculation',
         waitFor: 'dialogue',
         guestLineJa:
-          'クラシックツイン1泊[ぱく]8万円[まんえん]2泊[はく]と、デポジット2泊[はく]分[ぶん]で合計[ごうけい]はおいくらですか？',
+          'クラシックツイン1泊[ぱく]8万円[まんえん]2泊[はく]と、デポジット2泊分[はくぶん]で合計[ごうけい]はおいくらですか？',
         guestLineId:
           'Untuk Classic Twin ¥80,000 selama 2 malam dan deposit 2 malam, berapa totalnya?',
         expression: 'neutral',
@@ -626,14 +626,14 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             mistakeExplanationId:
               '[Salah Hitung Deposit] Deposit adalah ¥20,000 PER MALAM × 2 malam = ¥40,000! Jadi ¥160,000 + ¥40,000 = ¥200,000.',
             recommendedJa:
-              '2泊[はく]分[ぶん]の保証金[ほしょうきん]40,000円[えん]を合[あ]わせまして合計[ごうけい]200,000円[えん]でございます。',
+              '室料[しつりょう]160,000円[えん]と保証金[ほしょうきん]40,000円[えん]で計[けい]200,000円[えん]でございます。',
             recommendedId:
               'Ditambah deposit 2 malam ¥40,000, totalnya adalah ¥200,000.',
           },
           {
-            id: 'hk2c-baito',
+            id: 'hk2c-time-baito',
             textJa:
-              '全部[ぜんぶ]の方[ほう]、200,000円[えん]になりますがよろしかったでしょうか。',
+              '全部[ぜんぶ]で200,000円[えん]になりますがよろしかったでしょうか。',
             textId:
               'Untuk semua bagiannya menjadi ¥200,000, apakah oke tadi?',
             isCorrect: false,
@@ -642,12 +642,12 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             reactionExpression: 'confused',
             guestReplyJa:
               'はい、200,000円[えん]ですね。支払[しはら]いはどうしますか？',
-            guestReplyId: 'Ya, ¥200,000 ya. Pembayarannya bagaimana?',
+            guestReplyId: 'Ya, ¥200,000. Bagaimana cara membayarnya?',
             mistakeExplanationId:
-              '[Baito Keigo] Hindari "全部の方", "〜になります", dan "〜よろしかったでしょうか".',
+              '[Salah Bentuk Waktu] Hindari kata lampau \'tadi\' saat menyebutkan total harga saat ini.',
             recommendedJa:
-              '合計[ごうけい]200,000円[えん]でございます。',
-            recommendedId: 'Totalnya adalah ¥200,000.',
+              '室料[しつりょう]160,000円[えん]と保証金[ほしょうきん]40,000円[えん]で計[けい]200,000円[えん]でございます。',
+            recommendedId: 'Biaya kamar ¥160,000 dan deposit ¥40,000, sehingga totalnya ¥200,000.',
           },
         ],
       },
@@ -676,7 +676,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
           {
             id: 'hk2c2-baito',
             textJa:
-              'はい、カードの方[ほう]で切[き]りますね！出[だ]してもらえますか？',
+              'はい、カードで切[き]りますね！出[だ]してもらえますか？',
             textId: 'Ya, saya gesek bagian kartunya ya! Bisa dikeluarkan?',
             isCorrect: false,
             quality: 'baito_keigo',
@@ -686,12 +686,12 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             guestReplyId: 'Ya... tolong proses dengan kartu ini.',
             mistakeExplanationId:
               '[Baito Keigo] "カードの方で切りますね" terlalu kasual untuk kasir hotel.',
-            recommendedJa: 'はい、クレジットカードで承[うけたまわ]ります。',
+            recommendedJa: 'はい、クレジットカードで承[うけたまわ]ります。カードをお預[あず]かりいたします。',
             recommendedId: 'Ya, kami layani pembayaran kartu kredit Anda.',
           },
           {
             id: 'hk2c2-sonkeigo',
-            textJa: 'はい、私[わたくし]がカードをお支払[しはら]いになられます。',
+            textJa: 'はい、私[わたくし]がカードをご精算[せいさん]なされます。',
             textId: 'Ya, saya sendiri akan membayar (hormat!) kartu Anda.',
             isCorrect: false,
             quality: 'sonkeigo_kenjougo',
@@ -701,7 +701,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             guestReplyId: 'Yang membayar kan saya? Ini kartu saya.',
             mistakeExplanationId:
               '[Salah Subjek] Tamu yang membayar; gunakan "クレジットカードで承ります".',
-            recommendedJa: 'クレジットカードでのご精算[せいさん]を承[うけたまわ]ります。',
+            recommendedJa: 'はい、クレジットカードで承[うけたまわ]ります。カードをお預[あず]かりいたします。',
             recommendedId: 'Kami proses pembayaran kartu kredit Anda.',
           },
         ],
@@ -711,7 +711,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
         stepRole: 'pms',
         waitFor: 'pms',
         guestLineJa:
-          'それではこちらのカードで、2泊[はく]分[ぶん]の決済[けっさい]をお願[ねが]いします。',
+          'それではこちらのカードで、2泊分[はくぶん]の決済[けっさい]をお願[ねが]いします。',
         guestLineId:
           'Kalau begitu mohon proses pembayaran untuk 2 malam dengan kartu ini.',
         expression: 'neutral',
@@ -754,7 +754,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
           {
             id: 'hk2e-baito',
             textJa:
-              'こちらが明細[めいさい]の方[ほう]になります。大切[たいせつ]にしてくださいね。',
+              'こちらが明細[めいさい]になります。大切[たいせつ]にしてくださいね。',
             textId:
               'Yang ini menjadi bagian rinciannya. Dijaga baik-baik ya.',
             isCorrect: false,
@@ -767,12 +767,12 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             mistakeExplanationId:
               '[Baito Keigo] "明細の方になります" adalah Baito Keigo. Gunakan "明細をお渡しいたします".',
             recommendedJa:
-              '保証金[ほしょうきん]の明細[めいさい]をお渡[わた]しいたします。',
+              'ご宿泊[しゅくはく]と保証金[ほしょうきん]の明細[めいさい]をお渡[わた]しいたします。大切[たいせつ]にお持[も]ちくださいませ。',
             recommendedId:
               'Ini rincian deposit Anda.',
           },
           {
-            id: 'hk2e-sonkeigo',
+            id: 'hk2e-direction',
             textJa:
               'デポジットの明細[めいさい]をお預[あず]かりいたしますので、お休[やす]みください。',
             textId:
@@ -783,12 +783,12 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             reactionExpression: 'confused',
             guestReplyJa:
               'え？明細[めいさい]は私[わたし]が受[う]け取[と]るんですよね…？ありがとう。',
-            guestReplyId: 'Eh? Rinciannya kan saya yang terima...? Terima kasih.',
+            guestReplyId: 'Lho? Bukannya struk rinciannya untuk saya pegang?',
             mistakeExplanationId:
-              '[Salah Kenjougo Arah] Saat menyerahkan dokumen ke tamu, gunakan "お渡しいたします", bukan "お預かりいたします".',
+              '[Arah Terbalik] Struk rincian deposit diserahkan kepada tamu, bukan diterima staf.',
             recommendedJa:
-              '保証金[ほしょうきん]の明細[めいさい]をお渡[わた]しいたします。',
-            recommendedId: 'Ini rincian bukti deposit Anda.',
+              'ご宿泊[しゅくはく]と保証金[ほしょうきん]の明細[めいさい]をお渡[わた]しいたします。大切[たいせつ]にお持[も]ちくださいませ。',
+            recommendedId: 'Ini rincian deposit dan konfirmasi reservasi Anda. Kami nantikan kedatangan Anda.',
           },
         ],
       },
@@ -815,7 +815,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
     titleJa: 'マウンテンビュー指定[してい]予約[よやく]と到着[とうちゃく]時刻[じこく]確認[かくにん]',
     titleId: 'Reservasi: Permintaan Mountain View & Konfirmasi Jam Tiba',
     category: 'walkin',
-    guestName: 'Sarah Miller',
+    guestName: '{guest_name}',
     guestNameRuby: 'サラ・ミラー',
     archetype: 'foreign_tourist',
     preferredPayment: 'Card',
@@ -823,7 +823,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
       'Tamu minta kamar Mountain View (高層階 5F+ & 静か Tenang) Double 禁煙 2 malam (¥60,000/mlm = ¥120,000, Kartu) & konfirmasi jam tiba pukul 16:00.',
     document: {
       docType: 'Passport',
-      holderName: 'MILLER SARAH',
+      holderName: '{guest_name}',
       holderNameRuby: 'サラ・ミラー',
       documentNumber: 'PP-3319-5042',
       nationality: 'United Kingdom',
@@ -868,25 +868,6 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
               'Baguslah! Apa yang perlu saya tunjukkan untuk mendaftarkan reservasi?',
           },
           {
-            id: 'hk3-sonkeigo',
-            textJa:
-              '私[わたくし]が山[やま]をご覧[らん]になりまして、静[しず]かな部屋[へや]をお取[と]りになられます。',
-            textId:
-              'Saya melihat gunung (Sonkeigo keliru!) lalu Anda mengambil kamar yang tenang.',
-            isCorrect: false,
-            quality: 'sonkeigo_kenjougo',
-            reputationDelta: -9,
-            reactionExpression: 'confused',
-            guestReplyJa:
-              'えっと…パスポートは見[み]せた方[ほう]がいいですか？',
-            guestReplyId: 'Umm... apakah saya perlu menunjukkan paspor?',
-            mistakeExplanationId:
-              '[Salah Sonkeigo] Jangan pakai "ご覧になる" untuk staf ("私が"). Gunakan "空室がございます".',
-            recommendedJa:
-              '5階[かい]以上[いじょう]の静[しず]かなお部屋[へや]に空室[くうしつ]がございます。',
-            recommendedId: 'Kamar tenang di lantai 5 ke atas tersedia.',
-          },
-          {
             id: 'hk3-wrong-proc',
             textJa:
               '空[あ]いていますが、階数[かいすう]や景観[けいかん]は当日[とうじつ]まで確約[かくやく]できません。',
@@ -903,8 +884,27 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             mistakeExplanationId:
               '[Pelanggaran SOP Reservasi] Cek rak kamar PMS untuk melihat kamar 5F–6F yang tersedia dan catat permintaan Mountain View dengan tepat!',
             recommendedJa:
-              '5階[かい]以上[いじょう]の静[しず]かなお部屋[へや]を手配[てはい]可能[かのう]でございます。',
+              '5階[かい]以上[いじょう]の静[しず]かなマウンテンビュー・禁煙[きんえん]ルームに空室[くうしつ]がございます。',
             recommendedId: 'Kami dapat menyiapkan kamar tenang di lantai 5 ke atas.',
+          },
+          {
+            id: 'hk3-sop-context',
+            textJa:
+              '喫煙[きつえん]ルームであれば高層階[こうそうかい]をご用意[ようい]できますが、禁煙[きんえん]は満室[まんしつ]です。',
+            textId:
+              'Saya melihat gunung (Sonkeigo keliru!) lalu Anda mengambil kamar yang tenang.',
+            isCorrect: false,
+            quality: 'wrong_procedure',
+            reputationDelta: -10,
+            reactionExpression: 'confused',
+            guestReplyJa:
+              'えっと…禁煙[きんえん]はないのですか？もう一回[かい]確認[かくにん]してもらえますか？',
+            guestReplyId: 'Eh... benar tidak ada kamar Bebas Asap Rokok? Bisa cek ulang?',
+            mistakeExplanationId:
+              '[Salah Cek PMS] Pastikan ketersediaan kamar Bebas Asap Rokok di PMS sebelum menjawab penuh.',
+            recommendedJa:
+              '5階[かい]以上[いじょう]の静[しず]かなマウンテンビュー・禁煙[きんえん]ルームに空室[くうしつ]がございます。',
+            recommendedId: 'Saya periksa ketersediaan kamar Mountain View Bebas Asap Rokok lantai 5 ke atas.',
           },
         ],
       },
@@ -912,7 +912,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
         id: 'step-open-2',
         stepRole: 'opening',
         waitFor: 'dialogue',
-        guestLineJa: 'こちらで宿泊[しゅくはく]登録[とうろく]を進[すす]めていただけますか？',
+        guestLineJa: 'こちらで宿泊登録[しゅくはくとうろく]を進[すす]めていただけますか？',
         guestLineId: 'Bisakah saya lanjutkan pendaftaran reservasinya di sini?',
         expression: 'neutral',
         choices: [
@@ -934,7 +934,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
           {
             id: 'hk3b-baito',
             textJa:
-              'はい、パスポートの方[ほう]と何時[なんじ]着[ちゃく]かも教[おし]えてもらっていいですか？',
+              'はい、パスポートと何時着[なんじちゃく]かも教[おし]えてもらっていいですか？',
             textId: 'Ya, boleh beri tahu bagian paspor dan tiba jam berapa ya?',
             isCorrect: false,
             quality: 'baito_keigo',
@@ -946,12 +946,12 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             mistakeExplanationId:
               '[Baito Keigo] "パスポートの方" dan bahasa santai kurang tepat di meja resepsionis.',
             recommendedJa:
-              'パスポートとご到着[とうちゃく]予定[よてい]時刻[じこく]をお伺[うかが]いできますでしょうか。',
+              'はい、パスポートとご到着[とうちゃく]予定[よてい]時刻[じこく]をお伺[うかが]いできますでしょうか。',
             recommendedId:
               'Bolehkah saya melihat paspor dan menanyakan perkiraan jam tiba Anda?',
           },
           {
-            id: 'hk3b-sonkeigo',
+            id: 'hk3b-direction',
             textJa:
               'パスポートを私[わたくし]がご提示[ていじ]いたしまして、16時[じ]に参[まい]られます。',
             textId: 'Saya sendiri yang menunjukkan paspor (terbalik!) lalu pergi jam 16:00.',
@@ -961,12 +961,12 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             reactionExpression: 'confused',
             guestReplyJa:
               '私[わたし]のパスポートですよね？こちらです、16時[じ]着[つ]き予定です。',
-            guestReplyId: 'Paspor saya maksudnya kan? Ini, rencana tiba jam 16:00.',
+            guestReplyId: 'Maksudnya paspor saya kan? Ini, saya tiba jam 16:00.',
             mistakeExplanationId:
-              '[Salah Arah & Subjek] Gunakan "パスポートをご提示いただけますでしょうか".',
+              '[Subjek Terbalik] Tamu yang menunjukkan paspor dan memberi tahu jam kedatangan mereka.',
             recommendedJa:
-              'パスポートをご提示[ていじ]いただけますでしょうか。',
-            recommendedId: 'Bolehkah saya melihat paspor Anda?',
+              'はい、パスポートとご到着[とうちゃく]予定[よてい]時刻[じこく]をお伺[うかが]いできますでしょうか。',
+            recommendedId: 'Bolehkah saya memeriksa paspor dan menanyakan perkiraan jam tiba Anda?',
           },
         ],
       },
@@ -983,7 +983,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
           {
             id: 'hk3c-keigo',
             textJa:
-              '1泊[ぱく]6万円[まんえん]でございますので、2泊[はく]で合計[ごうけい]120,000円[えん]でございます。',
+              '1泊[ぱく]60,000円[えん]でございますので、2泊[はく]で合計[ごうけい]120,000円[えん]でございます。',
             textId:
               'Tarifnya ¥60,000 per malam, jadi untuk 2 malam totalnya ¥120,000.',
             isCorrect: true,
@@ -1012,13 +1012,13 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             mistakeExplanationId:
               '[Salah Hitung Tagihan] 2 malam × ¥60,000 = ¥120,000, bukan ¥100,000.',
             recommendedJa:
-              '1泊[ぱく]60,000円[えん]で2泊[はく]合計[ごうけい]120,000円[えん]でございます。',
+              '1泊[ぱく]60,000円[えん]でございますので、2泊[はく]で合計[ごうけい]120,000円[えん]でございます。',
             recommendedId: 'Tarif ¥60,000/malam, jadi 2 malam total ¥120,000.',
           },
           {
-            id: 'hk3c-baito',
+            id: 'hk3c-time-baito',
             textJa:
-              '2泊[はく]の方[ほう]、120,000円[えん]になりますがよろしかったでしょうか。',
+              '2泊[はく]で120,000円[えん]になりますがよろしかったでしょうか。',
             textId:
               'Bagian 2 malamnya menjadi ¥120,000, apakah oke tadi?',
             isCorrect: false,
@@ -1027,12 +1027,12 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             reactionExpression: 'confused',
             guestReplyJa:
               'はい、120,000円[えん]ですね。カードで払[はら]えますか？',
-            guestReplyId: 'Ya, ¥120,000 ya. Bisakah bayar pakai kartu?',
+            guestReplyId: 'Ya, ¥120,000. Bisa bayar pakai kartu?',
             mistakeExplanationId:
-              '[Baito Keigo] Hindari "2泊の方", "〜になります", dan "〜よろしかったでしょうか".',
+              '[Salah Bentuk Waktu] Hindari kata lampau \'tadi\' saat menyebutkan tarif kamar saat ini.',
             recommendedJa:
-              '2泊[はく]で120,000円[えん]でございます。',
-            recommendedId: 'Untuk 2 malam totalnya ¥120,000.',
+              '1泊[ぱく]60,000円[えん]でございますので、2泊[はく]で合計[ごうけい]120,000円[えん]でございます。',
+            recommendedId: 'Tarif dua malam kamar Mountain View Twin Anda adalah ¥120,000.',
           },
         ],
       },
@@ -1040,7 +1040,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
         id: 'step-calc-2',
         stepRole: 'calculation',
         waitFor: 'dialogue',
-        guestLineJa: '16時[じ]到着[とうちゃく]予定[よてい]で、カード決済[けっさい]をお願いできますか？',
+        guestLineJa: '16時[じ]到着予定[とうちゃくよてい]で、カード決済[けっさい]をお願[ねが]いできますか？',
         guestLineId: 'Bisakah dicatat tiba jam 16:00 dan diproses pembayaran kartu?',
         expression: 'neutral',
         choices: [
@@ -1060,7 +1060,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
           },
           {
             id: 'hk3c2-baito',
-            textJa: 'はい、16時[じ]の方[ほう]で登録[とうろく]しちゃいますね！カードどうぞ。',
+            textJa: 'はい、16時[じ]で登録[とうろく]しちゃいますね！カードどうぞ。',
             textId: 'Ya, langsung saya catat bagian jam 16:00 ya! Silakan kartunya.',
             isCorrect: false,
             quality: 'baito_keigo',
@@ -1070,7 +1070,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             guestReplyId: 'Ya... tolong proses kartu ini.',
             mistakeExplanationId:
               '[Baito Keigo] "登録しちゃいますね" terlalu santai di front desk.',
-            recommendedJa: '16時[じ]のご到着[とうちゃく]にて承[うけたまわ]ります。',
+            recommendedJa: 'はい、16時[じ]ご到着[とうちゃく]にて承[うけたまわ]ります。カードをお預[あず]かりいたします。',
             recommendedId: 'Kami catat perkiraan kedatangan pukul 16:00.',
           },
           {
@@ -1085,7 +1085,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             guestReplyId: 'Yang tiba saya kan? Ini kartu saya.',
             mistakeExplanationId:
               '[Salah Subjek] Gunakan "16時のご到着にて承ります".',
-            recommendedJa: '16時[じ]のご到着[とうちゃく]にて承[うけたまわ]ります。',
+            recommendedJa: 'はい、16時[じ]ご到着[とうちゃく]にて承[うけたまわ]ります。カードをお預[あず]かりいたします。',
             recommendedId: 'Kami catat kedatangan Anda pukul 16:00.',
           },
         ],
@@ -1116,7 +1116,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
         guestWaitingCueOnly: true,
         waitFor: 'dialogue',
         guestLineJa:
-          '（パスポートの返却[へんきゃく]とマウンテンビュー予約[よやく]確認書[かくにんしょ]を待[ま]っている…）',
+          '（パスポートの返却[へんきゃく]とマウンテンビュー予約確認書[よやくかくにんしょ]を待[ま]っている…）',
         guestLineId:
           'Menunggu staf mengembalikan paspor, bukti reservasi Mountain View, dan menutup layanan...',
         expression: 'neutral',
@@ -1124,7 +1124,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
           {
             id: 'hk3e-keigo',
             textJa:
-              'パスポートと確認書[かくにんしょ]をお返[かえ]しいたします。16時[じ]にお待[ま]ちしております。',
+              'パスポートをお返[かえ]しし、ご予約[よやく]確認書[かくにんしょ]をお渡[わた]しいたします。16時[じ]にお待[ま]ちしております。',
             textId:
               'Berikut paspor dan konfirmasi Anda. Kami nantikan pukul 16:00.',
             isCorrect: true,
@@ -1139,7 +1139,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
           {
             id: 'hk3e-baito',
             textJa:
-              'パスポートの方[ほう]、お返[かえ]しになります。16時[じ]にお待[ま]ちしてますね。',
+              'パスポートはお返[かえ]しになります。16時[じ]にお待[ま]ちしてますね。',
             textId:
               'Bagian paspornya dikembalikan ya. Kami tunggu jam 16:00 ya.',
             isCorrect: false,
@@ -1152,14 +1152,14 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             mistakeExplanationId:
               '[Baito Keigo] "パスポートの方お返しになります" menggunakan Baito Keigo. Gunakan "パスポートをお返しいたします".',
             recommendedJa:
-              'パスポートをお返[かえ]しいたします。16時[じ]のお越[こ]しをお待[ま]ちしております。',
+              'パスポートをお返[かえ]しし、ご予約[よやく]確認書[かくにんしょ]をお渡[わた]しいたします。16時[じ]にお待[ま]ちしております。',
             recommendedId:
               'Saya kembalikan paspor Anda. Kami nantikan kedatangan Anda pukul 16:00.',
           },
           {
-            id: 'hk3e-sonkeigo',
+            id: 'hk3e-direction',
             textJa:
-              'パスポートをお預[あず]かりいたしましたので、16時[じ]に私[わたくし]がご到着[とうちゃく]なさいます。',
+              'パスポートをお預[あず]かりいたしましたので、16時[じ]にお待[ま]ちしております。',
             textId:
               'Paspor sudah saya terima (padahal dikembalikan!), jam 16:00 saya tiba.',
             isCorrect: false,
@@ -1168,12 +1168,12 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             reactionExpression: 'confused',
             guestReplyJa:
               'えっ、パスポート返[かえ]してもらえますか…？ありがとう。',
-            guestReplyId: 'Eh, paspor saya dikembalikan kan...? Terima kasih.',
+            guestReplyId: 'Lho, bukannya paspor saya harus dikembalikan?',
             mistakeExplanationId:
-              '[Salah Kata & Subjek] Gunakan "お返しいたします" saat mengembalikan paspor tamu.',
+              '[Arah Terbalik] Kembalikan paspor dan serahkan konfirmasi reservasi kepada tamu.',
             recommendedJa:
-              'パスポートをお返[かえ]しいたします。',
-            recommendedId: 'Saya kembalikan paspor Anda.',
+              'パスポートをお返[かえ]しし、ご予約[よやく]確認書[かくにんしょ]をお渡[わた]しいたします。16時[じ]にお待[ま]ちしております。',
+            recommendedId: 'Ini paspor Anda kembali bersama konfirmasi reservasi. Sampai jumpa pukul 16:00.',
           },
         ],
       },
@@ -1200,7 +1200,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
     titleJa: '事前決済[じぜんけっさい]チェックイン・カード事前承認[じぜんしょうにん]と館内[かんない]案内[あんない]',
     titleId: 'Check-In: Kamar Pre-paid + Pre-Auth Kartu & Info Fasilitas Hakuba',
     category: 'smooth_checkin',
-    guestName: 'Emily Chen',
+    guestName: '{guest_name}',
     guestNameRuby: 'エミリー・チェン',
     archetype: 'foreign_tourist',
     preferredPayment: 'Card',
@@ -1208,7 +1208,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
       'Kamar Pre-paid (事前決済済), namun perlu Pre-Auth Kartu ¥20,000 untuk jaminan room charge (restoran/rental), verifikasi Paspor, pilih kamar Double 禁煙, lalu jelaskan fasilitas (朝食1F, 温泉2F, ロッカー1F, Check-out 11:00).',
     document: {
       docType: 'Passport',
-      holderName: 'CHEN EMILY',
+      holderName: '{guest_name}',
       holderNameRuby: 'エミリー・チェン',
       documentNumber: 'PP-8402-1920',
       nationality: 'Canada',
@@ -1218,7 +1218,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
       {
         id: 'res-hk-preauth',
         bookingCode: 'OM-4201',
-        guestName: 'CHEN EMILY',
+        guestName: '{guest_name}',
         guestNameRuby: 'エミリー・チェン',
         roomType: 'Double',
         smoking: '禁煙',
@@ -1261,7 +1261,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
           {
             id: 'hk4-keigo',
             textJa:
-              'いらっしゃいませ。事前決済済[じぜんけっさいず]みですね。パスポートを拝見[はいけん]できますか。',
+              'いらっしゃいませ。事前決済済[じぜんけっさいず]みでございますね。パスポートを拝見[はいけん]できますでしょうか。',
             textId:
               'Selamat datang. Pembayaran sudah lunas ya. Bolehkah saya memeriksa paspor Anda?',
             isCorrect: true,
@@ -1272,26 +1272,6 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
               'はい、こちらパスポートです。保証用[ほしょうよう]のカードも必要[ひつよう]ですか？',
             guestReplyId:
               'Ya, ini paspor saya. Apakah kartu untuk jaminan juga diperlukan?',
-          },
-          {
-            id: 'hk4-sonkeigo',
-            textJa:
-              'パスポートを私[わたくし]がご覧[らん]になられますのでお出[だ]しくださいませ。',
-            textId:
-              'Saya sendiri melihat paspor (Sonkeigo keliru!), silakan keluarkan.',
-            isCorrect: false,
-            quality: 'sonkeigo_kenjougo',
-            reputationDelta: -9,
-            reactionExpression: 'confused',
-            guestReplyJa:
-              'えっと…こちらパスポートです。カードも出[だ]しますか？',
-            guestReplyId: 'Umm... ini paspornya. Kartu juga perlu?',
-            mistakeExplanationId:
-              '[Salah Sonkeigo vs Kenjougo] "ご覧になられます" salah subjek. Gunakan "拝見いたします".',
-            recommendedJa:
-              'パスポートを拝見[はいけん]できますでしょうか。',
-            recommendedId:
-              'Bolehkah saya memeriksa paspor Anda?',
           },
           {
             id: 'hk4-wrong-proc',
@@ -1310,8 +1290,28 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             mistakeExplanationId:
               '[Pelanggaran Hukum] Paspor tamu asing WAJIB diperiksa sesuai 旅館業法!',
             recommendedJa:
-              '法令[ほうれい]によりパスポートを拝見[はいけん]しております。',
+              'いらっしゃいませ。事前決済済[じぜんけっさいず]みでございますね。パスポートを拝見[はいけん]できますでしょうか。',
             recommendedId: 'Sesuai hukum, kami memeriksa paspor Anda.',
+          },
+          {
+            id: 'hk4-sonkeigo',
+            textJa:
+              'パスポートを私[わたくし]がご覧[らん]になられますのでお出[だ]しくださいませ。',
+            textId:
+              'Saya sendiri melihat paspor (Sonkeigo keliru!), silakan keluarkan.',
+            isCorrect: false,
+            quality: 'sonkeigo_kenjougo',
+            reputationDelta: -9,
+            reactionExpression: 'confused',
+            guestReplyJa:
+              'えっと…こちらパスポートです。カードも出[だ]しますか？',
+            guestReplyId: 'Umm... ini paspornya. Kartu juga perlu?',
+            mistakeExplanationId:
+              '[Salah Sonkeigo vs Kenjougo] "ご覧になられます" salah subjek. Gunakan "拝見いたします".',
+            recommendedJa:
+              'いらっしゃいませ。事前決済済[じぜんけっさいず]みでございますね。パスポートを拝見[はいけん]できますでしょうか。',
+            recommendedId:
+              'Bolehkah saya memeriksa paspor Anda?',
           },
         ],
       },
@@ -1326,7 +1326,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
           {
             id: 'hk4b-keigo',
             textJa:
-              'はい、館内[かんない]利用[りよう]保証[ほしょう]のためクレジットカードをご提示[ていじ]いただけますでしょうか。',
+              'はい、館内利用保証[かんないりようほしょう]のためクレジットカードをご提示[ていじ]いただけますでしょうか。',
             textId:
               'Ya, untuk jaminan pemakaian fasilitas hotel, bolehkah melihat kartu kredit Anda?',
             isCorrect: true,
@@ -1338,23 +1338,8 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             guestReplyId: 'Ini kartu saya. Berapa nominal pre-auth yang ditahan?',
           },
           {
-            id: 'hk4b-baito',
-            textJa: 'はい、カードの方[ほう]も一応[いちおう]もらってもよろしかったでしょうか。',
-            textId: 'Ya, boleh minta bagian kartunya sekalian tadi?',
-            isCorrect: false,
-            quality: 'baito_keigo',
-            reputationDelta: -8,
-            reactionExpression: 'confused',
-            guestReplyJa: 'こちらカードです。いくら抑[おさ]えられますか？',
-            guestReplyId: 'Ini kartu saya. Berapa yang ditahan?',
-            mistakeExplanationId:
-              '[Baito Keigo] "カードの方" dan "よろしかったでしょうか" tidak profesional.',
-            recommendedJa: '館内[かんない]利用[りよう]保証[ほしょう]のためカードをご提示[ていじ]くださいませ。',
-            recommendedId: 'Mohon tunjukkan kartu kredit Anda untuk jaminan fasilitas.',
-          },
-          {
             id: 'hk4b-sop',
-            textJa: '事前決済済[じぜんけっさいず]みですのでカードのご提示[ていじ]は一切[いっさい]不要[ふよう]でございます。',
+            textJa: '事前決済済[じぜんけっさいず]みですのでカードのご提示[ていじ]は一切不要[いっさいふよう]でございます。',
             textId: 'Karena sudah pre-paid, kartu kredit sama sekali tidak diperlukan.',
             isCorrect: false,
             quality: 'wrong_procedure',
@@ -1364,8 +1349,23 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             guestReplyId: 'Eh, jaminan room charge tidak perlu? Untuk jaga-jaga ini kartu saya.',
             mistakeExplanationId:
               '[Pelanggaran SOP] Properti mewajibkan Pre-Auth kartu kredit ¥20,000 untuk jaminan room charge.',
-            recommendedJa: '保証[ほしょう]のためクレジットカードをご提示[ていじ]いただいております。',
+            recommendedJa: 'はい、館内利用保証[かんないりようほしょう]のためクレジットカードをご提示[ていじ]いただけますでしょうか。',
             recommendedId: 'Kami meminta kartu kredit sebagai jaminan fasilitas hotel.',
+          },
+          {
+            id: 'hk4b-time-baito',
+            textJa: 'はい、カードも一応[いちおう]もらってもよろしかったでしょうか。',
+            textId: 'Ya, boleh minta bagian kartunya sekalian tadi?',
+            isCorrect: false,
+            quality: 'baito_keigo',
+            reputationDelta: -8,
+            reactionExpression: 'confused',
+            guestReplyJa: 'こちらカードです。いくら抑[おさ]えられますか？',
+            guestReplyId: 'Ini kartunya. Berapa jumlah yang ditahan?',
+            mistakeExplanationId:
+              '[Salah Bentuk Waktu] Hindari kata lampau \'tadi\' saat meminta kartu untuk jaminan.',
+            recommendedJa: 'はい、館内利用保証[かんないりようほしょう]のためクレジットカードをご提示[ていじ]いただけますでしょうか。',
+            recommendedId: 'Bolehkah saya meminjam kartu kredit Anda untuk jaminan sementara?',
           },
         ],
       },
@@ -1397,7 +1397,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
           {
             id: 'hk4c-math',
             textJa:
-              '事前決済済[じぜんけっさいず]みですが、もう一度[いちど]宿泊[しゅくはく]代[だい]160,000円[えん]を引き落[お]としいたします。',
+              '事前決済済[じぜんけっさいず]みですが、もう一度宿泊代[いちどしゅくはくだい]160,000円[えん]を引[ひ]き落[お]としいたします。',
             textId:
               'Walau sudah pre-paid, kami akan menagih ulang biaya menginap ¥160,000.',
             isCorrect: false,
@@ -1411,14 +1411,14 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             mistakeExplanationId:
               '[Salah Prosedur Kasir] Tamu Pre-paid TIDAK ditagih biaya kamar lagi! Cukup Pre-Auth jaminan ¥20,000.',
             recommendedJa:
-              'お部屋代[へやだい]は精算済[せいさんず]みですので、20,000円[えん]の仮押[かりお]さえのみ行[おこな]います。',
+              'レストランやスキー利用[りよう]の保証[ほしょう]として20,000円[えん]を事前承認[じぜんしょうにん]いたします。',
             recommendedId:
               'Kamar sudah lunas, jadi kami hanya menahan sementara ¥20,000.',
           },
           {
             id: 'hk4c-baito',
             textJa:
-              '仮押[かりお]さえの方[ほう]、20,000円[えん]になりますがよろしかったでしょうか。',
+              '仮押[かりお]さえで20,000円[えん]になりますがよろしいですか。',
             textId:
               'Bagian penahanan sementaranya menjadi ¥20,000, apakah oke tadi?',
             isCorrect: false,
@@ -1431,7 +1431,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             mistakeExplanationId:
               '[Baito Keigo] Hindari "〜の方" dan "〜よろしかったでしょうか".',
             recommendedJa:
-              'レストラン等の保証[ほしょう]として20,000円[えん]の事前承認[じぜんしょうにん]でございます。',
+              'レストランやスキー利用[りよう]の保証[ほしょう]として20,000円[えん]を事前承認[じぜんしょうにん]いたします。',
             recommendedId:
               'Pre-authorization sebesar ¥20,000 sebagai jaminan restoran dan fasilitas.',
           },
@@ -1448,7 +1448,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
           {
             id: 'hk4c2-keigo',
             textJa:
-              'はい、お部屋代[へやだい]は0円[えん]で精算済[せいさんず]みですので、追加[ついか]がなければ解除[かいじょ]されます。',
+              'はい、お部屋[へや]代[だい]は精算済[せいさんず]みですので、追加[ついか]がなければ解除[かいじょ]されます。',
             textId:
               'Ya, kamar sudah ¥0 (lunas), jadi jika tanpa tambahan akan dilepas penuh.',
             isCorrect: true,
@@ -1459,21 +1459,6 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
               'わかりました、安心[あんしん]です。では20,000円[えん]の事前承認[じぜんしょうにん]をお願[ねが]いします。',
             guestReplyId:
               'Mengerti, lega mendengarnya. Silakan proses pre-auth ¥20,000.',
-          },
-          {
-            id: 'hk4c2-baito',
-            textJa: '使[つか]わなければ勝手[かって]にキャンセルになりますので大丈夫[だいじょうぶ]ですよ！',
-            textId: 'Kalau tidak dipakai otomatis batal sendiri kok, aman!',
-            isCorrect: false,
-            quality: 'baito_keigo',
-            reputationDelta: -8,
-            reactionExpression: 'confused',
-            guestReplyJa: 'はあ…では事前承認[じぜんしょうにん]をお願[ねが]いします。',
-            guestReplyId: 'Ya... silakan proses pre-auth-nya.',
-            mistakeExplanationId:
-              '[Terlalu Kasual] "勝手にキャンセル" dan "大丈夫ですよ" kurang meyakinkan.',
-            recommendedJa: '追加[ついか]利用[りよう]がなければ、そのまま仮押[かりお]さえは解除[かいじょ]されます。',
-            recommendedId: 'Jika tidak ada pemakaian tambahan, penahanan akan langsung dilepas.',
           },
           {
             id: 'hk4c2-wrong-proc',
@@ -1487,8 +1472,23 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             guestReplyId: 'Hah, walau tidak dipakai tetap tidak kembali?!',
             mistakeExplanationId:
               '[Kesalahan SOP Pre-Auth] Jika tidak ada tambahan, pre-auth ¥20,000 dilepas 100% tanpa potongan.',
-            recommendedJa: '追加[ついか]利用[りよう]がなければそのまま解除[かいじょ]されますのでご安心[あんしん]ください。',
+            recommendedJa: 'はい、お部屋[へや]代[だい]は精算済[せいさんず]みですので、追加[ついか]がなければ解除[かいじょ]されます。',
             recommendedId: 'Jika tanpa tambahan, penahanan akan dilepas penuh, silakan tenang.',
+          },
+          {
+            id: 'hk4c2-baito',
+            textJa: '使[つか]わなければ勝手[かって]にキャンセルになりますので大丈夫[だいじょうぶ]ですよ！',
+            textId: 'Kalau tidak dipakai otomatis batal sendiri kok, aman!',
+            isCorrect: false,
+            quality: 'baito_keigo',
+            reputationDelta: -8,
+            reactionExpression: 'confused',
+            guestReplyJa: 'はあ…では事前承認[じぜんしょうにん]をお願[ねが]いします。',
+            guestReplyId: 'Ya... silakan proses pre-auth-nya.',
+            mistakeExplanationId:
+              '[Terlalu Kasual] "勝手にキャンセル" dan "大丈夫ですよ" kurang meyakinkan.',
+            recommendedJa: 'はい、お部屋[へや]代[だい]は精算済[せいさんず]みですので、追加[ついか]がなければ解除[かいじょ]されます。',
+            recommendedId: 'Jika tidak ada pemakaian tambahan, penahanan akan langsung dilepas.',
           },
         ],
       },
@@ -1525,7 +1525,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
           {
             id: 'hk4e-keigo',
             textJa:
-              '鍵[かぎ]をお渡[わた]しいたします。朝食[ちょうしょく]1階[かい]7時[じ]〜、温泉[おんせん]2階[かい]15-22・6-10時[じ]です。',
+              '鍵[かぎ]をお渡[わた]しいたします。ご朝食[ちょうしょく]は1階[かい]で7時[じ]から、温泉[おんせん]は2階[かい]で15時[じ]〜22時[じ]・6時[じ]〜10時[じ]でございます。',
             textId:
               'Ini kunci Anda. Sarapan di 1F pukul 07:00, Onsen di 2F pukul 15–22 & 06–10.',
             isCorrect: true,
@@ -1540,7 +1540,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
           {
             id: 'hk4e-baito',
             textJa:
-              'こちらがキーの方[ほう]になります。朝食[ちょうしょく]は1階[かい]、温泉[おんせん]は2階[かい]になりますのでどうぞ！',
+              'こちらがキーになります。朝食[ちょうしょく]は1階[かい]、温泉[おんせん]は2階[かい]ですのでどうぞ！',
             textId:
               'Yang ini menjadi bagian kuncinya. Sarapan di 1F, onsen di 2F silakan!',
             isCorrect: false,
@@ -1554,14 +1554,14 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             mistakeExplanationId:
               '[Baito Keigo & Info Kurang] Memakai "〜の方になります" dan melewatkan jam operasional Breakfast (07:00) dan Onsen (15-22/06-10).',
             recommendedJa:
-              'ご朝食[ちょうしょく]は1階[かい]7時[じ]より、温泉[おんせん]は2階[かい]15時[じ]〜22時[じ]・6時[じ]〜10時[じ]でございます。',
+              '鍵[かぎ]をお渡[わた]しいたします。ご朝食[ちょうしょく]は1階[かい]で7時[じ]から、温泉[おんせん]は2階[かい]で15時[じ]〜22時[じ]・6時[じ]〜10時[じ]でございます。',
             recommendedId:
               'Sarapan di 1F mulai 07:00, dan Onsen di 2F pukul 15:00–22:00 & 06:00–10:00.',
           },
           {
-            id: 'hk4e-sonkeigo',
+            id: 'hk4e-direction',
             textJa:
-              '私[わたくし]が2階[かい]の温泉[おんせん]にお入[はい]りになられますので、キーをお渡[わた]しいたします。',
+              '鍵[かぎ]をお預[あず]かりいたします。どうぞごゆっくりお寛[くつろ]ぎくださいませ。',
             textId:
               'Saya sendiri yang mandi di onsen 2F (Sonkeigo keliru!), ini kunci kamar Anda.',
             isCorrect: false,
@@ -1569,13 +1569,13 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             reputationDelta: -9,
             reactionExpression: 'confused',
             guestReplyJa:
-              'えっ？とにかくキーも確認[かくにん]しました。タオルやロッカーはどうですか？',
-            guestReplyId: 'Eh? Pokoknya kuncinya sudah. Bagaimana handuk dan lokernya?',
+              'えっ？キーは私[わたし]にくださるんですよね？タオルはどうですか？',
+            guestReplyId: 'Lho? Kuncinya diberikan kepada saya kan? Bagaimana soal handuk?',
             mistakeExplanationId:
-              '[Salah Subjek Sonkeigo] Jangan memakai "お入りになられます" untuk "私 (staf)".',
+              '[Arah Terbalik] Gunakan ungkapan menyerahkan kunci kepada tamu saat check-in.',
             recommendedJa:
-              '2階[かい]の温泉[おんせん]もどうぞお楽[たの]しみくださいませ。',
-            recommendedId: 'Silakan nikmati juga pemandian onsen di lantai 2.',
+              '鍵[かぎ]をお渡[わた]しいたします。ご朝食[ちょうしょく]は1階[かい]で7時[じ]から、温泉[おんせん]は2階[かい]で15時[じ]〜22時[じ]・6時[じ]〜10時[じ]でございます。',
+            recommendedId: 'Ini kunci Anda. Sarapan 1F jam 07:00, Onsen 2F jam 15:00–22:00 & 06:00–10:00.',
           },
         ],
       },
@@ -1592,7 +1592,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
           {
             id: 'hk4e2-keigo',
             textJa:
-              'タオルはご持参[じさん]いただき、1階[かい]ロッカーは鍵開錠[かぎかいじょう]、11時[じ]チェックアウトです。',
+              'お部屋[へや]のタオルをご持参[じさん]くださいませ。1階[かい]ロッカーは鍵[かぎ]で開錠[かいじょう]でき、チェックアウトは11時[じ]でございます。',
             textId:
               'Bawa handuk dari kamar, loker 1F dibuka dengan kunci kamar, dan check-out pukul 11:00.',
             isCorrect: true,
@@ -1607,7 +1607,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
           {
             id: 'hk4e2-baito',
             textJa:
-              'タオルは部屋[へや]からで、ロッカー1階[かい]、チェックアウト11時[じ]の方[ほう]になります！',
+              'タオルは部屋[へや]からで、ロッカー1階[かい]、チェックアウトは11時[じ]になります！',
             textId:
               'Handuk dari kamar, loker di 1F, check-out menjadi bagian jam 11:00 ya!',
             isCorrect: false,
@@ -1620,7 +1620,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             mistakeExplanationId:
               '[Baito Keigo] Hindari "11時の方になります". Gunakan "〜でございます".',
             recommendedJa:
-              'タオルはお部屋[へや]よりご持参[じさん]ください。チェックアウトは11時[じ]でございます。',
+              'お部屋[へや]のタオルをご持参[じさん]くださいませ。1階[かい]ロッカーは鍵[かぎ]で開錠[かいじょう]でき、チェックアウトは11時[じ]でございます。',
             recommendedId:
               'Harap bawa handuk dari kamar. Check-out pukul 11:00.',
           },
@@ -1640,7 +1640,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             mistakeExplanationId:
               '[Salah Subjek] "ご持参ください" untuk meminta tamu membawa handuknya sendiri.',
             recommendedJa:
-              'お部屋[へや]のタオルをご持参[じさん]くださいませ。',
+              'お部屋[へや]のタオルをご持参[じさん]くださいませ。1階[かい]ロッカーは鍵[かぎ]で開錠[かいじょう]でき、チェックアウトは11時[じ]でございます。',
             recommendedId: 'Silakan membawa handuk dari kamar Anda.',
           },
         ],
@@ -1673,8 +1673,8 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
     titleJa: '現地決済[げんちけっさい]チェックイン（現金精算[げんきんせいさん]・館内[かんない]案内[あんない]）',
     titleId: 'Check-In: Bayar di Tempat (Tunai ¥60,000) & Info Fasilitas',
     category: 'smooth_checkin',
-    guestName: '佐藤 健太 (Sato Kenta)',
-    guestNameRuby: '佐藤[さとう] 健太[けんた]',
+    guestName: '{guest_name}',
+    guestNameRuby: '{guest_name}',
     archetype: 'salaryman',
     preferredPayment: 'Cash',
     cashTendered: 70000,
@@ -1682,8 +1682,8 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
       'Tamu bayar di tempat: Twin Bedroom 1 malam (¥60,000) bayar tunai ¥70,000 (kembalian ¥10,000). Verifikasi ID, pilih kamar Double 禁煙, proses Cash & jelaskan fasilitas Hakuba.',
     document: {
       docType: 'DriverLicense',
-      holderName: 'SATO KENTA',
-      holderNameRuby: '佐藤[さとう] 健太[けんた]',
+      holderName: '{guest_name}',
+      holderNameRuby: '{guest_name}',
       documentNumber: 'JP-5023-7781',
       nationality: 'Japan',
       expiryDate: '2029-12-01',
@@ -1692,8 +1692,8 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
       {
         id: 'res-hk-payhere',
         bookingCode: 'OM-4518',
-        guestName: 'SATO KENTA',
-        guestNameRuby: '佐藤[さとう] 健太[けんた]',
+        guestName: '{guest_name}',
+        guestNameRuby: '{guest_name}',
         roomType: 'Double',
         smoking: '禁煙',
         nights: 1,
@@ -1742,14 +1742,14 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             reputationDelta: 1,
             reactionExpression: 'happy',
             guestReplyJa:
-              '佐藤[さとう]です。こちら免許証[めんきょしょう]です、予約[よやく]を確認[かくにん]できますか？',
+              '{guest_name}です。こちら免許証[めんきょしょう]です、予約[よやく]を確認[かくにん]できますか？',
             guestReplyId:
-              'Saya Sato. Ini SIM saya, bisakah cek reservasi saya?',
+              'Saya {guest_name}. Ini SIM saya, bisakah cek reservasi saya?',
           },
           {
-            id: 'hk5-baito',
+            id: 'hk5-time-baito',
             textJa:
-              'お名前[なまえ]と免許証[めんきょしょう]の方[ほう]、いただいてもよろしかったでしょうか。',
+              'お名前[なまえ]と免許証[めんきょしょう]をいただいてもよろしかったでしょうか。',
             textId:
               'Boleh minta nama dan bagian SIM-nya tadi?',
             isCorrect: false,
@@ -1757,13 +1757,13 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             reputationDelta: -8,
             reactionExpression: 'confused',
             guestReplyJa:
-              'あ、佐藤[さとう]です。こちら免許証[めんきょしょう]です。',
-            guestReplyId: 'Oh, saya Sato. Ini SIM saya.',
+              'あ、{guest_name}です。こちら免許証[めんきょしょう]です。',
+            guestReplyId: 'Oh, baik. Ini SIM saya.',
             mistakeExplanationId:
-              '[Baito Keigo] Pengulangan "〜の方" dan "〜よろしかったでしょうか" kurang tepat untuk resepsionis hotel.',
+              '[Salah Bentuk Waktu] Hindari kata lampau \'tadi\' saat baru meminta nama dan identitas.',
             recommendedJa:
-              'お名前[なまえ]とご身分証[みぶんしょう]を拝見[はいけん]できますでしょうか。',
-            recommendedId: 'Boleh saya menanyakan nama dan memeriksa kartu identitas Anda?',
+              'いらっしゃいませ。お名前[なまえ]とご身分証[みぶんしょう]を拝見[はいけん]できますでしょうか。',
+            recommendedId: 'Selamat datang! Bolehkah saya mengetahui nama dan memeriksa identitas Anda?',
           },
           {
             id: 'hk5-sonkeigo',
@@ -1781,7 +1781,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             mistakeExplanationId:
               '[Salah Sonkeigo vs Kenjougo] "ご覧になる" hanya untuk tamu. Untuk tindakan staf, gunakan "拝見いたします".',
             recommendedJa:
-              'ただいまご身分証明書[みぶんしょうめいしょ]を拝見[はいけん]いたします。',
+              'いらっしゃいませ。お名前[なまえ]とご身分証[みぶんしょう]を拝見[はいけん]できますでしょうか。',
             recommendedId: 'Sekarang akan saya periksa kartu identitas Anda.',
           },
         ],
@@ -1797,9 +1797,9 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
           {
             id: 'hk5b-keigo',
             textJa:
-              '佐藤様[さとうさま]、現地決済[げんちけっさい]のツイン1泊[ぱく]でご予約[よやく]を承[うけたまわ]っております。',
+              '{guest_name}様[さま]、現地決済[げんちけっさい]のツイン1泊[ぱく]でご予約[よやく]を承[うけたまわ]っております。',
             textId:
-              'Sato-sama, reservasi Twin 1 malam bayar di tempat Anda sudah terdaftar.',
+              '{guest_honorific} {guest_name}, reservasi Twin 1 malam bayar di tempat Anda sudah terdaftar.',
             isCorrect: true,
             quality: 'keigo',
             reputationDelta: 1,
@@ -1807,24 +1807,6 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             guestReplyJa:
               'よかったです！1泊[ぱく]の合計[ごうけい]はおいくらになりますか？',
             guestReplyId: 'Syukurlah! Berapa total biaya untuk 1 malamnya?',
-          },
-          {
-            id: 'hk5b-baito',
-            textJa:
-              '佐藤[さとう]さん、現地払[げんちばら]いのツイン1泊[ぱく]の方[ほう]になります。',
-            textId:
-              'Sato-san, ini menjadi bagian Twin 1 malam bayar di tempat.',
-            isCorrect: false,
-            quality: 'baito_keigo',
-            reputationDelta: -8,
-            reactionExpression: 'confused',
-            guestReplyJa: 'はい…1泊[ぱく]おいくらですか？',
-            guestReplyId: 'Ya... 1 malamnya berapa?',
-            mistakeExplanationId:
-              '[Baito Keigo] Gunakan "-様" untuk tamu serta "ご予約を承っております", hindari "〜の方になります".',
-            recommendedJa:
-              '佐藤様[さとうさま]、現地決済[げんちけっさい]のツイン1泊[ぱく]でご予約[よやく]を承[うけたまわ]っております。',
-            recommendedId: 'Sato-sama, reservasi Twin 1 malam bayar di tempat Anda sudah tercatat.',
           },
           {
             id: 'hk5b-wrong-proc',
@@ -1841,8 +1823,26 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             mistakeExplanationId:
               '[Pelanggaran SOP] Reservasi現地決済 sah dan bisa dibayar tunai maupun kartu.',
             recommendedJa:
-              '現地決済[げんちけっさい]のご予約[よやく]を承[うけたまわ]っております。',
+              '{guest_name}様[さま]、現地決済[げんちけっさい]のツイン1泊[ぱく]でご予約[よやく]を承[うけたまわ]っております。',
             recommendedId: 'Kami mencatat reservasi bayar di tempat Anda.',
+          },
+          {
+            id: 'hk5b-baito',
+            textJa:
+              '{guest_name}さん、現地払[げんちばら]いのツイン1泊[ぱく]になります。',
+            textId:
+              '{guest_name}, ini menjadi bagian Twin 1 malam bayar di tempat.',
+            isCorrect: false,
+            quality: 'baito_keigo',
+            reputationDelta: -8,
+            reactionExpression: 'confused',
+            guestReplyJa: 'はい…1泊[ぱく]おいくらですか？',
+            guestReplyId: 'Ya... 1 malamnya berapa?',
+            mistakeExplanationId:
+              '[Baito Keigo] Gunakan "-様" untuk tamu serta "ご予約を承っております", hindari "〜の方になります".',
+            recommendedJa:
+              '{guest_name}様[さま]、現地決済[げんちけっさい]のツイン1泊[ぱく]でご予約[よやく]を承[うけたまわ]っております。',
+            recommendedId: '{guest_honorific} {guest_name}, reservasi Twin 1 malam bayar di tempat Anda sudah tercatat.',
           },
         ],
       },
@@ -1872,24 +1872,6 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
               '¥60,000 ya. Saya bayar dengan uang tunai ¥70,000.',
           },
           {
-            id: 'hk5c-baito',
-            textJa:
-              '1泊[ぱく]の方[ほう]、60,000円[えん]になりますがよろしかったでしょうか。',
-            textId:
-              'Bagian 1 malamnya menjadi ¥60,000, apakah oke tadi?',
-            isCorrect: false,
-            quality: 'baito_keigo',
-            reputationDelta: -8,
-            reactionExpression: 'confused',
-            guestReplyJa: 'はい、では現金[げんきん]70,000円[えん]を出[だ]します。',
-            guestReplyId: 'Ya, kalau begitu ini tunai ¥70,000.',
-            mistakeExplanationId:
-              '[Baito Keigo] Hindari "1泊の方" dan "〜よろしかったでしょうか".',
-            recommendedJa:
-              'ツインベッドルーム1泊[ぱく]で60,000円[えん]でございます。',
-            recommendedId: 'Twin Bedroom 1 malam adalah ¥60,000.',
-          },
-          {
             id: 'hk5c-math-rate',
             textJa:
               '1泊[ぱく]65,000円[えん]でございますので現金[げんきん]で頂戴[ちょうだい]いたします。',
@@ -1904,8 +1886,26 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             mistakeExplanationId:
               '[Salah Tarif Kamar] Tarif resmi reservasi ini adalah ¥60,000 per malam.',
             recommendedJa:
-              'ツインベッドルーム1泊[ぱく]60,000円[えん]でございます。',
+              'ツインベッドルーム1泊[ぱく]で合計[ごうけい]60,000円[えん]でございます。',
             recommendedId: 'Twin Bedroom 1 malam adalah ¥60,000.',
+          },
+          {
+            id: 'hk5c-time-baito',
+            textJa:
+              '1泊[ぱく]60,000円[えん]になりますがよろしかったでしょうか。',
+            textId:
+              'Bagian 1 malamnya menjadi ¥60,000, apakah oke tadi?',
+            isCorrect: false,
+            quality: 'baito_keigo',
+            reputationDelta: -8,
+            reactionExpression: 'confused',
+            guestReplyJa: 'はい、では現金[げんきん]70,000円[えん]を出[だ]します。',
+            guestReplyId: 'Ya, ini uang tunai ¥70,000.',
+            mistakeExplanationId:
+              '[Salah Bentuk Waktu] Sebutkan tarif kamar saat ini tanpa bentuk lampau \'tadi\'.',
+            recommendedJa:
+              'ツインベッドルーム1泊[ぱく]で合計[ごうけい]60,000円[えん]でございます。',
+            recommendedId: 'Biaya kamar Twin untuk satu malam adalah ¥60,000.',
           },
         ],
       },
@@ -1951,7 +1951,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             mistakeExplanationId:
               '[Salah Hitung Kembalian] ¥70,000 − ¥60,000 = ¥10,000, bukan ¥5,000!',
             recommendedJa:
-              '70,000円[えん]お預[あず]かりいたしますので、お釣[つ]りは10,000円[えん]でございます。',
+              '70,000円[えん]お預[あず]かりいたしますと、お釣[つ]りは10,000円[えん]でございます。',
             recommendedId:
               'Saya terima ¥70,000, sehingga uang kembaliannya adalah ¥10,000.',
           },
@@ -1971,7 +1971,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             mistakeExplanationId:
               '[Baito Keigo] "〜からお預かり" dan "〜になります" adalah Baito Keigo kasir.',
             recommendedJa:
-              '70,000円[えん]をお預[あず]かりいたしまして、10,000円[えん]のお返[かえ]しでございます。',
+              '70,000円[えん]お預[あず]かりいたしますと、お釣[つ]りは10,000円[えん]でございます。',
             recommendedId:
               'Saya terima uang ¥70,000, dan kembaliannya ¥10,000.',
           },
@@ -2008,7 +2008,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
           {
             id: 'hk5e-keigo',
             textJa:
-              '10,000円[えん]と領収書[りょうしゅうしょ]・鍵[かぎ]です。温泉[おんせん]22時[じ]・朝食[ちょうしょく]1階[かい]7時[じ]です。',
+              'お釣[つ]りの10,000円[えん]、領収書[りょうしゅうしょ]、ルームキーをお渡[わた]しいたします。温泉[おんせん]は22時[じ]まで、ご朝食[ちょうしょく]は1階[かい]で7時[じ]からでございます。',
             textId:
               'Ini kembalian ¥10,000, struk, dan kunci. Onsen tutup 22:00, sarapan 1F pukul 07:00.',
             isCorrect: true,
@@ -2023,7 +2023,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
           {
             id: 'hk5e-baito',
             textJa:
-              'お釣[つ]り10,000円[えん]のお返[かえ]しになります。キーの方[ほう]もどうぞ。',
+              'お釣[つ]り10,000円[えん]のお返[かえ]しになります。キーもどうぞ。',
             textId:
               'Kembaliannya menjadi ¥10,000. Ini bagian kuncinya juga silakan.',
             isCorrect: false,
@@ -2036,11 +2036,11 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             mistakeExplanationId:
               '[Baito Keigo & Info Kurang] Memakai "〜になります" dan "〜の方", serta melewatkan jam Onsen & Sarapan.',
             recommendedJa:
-              '10,000円[えん]のお返[かえ]しとルームキーでございます。温泉[おんせん]は22時[じ]までです。',
+              'お釣[つ]りの10,000円[えん]、領収書[りょうしゅうしょ]、ルームキーをお渡[わた]しいたします。温泉[おんせん]は22時[じ]まで、ご朝食[ちょうしょく]は1階[かい]で7時[じ]からでございます。',
             recommendedId: 'Ini kembalian ¥10,000 dan kunci Anda. Onsen buka sampai 22:00.',
           },
           {
-            id: 'hk5e-sonkeigo',
+            id: 'hk5e-direction',
             textJa:
               '10,000円[えん]をお預[あず]かりいたしました。私[わたくし]がお休[やす]みいたします。',
             textId:
@@ -2050,13 +2050,13 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             reputationDelta: -9,
             reactionExpression: 'confused',
             guestReplyJa:
-              'えっと…お釣[つ]りはもらっていいんですよね？',
-            guestReplyId: 'Umm... kembaliannya boleh saya ambil kan?',
+              'えっと…お釣[つ]りは私[わたし]がもらっていいんですよね？',
+            guestReplyId: 'Eh... bukannya kembaliannya untuk saya ambil?',
             mistakeExplanationId:
-              '[Salah Kenjougo] "お預かりいたしました" dan "お休みいたします" terbalik arah dan subjeknya.',
+              '[Arah & Subjek Terbalik] Serahkan kembalian ¥10,000 kepada tamu dan persilakan tamu beristirahat.',
             recommendedJa:
-              '10,000円[えん]のお返[かえ]しでございます。どうぞごゆっくりお休[やす]みくださいませ。',
-            recommendedId: 'Ini kembalian ¥10,000 Anda. Silakan beristirahat dengan nyaman.',
+              'お釣[つ]りの10,000円[えん]、領収書[りょうしゅうしょ]、ルームキーをお渡[わた]しいたします。温泉[おんせん]は22時[じ]まで、ご朝食[ちょうしょく]は1階[かい]で7時[じ]からでございます。',
+            recommendedId: 'Ini kembalian ¥10,000, struk, dan kunci Anda. Onsen hingga 22:00, sarapan 1F 07:00.',
           },
         ],
       },
@@ -2073,7 +2073,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
           {
             id: 'hk5e2-keigo',
             textJa:
-              'お部屋[へや]のタオルをご持参[じさん]ください。チェックアウトは11時[じ]でございます。',
+              'お部屋[へや]のタオルをご持参[じさん]くださいませ。チェックアウトは11時[じ]でございます。',
             textId:
               'Harap bawa handuk dari kamar Anda, dan check-out pukul 11:00.',
             isCorrect: true,
@@ -2088,7 +2088,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
           {
             id: 'hk5e2-baito',
             textJa:
-              'タオルは部屋[へや]からで、チェックアウトは11時[じ]の方[ほう]になります。',
+              'タオルは部屋[へや]からで、チェックアウトは11時[じ]になります。',
             textId:
               'Handuk dari kamar, dan check-out menjadi bagian jam 11:00.',
             isCorrect: false,
@@ -2100,7 +2100,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             mistakeExplanationId:
               '[Baito Keigo] Hindari "11時の方になります". Gunakan "11時でございます".',
             recommendedJa:
-              'お部屋[へや]のタオルをご持参[じさん]ください。チェックアウトは11時[じ]でございます。',
+              'お部屋[へや]のタオルをご持参[じさん]くださいませ。チェックアウトは11時[じ]でございます。',
             recommendedId: 'Harap bawa handuk dari kamar; check-out pukul 11:00.',
           },
           {
@@ -2118,7 +2118,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             mistakeExplanationId:
               '[Salah Subjek] Tamu yang membawa handuk dan beristirahat ("ご持参ください").',
             recommendedJa:
-              'お部屋[へや]のタオルをご持参[じさん]くださいませ。',
+              'お部屋[へや]のタオルをご持参[じさん]くださいませ。チェックアウトは11時[じ]でございます。',
             recommendedId: 'Silakan membawa handuk dari kamar Anda.',
           },
         ],
@@ -2146,7 +2146,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
     titleJa: '深夜[しんや]ウォークイン（宿泊費[しゅくはくひ]＋保証金[ほしょうきん]）',
     titleId: 'Check-In: Walk-In Malam + Deposit & Otorisasi Kartu',
     category: 'walkin',
-    guestName: 'Alex Carter',
+    guestName: '{guest_name}',
     guestNameRuby: 'アレックス・カーター',
     archetype: 'foreign_tourist',
     preferredPayment: 'Card',
@@ -2154,7 +2154,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
       'Tamu Walk-in tiba malam tanpa reservasi: butuh 1 malam Double 禁煙 (¥60,000) + Deposit ¥20,000 = ¥80,000 (Kartu). Buat Walk-in, pilih kamar, proses Kartu & jelaskan jam Onsen pagi.',
     document: {
       docType: 'Passport',
-      holderName: 'CARTER ALEX',
+      holderName: '{guest_name}',
       holderNameRuby: 'アレックス・カーター',
       documentNumber: 'PP-9124-3088',
       nationality: 'United States',
@@ -2201,26 +2201,6 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
               'Sangat terbantu! Apa yang dibutuhkan untuk mendaftar walk-in?',
           },
           {
-            id: 'hk6-baito',
-            textJa:
-              '禁煙[きんえん]ツインの方[ほう]、1部屋[へや]だけ空[あ]きになりますよ。',
-            textId:
-              'Bagian Twin Non-Smoking jadi kosong 1 kamar kok!',
-            isCorrect: false,
-            quality: 'baito_keigo',
-            reputationDelta: -8,
-            reactionExpression: 'confused',
-            guestReplyJa:
-              'よかった！何[なに]を出[だ]せばいいですか？',
-            guestReplyId: 'Syukurlah! Apa yang perlu saya serahkan?',
-            mistakeExplanationId:
-              '[Baito Keigo] "空きになります" dan "〜の方" kurang tepat. Gunakan "空室がございます".',
-            recommendedJa:
-              '禁煙[きんえん]ツインに空室[くうしつ]がございますのでご案内[あんない]可能[かのう]でございます。',
-            recommendedId:
-              'Kamar Twin Non-Smoking tersedia dan dapat kami siapkan untuk Anda.',
-          },
-          {
             id: 'hk6-wrong-proc',
             textJa:
               '22時[じ]を過[す]ぎておりますので当日[とうじつ]の受付[うけつけ]は終了[しゅうりょう]しております。',
@@ -2237,8 +2217,28 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             mistakeExplanationId:
               '[Pelanggaran SOP Front Desk] Selama ada kamar Clean di PMS, Walk-in malam wajib dilayani dan didaftarkan di PMS!',
             recommendedJa:
-              'まだ空室[くうしつ]がございますので、ぜひご案内[あんない]いたします。',
+              'ようこそ当館[とうかん]へ。禁煙[きんえん]ツインに空室[くうしつ]がございますのでご案内[あんない]できます。',
             recommendedId: 'Kamar masih tersedia, tentu kami layani check-in Anda.',
+          },
+          {
+            id: 'hk6-baito',
+            textJa:
+              '禁煙[きんえん]ツインは1部屋[へや]だけ空[あ]きになりますよ。',
+            textId:
+              'Bagian Twin Non-Smoking jadi kosong 1 kamar kok!',
+            isCorrect: false,
+            quality: 'baito_keigo',
+            reputationDelta: -8,
+            reactionExpression: 'confused',
+            guestReplyJa:
+              'よかった！何[なに]を出[だ]せばいいですか？',
+            guestReplyId: 'Syukurlah! Apa yang perlu saya serahkan?',
+            mistakeExplanationId:
+              '[Baito Keigo] "空きになります" dan "〜の方" kurang tepat. Gunakan "空室がございます".',
+            recommendedJa:
+              'ようこそ当館[とうかん]へ。禁煙[きんえん]ツインに空室[くうしつ]がございますのでご案内[あんない]できます。',
+            recommendedId:
+              'Kamar Twin Non-Smoking tersedia dan dapat kami siapkan untuk Anda.',
           },
         ],
       },
@@ -2246,7 +2246,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
         id: 'step-open-2',
         stepRole: 'opening',
         waitFor: 'dialogue',
-        guestLineJa: '宿泊[しゅくはく]登録[とうろく]には身分証[みぶんしょう]を見[み]せるだけでよろしいですか？',
+        guestLineJa: '宿泊登録[しゅくはくとうろく]には身分証[みぶんしょう]を見[み]せるだけでよろしいですか？',
         guestLineId: 'Untuk pendaftaran menginap, apakah saya hanya perlu menunjukkan kartu identitas?',
         expression: 'neutral',
         choices: [
@@ -2265,9 +2265,9 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             guestReplyId: 'Ini paspor saya. Berapa biaya kamar dan depositnya?',
           },
           {
-            id: 'hk6b-baito',
+            id: 'hk6b-time-baito',
             textJa:
-              'パスポートの方[ほう]、こちらにいただいてもよろしかったでしょうか。',
+              'パスポートをこちらにいただいてもよろしかったでしょうか。',
             textId:
               'Boleh saya minta bagian paspornya ke sini tadi?',
             isCorrect: false,
@@ -2275,15 +2275,15 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             reputationDelta: -8,
             reactionExpression: 'confused',
             guestReplyJa: 'はい、こちらパスポートです。料金[りょうきん]はいくらですか？',
-            guestReplyId: 'Ya, ini paspornya. Biayanya berapa?',
+            guestReplyId: 'Ini paspor saya. Berapa biaya kamarnya?',
             mistakeExplanationId:
-              '[Baito Keigo] Hindari "パスポートの方" dan "よろしかったでしょうか".',
+              '[Salah Bentuk Waktu] Hindari kata lampau \'tadi\' saat baru meminta paspor tamu.',
             recommendedJa:
               'ご登録[とうろく]のためパスポートを拝見[はいけん]できますでしょうか。',
-            recommendedId: 'Boleh saya memeriksa paspor Anda untuk pendaftaran?',
+            recommendedId: 'Bolehkah saya memeriksa paspor Anda untuk pendaftaran tamu baru?',
           },
           {
-            id: 'hk6b-sonkeigo',
+            id: 'hk6b-direction',
             textJa:
               'ただいま私[わたくし]のパスポートをご覧[らん]になられます。',
             textId:
@@ -2293,12 +2293,12 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             reputationDelta: -9,
             reactionExpression: 'confused',
             guestReplyJa: '私[わたし]のパスポートですよね？こちらです。',
-            guestReplyId: 'Paspor saya kan ya? Ini dia.',
+            guestReplyId: 'Maksudnya paspor saya kan? Ini.',
             mistakeExplanationId:
-              '[Salah Subjek & Kata] Staf meminta izin memeriksa paspor tamu dengan "拝見できますでしょうか".',
+              '[Subjek Terbalik] Staf memeriksa paspor milik tamu, bukan meminta tamu melihat paspor staf.',
             recommendedJa:
-              '恐れ入[い]りますがパスポートを拝見[はいけん]できますでしょうか。',
-            recommendedId: 'Mohon maaf, bolehkah saya melihat paspor Anda?',
+              'ご登録[とうろく]のためパスポートを拝見[はいけん]できますでしょうか。',
+            recommendedId: 'Bolehkah saya memeriksa paspor Anda untuk pendaftaran tamu baru?',
           },
         ],
       },
@@ -2344,13 +2344,13 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             mistakeExplanationId:
               '[Salah Hitung Tagihan] ¥60,000 + ¥20,000 = ¥80,000, bukan ¥70,000!',
             recommendedJa:
-              '宿泊[しゅくはく]60,000円[えん]と保証金[ほしょうきん]20,000円[えん]で合計[ごうけい]80,000円[えん]でございます。',
+              '室料[しつりょう]60,000円[えん]と保証金[ほしょうきん]20,000円[えん]で合計[ごうけい]80,000円[えん]でございます。',
             recommendedId: 'Kamar ¥60,000 dan deposit ¥20,000 sehingga total ¥80,000.',
           },
           {
             id: 'hk6c-baito',
             textJa:
-              '保証金[ほしょうきん]込[こ]みの方[ほう]、80,000円[えん]になりますがいいですか。',
+              '保証金込[ほしょうきんこ]みで80,000円[えん]になりますがいいですか。',
             textId:
               'Bagian termasuk depositnya menjadi ¥80,000, oke?',
             isCorrect: false,
@@ -2363,7 +2363,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             mistakeExplanationId:
               '[Baito Keigo] Hindari "〜の方", "〜になります", dan "いいですか".',
             recommendedJa:
-              '保証金[ほしょうきん]を含[ふく]めまして合計[ごうけい]80,000円[えん]でございます。',
+              '室料[しつりょう]60,000円[えん]と保証金[ほしょうきん]20,000円[えん]で合計[ごうけい]80,000円[えん]でございます。',
             recommendedId: 'Termasuk deposit, totalnya adalah ¥80,000.',
           },
         ],
@@ -2390,26 +2390,9 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             guestReplyId: 'Lega mendengarnya! Silakan proses dengan kartu ini.',
           },
           {
-            id: 'hk6c2-baito',
-            textJa:
-              'カードの方[ほう]で切[き]りますね、デポジットも後[あと]で返[かえ]ります。',
-            textId: 'Saya gesek bagian kartunya ya, deposit juga nanti balik kok!',
-            isCorrect: false,
-            quality: 'baito_keigo',
-            reputationDelta: -8,
-            reactionExpression: 'confused',
-            guestReplyJa: 'はい…ではこのカードでお願[ねが]いします。',
-            guestReplyId: 'Ya... silakan dengan kartu ini.',
-            mistakeExplanationId:
-              '[Baito Keigo] "カードの方で切りますね" terlalu kasual untuk kasir hotel.',
-            recommendedJa:
-              'クレジットカードで承[うけたまわ]ります。デポジットはチェックアウト時[じ]にご返金[へんきん]いたします。',
-            recommendedId: 'Kami terima kartu kredit Anda; deposit dikembalikan saat check-out.',
-          },
-          {
             id: 'hk6c2-wrong-proc',
             textJa:
-              '保証金[ほしょうきん]20,000円[えん]は深夜[しんや]料金[りょうきん]のため返金[へんきん]不可[ふか]でございます。',
+              '保証金[ほしょうきん]20,000円[えん]は深夜料金[しんやりょうきん]のため返金不可[へんきんふか]でございます。',
             textId: 'Deposit ¥20,000 adalah biaya larut malam sehingga tidak bisa dikembalikan.',
             isCorrect: false,
             quality: 'wrong_procedure',
@@ -2420,8 +2403,25 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             mistakeExplanationId:
               '[Kesalahan SOP Deposit] Deposit ¥20,000 tetap dikembalikan jika tidak ada pemakaian tambahan.',
             recommendedJa:
-              '保証金[ほしょうきん]はチェックアウト時[じ]にご精算[せいさん]・ご返金[へんきん]いたします。',
+              'カードで承[うけたまわ]り、保証金[ほしょうきん]はチェックアウト時[じ]に精算[せいさん]・返金[へんきん]いたします。',
             recommendedId: 'Deposit diselesaikan atau dikembalikan saat check-out.',
+          },
+          {
+            id: 'hk6c2-baito',
+            textJa:
+              'カードで切[き]りますね、デポジットも後[あと]で返[かえ]ります。',
+            textId: 'Saya gesek bagian kartunya ya, deposit juga nanti balik kok!',
+            isCorrect: false,
+            quality: 'baito_keigo',
+            reputationDelta: -8,
+            reactionExpression: 'confused',
+            guestReplyJa: 'はい…ではこのカードでお願[ねが]いします。',
+            guestReplyId: 'Ya... silakan dengan kartu ini.',
+            mistakeExplanationId:
+              '[Baito Keigo] "カードの方で切りますね" terlalu kasual untuk kasir hotel.',
+            recommendedJa:
+              'カードで承[うけたまわ]り、保証金[ほしょうきん]はチェックアウト時[じ]に精算[せいさん]・返金[へんきん]いたします。',
+            recommendedId: 'Kami terima kartu kredit Anda; deposit dikembalikan saat check-out.',
           },
         ],
       },
@@ -2450,7 +2450,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
         guestWaitingCueOnly: true,
         waitFor: 'dialogue',
         guestLineJa:
-          '（深夜[しんや]の鍵[かぎ]渡[わた]しと翌朝[よくあさ]の温泉[おんせん]時間[じかん]案内[あんない]を待[ま]っている…）',
+          '（深夜[しんや]の鍵渡[かぎわた]しと翌朝[よくあさ]の温泉時間案内[おんせんじかんあんない]を待[ま]っている…）',
         guestLineId:
           'Menunggu staf menyerahkan kartu kunci, struk, dan info jam onsen besok pagi...',
         expression: 'neutral',
@@ -2458,7 +2458,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
           {
             id: 'hk6e-keigo',
             textJa:
-              'パスポート・領収書[りょうしゅうしょ]・鍵[かぎ]です。夜[よる]温泉[おんせん]終了[しゅうりょう]後[ご]のため朝[あさ]6-10時[じ]です。',
+              'パスポートをお返[かえ]しし、領収書[りょうしゅうしょ]と鍵[かぎ]をお渡[わた]しいたします。温泉[おんせん]は明朝[みょうちょう]6時[じ]〜10時[じ]でございます。',
             textId:
               'Ini paspor, struk, dan kunci. Onsen malam sudah tutup, namun buka besok 06:00–10:00.',
             isCorrect: true,
@@ -2473,7 +2473,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
           {
             id: 'hk6e-baito',
             textJa:
-              '鍵[かぎ]の方[ほう]、お渡[わた]しになります。朝[あさ]温泉[おんせん]は6時[じ]からです。',
+              '鍵[かぎ]はお渡[わた]しになります。朝温泉[あさおんせん]は6時[じ]からです。',
             textId:
               'Bagian kuncinya diserahkan ya. Onsen pagi mulai jam 6.',
             isCorrect: false,
@@ -2486,14 +2486,14 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             mistakeExplanationId:
               '[Baito Keigo] "鍵の方お渡しになります" adalah Baito Keigo. Gunakan "ルームキーをお渡しいたします".',
             recommendedJa:
-              'ルームキーをお渡[わた]しいたします。翌朝[よくあさ]の温泉[おんせん]は6時[じ]よりご利用[りよう]いただけます。',
+              'パスポートをお返[かえ]しし、領収書[りょうしゅうしょ]と鍵[かぎ]をお渡[わた]しいたします。温泉[おんせん]は明朝[みょうちょう]6時[じ]〜10時[じ]でございます。',
             recommendedId:
               'Ini kunci kamar Anda. Besok pagi onsen buka mulai pukul 06:00.',
           },
           {
-            id: 'hk6e-sonkeigo',
+            id: 'hk6e-direction',
             textJa:
-              '鍵[かぎ]をお預[あず]かりいたしました。朝[あさ]6時[じ]に私[わたくし]が温泉[おんせん]へ参[まい]られます。',
+              '鍵[かぎ]をお預[あず]かりいたしました。明朝[みょうちょう]6時[じ]から温泉[おんせん]でございます。',
             textId:
               'Saya terima kunci kamar (keliru!), jam 6 pagi saya mandi sendiri.',
             isCorrect: false,
@@ -2502,12 +2502,12 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             reactionExpression: 'confused',
             guestReplyJa:
               'えっと…鍵[かぎ]は私[わたし]がもらうんですよね？他[ほか]の案内[あんない]は？',
-            guestReplyId: 'Umm... kuncinya saya yang ambil kan? Info lainnya?',
+            guestReplyId: 'Lho, kuncinya saya yang bawa kan? Bagaimana info lainnya?',
             mistakeExplanationId:
-              '[Salah Kata] Gunakan "お渡しいたします" saat menyerahkan kunci, dan "参ります" tidak boleh digabung "〜られます".',
+              '[Arah Terbalik] Kembalikan paspor serta serahkan struk dan kunci kamar kepada tamu.',
             recommendedJa:
-              'ルームキーをお渡[わた]しいたします。どうぞごゆっくりお休[やす]みくださいませ。',
-            recommendedId: 'Ini kunci kamar Anda. Silakan beristirahat dengan nyaman.',
+              'パスポートをお返[かえ]しし、領収書[りょうしゅうしょ]と鍵[かぎ]をお渡[わた]しいたします。温泉[おんせん]は明朝[みょうちょう]6時[じ]〜10時[じ]でございます。',
+            recommendedId: 'Ini paspor, struk, dan kunci Anda. Onsen buka besok pukul 06:00–10:00.',
           },
         ],
       },
@@ -2524,7 +2524,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
           {
             id: 'hk6e2-keigo',
             textJa:
-              '部屋[へや]のタオルをご持参[じさん]ください。朝食[ちょうしょく]1階[かい]7時[じ]・11時[じ]チェックアウトです。',
+              'お部屋[へや]のタオルをご持参[じさん]くださいませ。ご朝食[ちょうしょく]は1階[かい]で7時[じ]から、チェックアウトは11時[じ]でございます。',
             textId:
               'Bawa handuk dari kamar; sarapan di 1F pukul 07:00 dan check-out 11:00.',
             isCorrect: true,
@@ -2550,7 +2550,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             mistakeExplanationId:
               '[Terlalu Kasual] "ご飯" dan "〜になります" kurang sopan untuk front desk hotel.',
             recommendedJa:
-              'ご朝食[ちょうしょく]は1階[かい]7時[じ]、チェックアウトは11時[じ]でございます。',
+              'お部屋[へや]のタオルをご持参[じさん]くださいませ。ご朝食[ちょうしょく]は1階[かい]で7時[じ]から、チェックアウトは11時[じ]でございます。',
             recommendedId: 'Sarapan di 1F pukul 07:00, dan check-out pukul 11:00.',
           },
           {
@@ -2567,7 +2567,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             mistakeExplanationId:
               '[Salah Subjek] Ucapkan "どうぞごゆっくりお休みくださいませ" untuk tamu.',
             recommendedJa:
-              'どうぞごゆっくりお休[やす]みくださいませ。',
+              'お部屋[へや]のタオルをご持参[じさん]くださいませ。ご朝食[ちょうしょく]は1階[かい]で7時[じ]から、チェックアウトは11時[じ]でございます。',
             recommendedId: 'Silakan beristirahat dengan nyaman.',
           },
         ],
@@ -2595,23 +2595,23 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
     titleJa: '事前決済済[じぜんけっさいず]み・追加精算[ついかせいさん]チェックアウト（夕食[ゆうしょく]＋スキー）',
     titleId: 'Check-Out: Kamar Pre-paid + Tagihan Tambahan (Dinner & Rental Ski)',
     category: 'checkout',
-    guestName: '渡辺 陽子 (Watanabe Yoko)',
-    guestNameRuby: '渡辺[わたなべ] 陽子[ようこ]',
+    guestName: '{guest_name}',
+    guestNameRuby: '{guest_name}',
     archetype: 'business_woman',
     preferredPayment: 'Card',
     memoSummaryId:
       'Kamar Pre-paid (事前決済済), ada tagihan tambahan: Makan Malam ¥12,000 + Rental Ski ¥8,500 = ¥20,500 (Kartu). Proses bayar & cetak struk di 会計・精算.',
     document: {
       docType: 'ReservationSlip',
-      holderName: 'WATANABE YOKO',
-      holderNameRuby: '渡辺[わたなべ] 陽子[ようこ]',
+      holderName: '{guest_name}',
+      holderNameRuby: '{guest_name}',
       documentNumber: 'ROOM-403',
       nationality: 'Japan',
       expiryDate: '2026-12-31',
     },
     occupiedRoomSetup: {
       roomNumber: '403',
-      occupantName: 'WATANABE YOKO',
+      occupantName: '{guest_name}',
       type: 'Double',
       smoking: '禁煙',
     },
@@ -2619,8 +2619,8 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
       {
         id: 'res-hk-co-extras',
         bookingCode: 'OM-4702',
-        guestName: 'WATANABE YOKO',
-        guestNameRuby: '渡辺[わたなべ] 陽子[ようこ]',
+        guestName: '{guest_name}',
+        guestNameRuby: '{guest_name}',
         roomType: 'Double',
         smoking: '禁煙',
         nights: 2,
@@ -2664,17 +2664,17 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
         stepRole: 'opening',
         waitFor: 'dialogue',
         guestLineJa:
-          'おはようございます。403号室[ごうしつ]の渡辺[わたなべ]です、チェックアウトをお願[ねが]いします。',
+          'おはようございます。403号室[ごうしつ]の{guest_name}です、チェックアウトをお願[ねが]いします。',
         guestLineId:
-          'Selamat pagi. Saya Watanabe dari kamar 403, saya ingin check-out sekarang.',
+          'Selamat pagi. Saya {guest_name} dari kamar 403, saya ingin check-out sekarang.',
         expression: 'neutral',
         choices: [
           {
             id: 'hk7-keigo',
             textJa:
-              'おはようございます、渡辺様[わたなべさま]。鍵[かぎ]をお預[あず]かりし明細[めいさい]を確認[かくにん]いたします。',
+              'おはようございます、{guest_name}様[さま]。鍵[かぎ]をお預[あず]かりし明細[めいさい]を確認[かくにん]いたします。',
             textId:
-              'Selamat pagi, Watanabe. Saya terima kartu kunci dan periksa tagihan Anda.',
+              'Selamat pagi, {guest_honorific} {guest_name}. Saya terima kartu kunci dan periksa tagihan Anda.',
             isCorrect: true,
             quality: 'keigo',
             reputationDelta: 1,
@@ -2683,26 +2683,6 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
               'はい、鍵[かぎ]です。レストランでの夕食[ゆうしょく]とスキーレンタルを使[つか]いました。',
             guestReplyId:
               'Ya, ini kuncinya. Saya memakai makan malam restoran dan rental ski.',
-          },
-          {
-            id: 'hk7-sonkeigo',
-            textJa:
-              'ルームキーをご返却[へんきゃく]し、追加[ついか]料金[りょうきん]をお調[しら]べになられます。',
-            textId:
-              'Saya mengembalikan kunci kepada Anda untuk memeriksa tagihan tambahan.',
-            isCorrect: false,
-            quality: 'sonkeigo_kenjougo',
-            reputationDelta: -9,
-            reactionExpression: 'confused',
-            guestReplyJa:
-              'えっと…夕食[ゆうしょく]とスキーレンタルの分[ぶん]をお願[ねが]いします。',
-            guestReplyId: 'Umm... tolong cek bagian makan malam dan rental ski saya.',
-            mistakeExplanationId:
-              '[Salah Arah Kata] Tamu yang mengembalikan kunci ("お預かりいたします"), dan staf yang memeriksa tagihan ("確認いたします").',
-            recommendedJa:
-              'ルームキーをお預[あず]かりし、追加[ついか]料金[りょうきん]を確認[かくにん]いたします。',
-            recommendedId:
-              'Saya terima kartu kunci dan segera periksa biaya tambahannya.',
           },
           {
             id: 'hk7-wrong-proc',
@@ -2721,8 +2701,28 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             mistakeExplanationId:
               '[Pelanggaran SOP Kasir] Wajib memeriksa room charge (Dinner & Ski Rental) di PMS sebelum melepas tamu pre-paid!',
             recommendedJa:
-              '追加[ついか]のご利用[りよう]がないか、システムを確認[かくにん]いたします。',
+              'おはようございます、{guest_name}様[さま]。鍵[かぎ]をお預[あず]かりし明細[めいさい]を確認[かくにん]いたします。',
             recommendedId: 'Izinkan saya memeriksa apakah ada tagihan tambahan di sistem.',
+          },
+          {
+            id: 'hk7-direction',
+            textJa:
+              'ルームキーをご返却[へんきゃく]し、追加料金[ついかりょうきん]をお調[しら]べになられます。',
+            textId:
+              'Saya mengembalikan kunci kepada Anda untuk memeriksa tagihan tambahan.',
+            isCorrect: false,
+            quality: 'sonkeigo_kenjougo',
+            reputationDelta: -9,
+            reactionExpression: 'confused',
+            guestReplyJa:
+              'えっと…夕食[ゆうしょく]とスキーレンタルの分[ぶん]をお願[ねが]いします。',
+            guestReplyId: 'Eh... tolong periksa biaya makan malam dan sewa ski saya.',
+            mistakeExplanationId:
+              '[Subjek Terbalik] Saat check-out, staf menerima kunci dan memeriksa tagihan tambahan.',
+            recommendedJa:
+              'おはようございます、{guest_name}様[さま]。鍵[かぎ]をお預[あず]かりし明細[めいさい]を確認[かくにん]いたします。',
+            recommendedId:
+              'Selamat pagi, {guest_honorific} {guest_name}. Saya terima kunci dan periksa tagihan Anda.',
           },
         ],
       },
@@ -2730,14 +2730,14 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
         id: 'step-open-2',
         stepRole: 'opening',
         waitFor: 'dialogue',
-        guestLineJa: 'お部屋代[へやだい]は事前決済済[じぜんけっさいず]みですが、夕食[ゆうしょく]とスキー以外[いがい]の確認[かくにん]はありますか？',
+        guestLineJa: 'お部屋[へや]代[だい]は事前決済済[じぜんけっさいず]みですが、夕食[ゆうしょく]とスキー以外[いがい]の確認[かくにん]はありますか？',
         guestLineId: 'Kamar saya sudah pre-paid, selain dinner dan ski ada yang perlu dicek?',
         expression: 'neutral',
         choices: [
           {
             id: 'hk7b-keigo',
             textJa:
-              'ほかにミニバー等[など]お部屋付[へやづ]けのご利用[りよう]はございませんでしたでしょうか。',
+              'ほかにミニバー等[など]お部屋[へや]付[つ]けのご利用[りよう]はございませんでしたでしょうか。',
             textId:
               'Apakah ada pemakaian room charge lain seperti minibar selain itu?',
             isCorrect: true,
@@ -2752,7 +2752,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
           {
             id: 'hk7b-baito',
             textJa:
-              'ミニバーの方[ほう]、飲[の]んだりしてませんでしたよね？',
+              'ミニバー、飲[の]んだりしてませんでしたよね？',
             textId:
               'Bagian minibar-nya tidak sempat diminum ya kan?',
             isCorrect: false,
@@ -2764,7 +2764,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             mistakeExplanationId:
               '[Baito Keigo] "ミニバーの方" dan nada bicara "してませんでしたよね" kurang sopan.',
             recommendedJa:
-              'ほかにミニバー等[など]のご利用[りよう]はございませんでしたでしょうか。',
+              'ほかにミニバー等[など]お部屋[へや]付[つ]けのご利用[りよう]はございませんでしたでしょうか。',
             recommendedId: 'Apakah tidak ada pemakaian lain seperti minibar?',
           },
           {
@@ -2782,7 +2782,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             mistakeExplanationId:
               '[Salah Subjek] Hilangkan "私が" saat bertanya kepada tamu.',
             recommendedJa:
-              'ミニバーのご利用[りよう]はございませんでしたでしょうか。',
+              'ほかにミニバー等[など]お部屋[へや]付[つ]けのご利用[りよう]はございませんでしたでしょうか。',
             recommendedId: 'Apakah Anda tidak menggunakan minibar?',
           },
         ],
@@ -2829,13 +2829,13 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             mistakeExplanationId:
               '[Salah Hitung Kasir] ¥12,000 + ¥8,500 = ¥20,500, bukan ¥19,500!',
             recommendedJa:
-              '合計[ごうけい]20,500円[えん]でございます。',
+              'ご夕食[ゆうしょく]12,000円[えん]とスキー8,500円[えん]で合計[ごうけい]20,500円[えん]でございます。',
             recommendedId: 'Totalnya adalah ¥20,500.',
           },
           {
             id: 'hk7c-baito',
             textJa:
-              '追加[ついか]の方[ほう]、合計[ごうけい]20,500円[えん]になりますがどうでしょうか。',
+              '追加分[ついかぶん]は合計[ごうけい]20,500円[えん]になりますがどうでしょうか。',
             textId:
               'Bagian tambahannya menjadi ¥20,500, bagaimana?',
             isCorrect: false,
@@ -2848,7 +2848,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             mistakeExplanationId:
               '[Baito Keigo] Hindari "〜の方" dan "〜になります".',
             recommendedJa:
-              '追加[ついか]合計[ごうけい]は20,500円[えん]でございます。',
+              'ご夕食[ゆうしょく]12,000円[えん]とスキー8,500円[えん]で合計[ごうけい]20,500円[えん]でございます。',
             recommendedId: 'Total tambahannya adalah ¥20,500.',
           },
         ],
@@ -2875,21 +2875,21 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             guestReplyId: 'Ya, silakan proses dengan kartu itu.',
           },
           {
-            id: 'hk7c2-baito',
+            id: 'hk7c2-time-baito',
             textJa:
-              'いつものカードの方[ほう]で切[き]っちゃってよろしかったですか。',
+              'いつものカードで切[き]っちゃってよろしかったですか。',
             textId: 'Boleh saya langsung gesek bagian kartu biasanya tadi?',
             isCorrect: false,
             quality: 'baito_keigo',
             reputationDelta: -8,
             reactionExpression: 'confused',
             guestReplyJa: 'はい…カードでお願[ねが]いします。',
-            guestReplyId: 'Ya... silakan pakai kartu.',
+            guestReplyId: 'Ya... silakan proses dengan kartu.',
             mistakeExplanationId:
-              '[Baito Keigo] "切っちゃって" dan "よろしかったですか" terlalu kasual.',
+              '[Nada Kurang Formal] Gunakan kalimat sopan dan formal saat memproses pembayaran kartu.',
             recommendedJa:
-              'チェックイン時[じ]のカードにてご精算[せいさん]いたします。',
-            recommendedId: 'Kami proses pembayaran dengan kartu saat check-in.',
+              'はい、チェックイン時[じ]のクレジットカードで承[うけたまわ]りましょうか。',
+            recommendedId: 'Baik. Saya proses pembayaran menggunakan kartu kredit Anda.',
           },
           {
             id: 'hk7c2-sonkeigo',
@@ -2905,7 +2905,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             mistakeExplanationId:
               '[Salah Subjek] Staf menerima pembayaran dengan "承ります", bukan membayar sendiri.',
             recommendedJa:
-              'クレジットカードにて承[うけたまわ]ります。',
+              'はい、チェックイン時[じ]のクレジットカードで承[うけたまわ]りましょうか。',
             recommendedId: 'Kami proses dengan kartu kredit Anda.',
           },
         ],
@@ -2937,7 +2937,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
           {
             id: 'hk7e-keigo',
             textJa:
-              '領収書[りょうしゅうしょ]です。ご滞在[たいざい]はいかがでしたか。またのお越[こ]しをお待[ま]ちしております。',
+              '領収書[りょうしゅうしょ]をお渡[わた]しいたします。ご滞在[たいざい]はいかがでございましたでしょうか。またのお越[こ]しを心[こころ]よりお待[ま]ち申[もう]し上[あ]げております。',
             textId:
               'Ini struk Anda. Bagaimana kesan menginap Anda? Kami nantikan kedatangan Anda kembali.',
             isCorrect: true,
@@ -2966,14 +2966,14 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             mistakeExplanationId:
               '[Kesalahan Istilah & Baito Keigo] "ご来店" untuk toko/restoran, bukan hotel! Gunakan "またのお越しをお待ちしております".',
             recommendedJa:
-              '領収書[りょうしゅうしょ]をお渡[わた]しいたします。またのお越[こ]しをお待[ま]ちしております。',
+              '領収書[りょうしゅうしょ]をお渡[わた]しいたします。ご滞在[たいざい]はいかがでございましたでしょうか。またのお越[こ]しを心[こころ]よりお待[ま]ち申[もう]し上[あ]げております。',
             recommendedId:
               'Ini struk Anda. Kami menantikan kedatangan Anda kembali.',
           },
           {
-            id: 'hk7e-sonkeigo',
+            id: 'hk7e-direction',
             textJa:
-              '領収書[りょうしゅうしょ]をお渡[わた]しいたします。私[わたくし]の滞在[たいざい]はとても楽[たの]しかったです。',
+              '領収書[りょうしゅうしょ]をお預[あず]かりいたしました。ありがとうございました。',
             textId:
               'Ini struk Anda. Masa menginap saya sendiri sangat menyenangkan.',
             isCorrect: false,
@@ -2981,13 +2981,13 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             reputationDelta: -9,
             reactionExpression: 'confused',
             guestReplyJa:
-              'はい…？ありがとうございました。',
-            guestReplyId: 'Ya...? Terima kasih.',
+              'えっと、領収書[りょうしゅうしょ]は私[わたし]にくださるんですよね？ありがとうございました。',
+            guestReplyId: 'Eh, struknya untuk saya kan? Terima kasih.',
             mistakeExplanationId:
-              '[Salah Subjek] Tanya kesan tamu dengan "ご滞在はいかがでしたでしょうか", bukan membicarakan diri sendiri.',
+              '[Arah Terbalik] Struk diserahkan kepada tamu sambil menanyakan kesan menginap mereka.',
             recommendedJa:
-              'ご滞在[たいざい]はいかがでしたでしょうか。',
-            recommendedId: 'Bagaimana kesan menginap Anda kali ini?',
+              '領収書[りょうしゅうしょ]をお渡[わた]しいたします。ご滞在[たいざい]はいかがでございましたでしょうか。またのお越[こ]しを心[こころ]よりお待[ま]ち申[もう]し上[あ]げております。',
+            recommendedId: 'Ini struk Anda. Bagaimana kesan menginap Anda? Kami nantikan kunjungan kembali.',
           },
         ],
       },
@@ -3014,23 +3014,23 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
     titleJa: 'デポジット差引精算[さしひきせいさん]・一部返金[いちぶへんきん]',
     titleId: 'Check-Out: Potong Deposit & Pengembalian Sebagian (Refund ¥25,000)',
     category: 'checkout',
-    guestName: '小林 彩 (Kobayashi Aya)',
-    guestNameRuby: '小林[こばやし] 彩[あや]',
+    guestName: '{guest_name}',
+    guestNameRuby: '{guest_name}',
     archetype: 'business_woman',
     preferredPayment: 'Cash',
     memoSummaryId:
       'Tamu punya Deposit ¥40,000, memakai Restoran ¥11,000 + Ski Rental ¥4,000 (¥15,000). Sisa refund yang dikembalikan ke tamu = ¥25,000! Proses Refund di 会計・精算 & cetak struk.',
     document: {
       docType: 'ReservationSlip',
-      holderName: 'KOBAYASHI AYA',
-      holderNameRuby: '小林[こばやし] 彩[あや]',
+      holderName: '{guest_name}',
+      holderNameRuby: '{guest_name}',
       documentNumber: 'ROOM-504',
       nationality: 'Japan',
       expiryDate: '2026-12-31',
     },
     occupiedRoomSetup: {
       roomNumber: '504',
-      occupantName: 'KOBAYASHI AYA',
+      occupantName: '{guest_name}',
       type: 'Double',
       smoking: '喫煙',
     },
@@ -3038,8 +3038,8 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
       {
         id: 'res-hk-partial-ref',
         bookingCode: 'OM-4820',
-        guestName: 'KOBAYASHI AYA',
-        guestNameRuby: '小林[こばやし] 彩[あや]',
+        guestName: '{guest_name}',
+        guestNameRuby: '{guest_name}',
         roomType: 'Double',
         smoking: '喫煙',
         nights: 2,
@@ -3089,17 +3089,17 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
         stepRole: 'opening',
         waitFor: 'dialogue',
         guestLineJa:
-          'おはようございます、504号室[ごうしつ]の小林[こばやし]です。チェックインのときにデポジットを預[あず]けていますが、チェックアウトをお願[ねが]いします。',
+          'おはようございます、504号室[ごうしつ]の{guest_name}です。チェックインのときにデポジットを預[あず]けていますが、チェックアウトをお願[ねが]いします。',
         guestLineId:
-          'Selamat pagi, saya Kobayashi dari kamar 504. Saat check-in saya menitipkan deposit, sekarang saya ingin check-out.',
+          'Selamat pagi, saya {guest_name} dari kamar 504. Saat check-in saya menitipkan deposit, sekarang saya ingin check-out.',
         expression: 'neutral',
         choices: [
           {
             id: 'hk8-keigo',
             textJa:
-              'おはようございます、小林様[こばやしさま]。鍵[かぎ]をお預[あず]かりしご精算[せいさん]いたします。',
+              'おはようございます、{guest_name}様[さま]。鍵[かぎ]をお預[あず]かりしご精算[せいさん]いたします。',
             textId:
-              'Selamat pagi, Kobayashi. Saya terima kartu kunci untuk menyelesaikan tagihan.',
+              'Selamat pagi, {guest_honorific} {guest_name}. Saya terima kartu kunci untuk menyelesaikan tagihan.',
             isCorrect: true,
             quality: 'keigo',
             reputationDelta: 1,
@@ -3110,29 +3110,9 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
               'Ya, ini kuncinya. Saya sempat memakai restoran dan ski, bagaimana depositnya?',
           },
           {
-            id: 'hk8-baito',
-            textJa:
-              'デポジットの方[ほう]、確認[かくにん]しますので鍵[かぎ]の方[ほう]いいですか。',
-            textId:
-              'Saya cek bagian deposit-nya ya, boleh lempar kuncinya?',
-            isCorrect: false,
-            quality: 'baito_keigo',
-            reputationDelta: -8,
-            reactionExpression: 'confused',
-            guestReplyJa:
-              'はい、どうぞ。デポジットはどう精算[せいさん]されますか？',
-            guestReplyId: 'Ya, silakan. Bagaimana depositnya diselesaikan?',
-            mistakeExplanationId:
-              '[Baito Keigo] Pengulangan "〜の方" dan "いいですか" tidak profesional.',
-            recommendedJa:
-              'ルームキーをお預[あず]かりいたしまして、デポジットのご精算[せいさん]を確認[かくにん]いたします。',
-            recommendedId:
-              'Saya terima kartu kuncinya dan periksa penyelesaian deposit Anda.',
-          },
-          {
             id: 'hk8-wrong-proc',
             textJa:
-              '追加[ついか]利用[りよう]がありましたので、デポジット40,000円[えん]はすべて没収[ぼっしゅう]です。',
+              '追加利用[ついかりよう]がありましたので、デポジット40,000円[えん]はすべて没収[ぼっしゅう]です。',
             textId:
               'Karena ada pemakaian tambahan, seluruh deposit ¥40,000 hangus.',
             isCorrect: false,
@@ -3146,9 +3126,29 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             mistakeExplanationId:
               '[Pelanggaran SOP Deposit] Deposit hanya dipotong sesuai nominal pemakaian riil (¥15,000), bukan hangus seluruhnya!',
             recommendedJa:
-              '実際[じっさい]のご利用分[りようぶん]のみを差[さ]し引[ひ]き、残額[ざんがく]をご返金[へんきん]いたします。',
+              'おはようございます、{guest_name}様[さま]。鍵[かぎ]をお預[あず]かりしご精算[せいさん]いたします。',
             recommendedId:
               'Hanya pemakaian aktual yang dipotong, dan sisanya pasti kami kembalikan.',
+          },
+          {
+            id: 'hk8-baito',
+            textJa:
+              'デポジット確認[かくにん]しますので鍵[かぎ]いいですか。',
+            textId:
+              'Saya cek bagian deposit-nya ya, boleh lempar kuncinya?',
+            isCorrect: false,
+            quality: 'baito_keigo',
+            reputationDelta: -8,
+            reactionExpression: 'confused',
+            guestReplyJa:
+              'はい、どうぞ。デポジットはどう精算[せいさん]されますか？',
+            guestReplyId: 'Ya, silakan. Bagaimana depositnya diselesaikan?',
+            mistakeExplanationId:
+              '[Baito Keigo] Pengulangan "〜の方" dan "いいですか" tidak profesional.',
+            recommendedJa:
+              'おはようございます、{guest_name}様[さま]。鍵[かぎ]をお預[あず]かりしご精算[せいさん]いたします。',
+            recommendedId:
+              'Saya terima kartu kuncinya dan periksa penyelesaian deposit Anda.',
           },
         ],
       },
@@ -3156,7 +3156,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
         id: 'step-open-2',
         stepRole: 'opening',
         waitFor: 'dialogue',
-        guestLineJa: '追加[ついか]利用[りよう]がある場合[ばあい]、預[あず]けた40,000円[えん]のデポジットはどう処理[しょり]されますか？',
+        guestLineJa: '追加利用[ついかりよう]がある場合[ばあい]、預[あず]けた40,000円[えん]のデポジットはどう処理[しょり]されますか？',
         guestLineId: 'Jika ada pemakaian tambahan, bagaimana deposit ¥40,000 saya diproses?',
         expression: 'neutral',
         choices: [
@@ -3177,7 +3177,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
           {
             id: 'hk8b-baito',
             textJa:
-              '使[つか]った分[ぶん]だけ引[ひ]いた残[のこ]りの方[ほう]をお返[かえ]しになります。',
+              '使[つか]った分[ぶん]だけ引[ひ]いた残[のこ]りをお返[かえ]しになります。',
             textId: 'Kami kurangi yang dipakai lalu mengembalikan bagian sisanya.',
             isCorrect: false,
             quality: 'baito_keigo',
@@ -3188,25 +3188,25 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             mistakeExplanationId:
               '[Baito Keigo] "残りの方をお返しになります" tidak tepat. Gunakan "残額をご返金いたします".',
             recommendedJa:
-              'ご利用分[りようぶん]を差[さ]し引[ひ]きまして残額[ざんがく]をご返金[へんきん]いたします。',
+              'デポジット40,000円[えん]から実費[じっぴ]を差[さ]し引[ひ]き、残額[ざんがく]をご返金[へんきん]いたします。',
             recommendedId: 'Kami kurangi biaya pemakaian dan mengembalikan sisa saldonya.',
           },
           {
-            id: 'hk8b-sonkeigo',
+            id: 'hk8b-direction',
             textJa:
-              '実費[じっぴ]を差[さ]し引[ひ]き、お客様[きゃくさま]が私[わたくし]へご返金[へんきん]なさいます。',
+              '実費[じっぴ]を差[さ]し引[ひ]き、残額[ざんがく]をご精算[せいさん]いただきまして承[うけたまわ]ります。',
             textId: 'Setelah dikurangi biaya, Anda mengembalikan sisanya ke saya.',
             isCorrect: false,
             quality: 'sonkeigo_kenjougo',
             reputationDelta: -9,
             reactionExpression: 'confused',
             guestReplyJa: 'えっ？戻[もど]るのは私[わたし]の方[ほう]ですよね…？いくらですか？',
-            guestReplyId: 'Eh? Yang menerima kembali itu saya kan...? Berapa jumlahnya?',
+            guestReplyId: 'Lho? Bukannya sisanya dikembalikan ke saya? Berapa?',
             mistakeExplanationId:
-              '[Salah Subjek] Hotel yang mengembalikan sisa saldo kepada tamu.',
+              '[Arah Pengembalian Terbalik] Sisa deposit dikembalikan hotel kepada tamu, bukan dibayar tamu.',
             recommendedJa:
-              '私[わたくし]どもより残額[ざんがく]をご返金[へんきん]いたします。',
-            recommendedId: 'Pihak hotel akan mengembalikan sisa saldo kepada Anda.',
+              'デポジット40,000円[えん]から実費[じっぴ]を差[さ]し引[ひ]き、残額[ざんがく]をご返金[へんきん]いたします。',
+            recommendedId: 'Kami potong biaya pemakaian dan kembalikan sisa deposit kepada Anda.',
           },
         ],
       },
@@ -3252,14 +3252,14 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             mistakeExplanationId:
               '[Salah Hitung Refund] ¥40,000 − (¥11,000 + ¥4,000) = ¥40,000 − ¥15,000 = ¥25,000, bukan ¥15,000!',
             recommendedJa:
-              '40,000円[えん]から15,000円[えん]を差[さ]し引[ひ]きまして、25,000円[えん]のご返金[へんきん]でございます。',
+              'ご利用[りよう]計[けい]15,000円[えん]を引[ひ]きまして、残額[ざんがく]25,000円[えん]をご返金[へんきん]いたします。',
             recommendedId:
               '¥40,000 dikurangi ¥15,000, sehingga refund-nya adalah ¥25,000.',
           },
           {
-            id: 'hk8c-baito',
+            id: 'hk8c-time-baito',
             textJa:
-              'お返[かえ]しの方[ほう]、25,000円[えん]になりますがよろしかったでしょうか。',
+              'お返[かえ]しは25,000円[えん]になりますがよろしかったでしょうか。',
             textId:
               'Bagian uang kembalinya berakhir di ¥25,000, oke tadi?',
             isCorrect: false,
@@ -3268,12 +3268,12 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             reactionExpression: 'confused',
             guestReplyJa:
               'はい、25,000円[えん]でお願[ねが]いします。領収書[りょうしゅうしょ]も出[で]ますか？',
-            guestReplyId: 'Ya, tolong ¥25,000. Apakah ada struk rinciannya juga?',
+            guestReplyId: 'Ya, ¥25,000. Apakah ada struk rinciannya?',
             mistakeExplanationId:
-              '[Baito Keigo] "お返しの方" dan "〜になりますがよろしかったでしょうか" terdengar kurang terlatih.',
+              '[Salah Bentuk Waktu] Hindari kata lampau \'tadi\' saat menyebutkan nominal refund.',
             recommendedJa:
-              '残額[ざんがく]25,000円[えん]をご返金[へんきん]いたします。',
-            recommendedId: 'Sisa saldo sebesar ¥25,000 akan kami kembalikan.',
+              'ご利用[りよう]計[けい]15,000円[えん]を引[ひ]きまして、残額[ざんがく]25,000円[えん]をご返金[へんきん]いたします。',
+            recommendedId: 'Setelah biaya ¥15,000, kami kembalikan dana sebesar ¥25,000.',
           },
         ],
       },
@@ -3288,7 +3288,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
           {
             id: 'hk8c2-keigo',
             textJa:
-              'はい、ただいま25,000円[えん]と精算[せいさん]明細書[めいさいしょ]をご準備[じゅんび]いたします。',
+              'はい、ただいま25,000円[えん]と精算明細書[せいさんめいさいしょ]をご準備[じゅんび]いたします。',
             textId:
               'Ya, kami akan segera menyiapkan refund ¥25,000 dan struk rincian Anda.',
             isCorrect: true,
@@ -3297,23 +3297,6 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             reactionExpression: 'happy',
             guestReplyJa: 'ありがとうございます、お手続[てつづ]きをお願[ねが]いします。',
             guestReplyId: 'Terima kasih, silakan diproses.',
-          },
-          {
-            id: 'hk8c2-baito',
-            textJa:
-              'レシートの方[ほう]も出[だ]しますので少々[しょうしょう]待[ま]っててください。',
-            textId: 'Saya cetak bagian struknya juga, tunggu sebentar ya.',
-            isCorrect: false,
-            quality: 'baito_keigo',
-            reputationDelta: -8,
-            reactionExpression: 'confused',
-            guestReplyJa: 'はい…お願[ねが]いします。',
-            guestReplyId: 'Ya... silakan.',
-            mistakeExplanationId:
-              '[Baito Keigo] "レシートの方" dan "待っててください" terlalu kasual.',
-            recommendedJa:
-              '精算[せいさん]明細書[めいさいしょ]をご準備[じゅんび]いたしますので少々[しょうしょう]お待[ま]ちくださいませ。',
-            recommendedId: 'Kami siapkan struk rinciannya, mohon tunggu sebentar.',
           },
           {
             id: 'hk8c2-wrong-proc',
@@ -3329,8 +3312,25 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             mistakeExplanationId:
               '[SOP Kasir] Setiap penyelesaian refund wajib disertai penerbitan struk di PMS.',
             recommendedJa:
-              'ただいま返金[へんきん]の精算[せいさん]明細書[めいさいしょ]を発行[はっこう]いたします。',
+              'はい、ただいま25,000円[えん]と精算明細書[せいさんめいさいしょ]をご準備[じゅんび]いたします。',
             recommendedId: 'Segera kami terbitkan struk rincian penyelesaian refund Anda.',
+          },
+          {
+            id: 'hk8c2-baito',
+            textJa:
+              'レシートも出[だ]しますので少々[しょうしょう]待[ま]っててください。',
+            textId: 'Saya cetak bagian struknya juga, tunggu sebentar ya.',
+            isCorrect: false,
+            quality: 'baito_keigo',
+            reputationDelta: -8,
+            reactionExpression: 'confused',
+            guestReplyJa: 'はい…お願[ねが]いします。',
+            guestReplyId: 'Ya... silakan.',
+            mistakeExplanationId:
+              '[Baito Keigo] "レシートの方" dan "待っててください" terlalu kasual.',
+            recommendedJa:
+              'はい、ただいま25,000円[えん]と精算明細書[せいさんめいさいしょ]をご準備[じゅんび]いたします。',
+            recommendedId: 'Kami siapkan struk rinciannya, mohon tunggu sebentar.',
           },
         ],
       },
@@ -3339,7 +3339,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
         stepRole: 'pms',
         waitFor: 'pms',
         guestLineJa:
-          '25,000円[えん]のご返金[へんきん]手続[てつづ]きと領収書[りょうしゅうしょ]をお願[ねが]いします。',
+          '25,000円[えん]のご返金[へんきん]手続[てつづき]きと領収書[りょうしゅうしょ]をお願[ねが]いします。',
         guestLineId:
           'Tolong proses pengembalian ¥25,000 beserta struk rinciannya ya.',
         expression: 'neutral',
@@ -3361,7 +3361,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
           {
             id: 'hk8e-keigo',
             textJa:
-              '25,000円[えん]と明細書[めいさいしょ]です。ご滞在[たいざい]はいかがでしたか。ありがとうございました。',
+              'ご返金[へんきん]の25,000円[えん]と精算明細書[せいさんめいさいしょ]をお渡[わた]しいたします。ご滞在[たいざい]はいかがでございましたでしょうか。',
             textId:
               'Ini ¥25,000 dan struk Anda. Bagaimana kesan menginap Anda? Terima kasih.',
             isCorrect: true,
@@ -3376,7 +3376,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
           {
             id: 'hk8e-baito',
             textJa:
-              '25,000円[えん]のお返[かえ]しになります。領収書[りょうしゅうしょ]の方[ほう]もどうぞ。',
+              '25,000円[えん]のお返[かえ]しになります。領収書[りょうしゅうしょ]もどうぞ。',
             textId: 'Ini ¥25,000 kembali! Bagian struknya juga, hati-hati ya!',
             isCorrect: false,
             quality: 'baito_keigo',
@@ -3388,11 +3388,11 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             mistakeExplanationId:
               '[Baito Keigo] "お返しになります" dan "領収書の方" kurang tepat. Gunakan "お渡しいたします" dan tanyakan kesan menginap.',
             recommendedJa:
-              'ご返金[へんきん]25,000円[えん]と領収書[りょうしゅうしょ]をお渡[わた]しいたします。',
+              'ご返金[へんきん]の25,000円[えん]と精算明細書[せいさんめいさいしょ]をお渡[わた]しいたします。ご滞在[たいざい]はいかがでございましたでしょうか。',
             recommendedId: 'Ini uang refund ¥25,000 dan struk Anda.',
           },
           {
-            id: 'hk8e-sonkeigo',
+            id: 'hk8e-direction',
             textJa:
               '25,000円[えん]を頂戴[ちょうだい]いたしました。お気[き]をつけてお帰[かえ]りくださいませ。',
             textId:
@@ -3403,12 +3403,12 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             reactionExpression: 'confused',
             guestReplyJa:
               'えっ？25,000円[えん]は私[わたし]に戻[もど]る分[ぶん]ですよね…？',
-            guestReplyId: 'Eh? ¥25,000 itu yang kembali ke saya kan...?',
+            guestReplyId: 'Lho? Bukannya ¥25,000 itu dikembalikan kepada saya?',
             mistakeExplanationId:
-              '[Salah Arah Kata] Mengembalikan refund ke tamu memakai "お渡しいたします" atau "ご返金いたします", bukan "頂戴いたしました".',
+              '[Arah Transaksi Terbalik] Hotel mengembalikan ¥25,000 kepada tamu, bukan menerima pembayaran.',
             recommendedJa:
-              'ご返金[へんきん]25,000円[えん]をお渡[わた]しいたします。',
-            recommendedId: 'Berikut saya serahkan refund ¥25,000 Anda.',
+              'ご返金[へんきん]の25,000円[えん]と精算明細書[せいさんめいさいしょ]をお渡[わた]しいたします。ご滞在[たいざい]はいかがでございましたでしょうか。',
+            recommendedId: 'Ini refund ¥25,000 dan struk rincian Anda. Bagaimana kesan menginap Anda?',
           },
         ],
       },
@@ -3435,7 +3435,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
     titleJa: 'デポジット全額返金[ぜんがくへんきん]チェックアウト（追加利用[ついかりよう]なし）',
     titleId: 'Check-Out: Pengembalian Deposit Penuh ¥40,000 (Tanpa Tambahan)',
     category: 'checkout',
-    guestName: 'Budi Santoso',
+    guestName: '{guest_name}',
     guestNameRuby: 'ブディ・サントソ',
     archetype: 'foreign_tourist',
     preferredPayment: 'Cash',
@@ -3443,7 +3443,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
       'Tamu punya Deposit ¥40,000 dan TIDAK memakai layanan tambahan (Extra ¥0). Kembalikan penuh ¥40,000 via Refund di 会計・精算 & cetak struk.',
     document: {
       docType: 'ReservationSlip',
-      holderName: 'SANTOSO BUDI',
+      holderName: '{guest_name}',
       holderNameRuby: 'ブディ・サントソ',
       documentNumber: 'ROOM-603',
       nationality: 'Indonesia',
@@ -3451,7 +3451,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
     },
     occupiedRoomSetup: {
       roomNumber: '603',
-      occupantName: 'SANTOSO BUDI',
+      occupantName: '{guest_name}',
       type: 'Double',
       smoking: '禁煙',
     },
@@ -3459,7 +3459,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
       {
         id: 'res-hk-full-ref',
         bookingCode: 'OM-4910',
-        guestName: 'SANTOSO BUDI',
+        guestName: '{guest_name}',
         guestNameRuby: 'ブディ・サントソ',
         roomType: 'Double',
         smoking: '禁煙',
@@ -3500,7 +3500,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
         stepRole: 'opening',
         waitFor: 'dialogue',
         guestLineJa:
-          'おはようございます。603号室[ごうしつ]です、チェックアウトをお願[ねが]いします。館内[かんない]では特[とく]に追加[ついか]利用[りよう]していません。',
+          'おはようございます。603号室[ごうしつ]です、チェックアウトをお願[ねが]いします。館内[かんない]では特[とく]に追加利用[ついかりよう]していません。',
         guestLineId:
           'Selamat pagi. Saya dari kamar 603 ingin check-out. Selama menginap saya tidak memakai layanan tambahan berbayar apa pun.',
         expression: 'neutral',
@@ -3523,7 +3523,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
           {
             id: 'hk9-baito',
             textJa:
-              '鍵[かぎ]の方[ほう]、お預[あず]かりしますね。',
+              '鍵[かぎ]、お預[あず]かりしますね。',
             textId:
               'Saya ambil bagian kuncinya ya.',
             isCorrect: false,
@@ -3541,7 +3541,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
               'Selamat pagi. Saya terima kartu kunci kamar Anda.',
           },
           {
-            id: 'hk9-sonkeigo',
+            id: 'hk9-direction',
             textJa:
               '私[わたくし]が鍵[かぎ]をご返却[へんきゃく]いたします。',
             textId:
@@ -3551,13 +3551,13 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             reputationDelta: -9,
             reactionExpression: 'confused',
             guestReplyJa:
-              'え？鍵[かぎ]を渡[わた]すのは私[わたし]のほうですよ。',
-            guestReplyId: 'Eh? Yang menyerahkan kunci kan saya.',
+              'え？鍵[かぎ]を渡[わた]すのは私[わたし]の方[ほう]ですよ。',
+            guestReplyId: 'Lho? Saya yang menyerahkan kuncinya kok.',
             mistakeExplanationId:
-              '[Salah Arah] Saat check-out, staf menerima kunci ("お預かりいたします"), bukan mengembalikannya.',
+              '[Arah Terbalik] Saat check-out, staf menerima kartu kunci dari tamu.',
             recommendedJa:
-              'ルームキーをお預[あず]かりいたします。',
-            recommendedId: 'Saya terima kartu kunci kamar Anda.',
+              'おはようございます。ルームキーをお預[あず]かりいたします。',
+            recommendedId: 'Selamat pagi. Saya terima kunci kamar Anda dan cek biaya tambahan.',
           },
         ],
       },
@@ -3588,7 +3588,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
           {
             id: 'hk9o2-baito',
             textJa:
-              '追加[ついか]の方[ほう]がなければ確認[かくにん]しなくても大丈夫[だいじょうぶ]です。',
+              '追加[ついか]がなければ確認[かくにん]しなくても大丈夫[だいじょうぶ]です。',
             textId:
               'Kalau bagian tambahannya tidak ada, tidak usah dicek pun aman kok.',
             isCorrect: false,
@@ -3621,7 +3621,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             mistakeExplanationId:
               '[Salah Kenjougo vs Sonkeigo] Jangan memakai "お使いいたしませんでしたか" untuk tamu; gunakan "ご利用はございませんでしたか".',
             recommendedJa:
-              'ミニバー等[など]のご利用[りよう]はございませんでしたか。',
+              'ミニバー等[など]のご利用[りよう]はございませんでしたか。すぐ確認[かくにん]いたします。',
             recommendedId: 'Apakah tidak ada pemakaian minibar dan lainnya?',
           },
         ],
@@ -3631,7 +3631,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
         stepRole: 'calculation',
         waitFor: 'dialogue',
         guestLineJa:
-          '追加[ついか]料金[りょうきん]がゼロの場合[ばあい]、2泊[はく]分[ぶん]預[あず]けたデポジットはいくら戻[もど]ってきますか？',
+          '追加料金[ついかりょうきん]がゼロの場合[ばあい]、2泊分[はくぶん]預[あず]けたデポジットはいくら戻[もど]ってきますか？',
         guestLineId:
           'Jika biaya tambahannya nol, berapa total deposit 2 malam yang akan kembali kepada saya?',
         expression: 'neutral',
@@ -3653,7 +3653,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
           {
             id: 'hk9c-math',
             textJa:
-              '基本[きほん]手数料[てすうりょう]を引[ひ]いて20,000円[えん]のご返金[へんきん]でございます。',
+              '基本手数料[きほんてすうりょう]を引[ひ]いて20,000円[えん]のご返金[へんきん]でございます。',
             textId:
               'Dipotong biaya admin, jadi refund-nya ¥20,000.',
             isCorrect: false,
@@ -3672,9 +3672,9 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
               'Karena tambahan ¥0, seluruh ¥40,000 kami kembalikan penuh.',
           },
           {
-            id: 'hk9c-baito',
+            id: 'hk9c-time-baito',
             textJa:
-              '全額[ぜんがく]の方[ほう]、40,000円[えん]のお返[かえ]しになりますがよろしかったですか。',
+              '全額[ぜんがく]40,000円[えん]のお返[かえ]しになりますがよろしかったですか。',
             textId:
               'Bagian penuhnya menjadi pengembalian ¥40,000, oke tadi?',
             isCorrect: false,
@@ -3683,12 +3683,12 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             reactionExpression: 'confused',
             guestReplyJa:
               'はい、40,000円[えん]でお願[ねが]いします。',
-            guestReplyId: 'Ya, tolong proses ¥40,000.',
+            guestReplyId: 'Ya, silakan proses refund ¥40,000.',
             mistakeExplanationId:
-              '[Baito Keigo] "全額の方" dan "〜になりますがよろしかったですか" tidak profesional.',
+              '[Salah Bentuk Waktu] Hindari kata lampau \'tadi\' saat menyebutkan nominal pengembalian dana.',
             recommendedJa:
-              '40,000円[えん]を全額[ぜんがく]ご返金[へんきん]いたします。',
-            recommendedId: 'Kami kembalikan penuh sebesar ¥40,000.',
+              '追加[ついか]は0円[えん]ですので、40,000円[えん]を全額[ぜんがく]ご返金[へんきん]いたします。',
+            recommendedId: 'Tanpa biaya tambahan, kami kembalikan dana penuh sebesar ¥40,000.',
           },
         ],
       },
@@ -3705,7 +3705,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
           {
             id: 'hk9c2-keigo',
             textJa:
-              'はい、ただいま全額[ぜんがく]返金[へんきん]の上[うえ]、明細[めいさい]領収書[りょうしゅうしょ]を発行[はっこう]いたします。',
+              'はい、ただいま全額[ぜんがく]返金[へんきん]の上[うえ]、明細領収書[めいさいりょうしゅうしょ]を発行[はっこう]いたします。',
             textId:
               'Baik, saya proses refund penuh dan terbitkan struk rincian sekarang.',
             isCorrect: true,
@@ -3717,29 +3717,9 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             guestReplyId: 'Mohon bantuannya!',
           },
           {
-            id: 'hk9c2-baito',
-            textJa:
-              '返金[へんきん]の方[ほう]、少[すこ]し時間[じかん]かかりますが待[ま]ってもらえますか。',
-            textId:
-              'Bagian refund agak lama sedikit, bisa tunggu dulu ya?',
-            isCorrect: false,
-            quality: 'baito_keigo',
-            reputationDelta: -8,
-            reactionExpression: 'confused',
-            guestReplyJa:
-              'えっ、少[すこ]し急[いそ]いでいるんですが…',
-            guestReplyId: 'Eh, saya agak terburu-buru padahal...',
-            mistakeExplanationId:
-              '[Baito Keigo & Respons Lambat] Hindari "〜の方" dan segera proses refund tanpa menunda tamu.',
-            recommendedJa:
-              'ただいま全額[ぜんがく]返金[へんきん]の上[うえ]、領収書[りょうしゅうしょ]を発行[はっこう]いたします。',
-            recommendedId:
-              'Segera saya proses refund penuh dan cetak struknya.',
-          },
-          {
             id: 'hk9c2-wrong',
             textJa:
-              '全額[ぜんがく]返金[へんきん]の場合[ばあい]、ホテル規定[きてい]で領収書[りょうしゅうしょ]は発行[はっこう]しておりません。',
+              '全額返金[ぜんがくへんきん]の場合[ばあい]、ホテル規定[きてい]で領収書[りょうしゅうしょ]は発行[はっこう]しておりません。',
             textId:
               'Sesuai aturan hotel, untuk refund penuh kami tidak menerbitkan struk.',
             isCorrect: false,
@@ -3752,8 +3732,28 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             mistakeExplanationId:
               '[Salah SOP Struk] Setiap transaksi refund wajib disertai penerbitan struk refund di PMS.',
             recommendedJa:
-              'ただいま返金[へんきん]手続[てつづ]きと領収書[りょうしゅうしょ]の発行[はっこう]をいたします。',
+              'はい、ただいま全額[ぜんがく]返金[へんきん]の上[うえ]、明細領収書[めいさいりょうしゅうしょ]を発行[はっこう]いたします。',
             recommendedId: 'Segera kami proses refund dan terbitkan struknya.',
+          },
+          {
+            id: 'hk9c2-baito',
+            textJa:
+              '返金[へんきん]は少[すこ]し時間[じかん]かかりますが待[ま]ってもらえますか。',
+            textId:
+              'Bagian refund agak lama sedikit, bisa tunggu dulu ya?',
+            isCorrect: false,
+            quality: 'baito_keigo',
+            reputationDelta: -8,
+            reactionExpression: 'confused',
+            guestReplyJa:
+              'えっ、少[すこ]し急[いそ]いでいるんですが…',
+            guestReplyId: 'Eh, saya agak terburu-buru padahal...',
+            mistakeExplanationId:
+              '[Baito Keigo & Respons Lambat] Hindari "〜の方" dan segera proses refund tanpa menunda tamu.',
+            recommendedJa:
+              'はい、ただいま全額[ぜんがく]返金[へんきん]の上[うえ]、明細領収書[めいさいりょうしゅうしょ]を発行[はっこう]いたします。',
+            recommendedId:
+              'Segera saya proses refund penuh dan cetak struknya.',
           },
         ],
       },
@@ -3762,7 +3762,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
         stepRole: 'pms',
         waitFor: 'pms',
         guestLineJa:
-          'では、40,000円[えん]の返金[へんきん]手続[てつづ]きと領収書[りょうしゅうしょ]をお願[ねが]いします。',
+          'では、40,000円[えん]の返金手続[へんきんてつづ]きと領収書[りょうしゅうしょ]をお願[ねが]いします。',
         guestLineId:
           'Kalau begitu mohon proses refund penuh ¥40,000 dan cetak struknya.',
         expression: 'neutral',
@@ -3776,7 +3776,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
         guestWaitingCueOnly: true,
         waitFor: 'dialogue',
         guestLineJa:
-          '（全額[ぜんがく]返金[へんきん]40,000円[えん]と明細書[めいさいしょ]のお渡[わた]しを待[ま]っている…）',
+          '（全額返金[ぜんがくへんきん]40,000円[えん]と明細書[めいさいしょ]のお渡[わた]しを待[ま]っている…）',
         guestLineId:
           'Menunggu staf menyerahkan refund penuh ¥40,000, struk, dan ucapan perpisahan...',
         expression: 'neutral',
@@ -3784,7 +3784,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
           {
             id: 'hk9e-keigo',
             textJa:
-              '全額[ぜんがく]40,000円[えん]と領収書[りょうしゅうしょ]でございます。お気[き]をつけてお帰[かえ]りくださいませ。',
+              '全額[ぜんがく]40,000円[えん]と領収書[りょうしゅうしょ]をお渡[わた]しいたします。お気[き]をつけてお帰[かえ]りくださいませ。',
             textId:
               'Berikut refund ¥40,000 dan struk Anda. Hati-hati dalam perjalanan pulang.',
             isCorrect: true,
@@ -3812,12 +3812,12 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             mistakeExplanationId:
               '[Baito Keigo & Istilah Salah] Jangan gunakan "お返しになります" dan "ご来店". Gunakan "お渡しいたします" dan "またのお越し".',
             recommendedJa:
-              '40,000円[えん]をお渡[わた]しいたします。またのお越[こ]しをお待[ま]ち申[もう]し上[あ]げております。',
+              '全額[ぜんがく]40,000円[えん]と領収書[りょうしゅうしょ]をお渡[わた]しいたします。お気[き]をつけてお帰[かえ]りくださいませ。',
             recommendedId:
               'Ini ¥40,000 Anda. Kami nantikan kedatangan Anda kembali.',
           },
           {
-            id: 'hk9e-sonkeigo',
+            id: 'hk9e-direction',
             textJa:
               '40,000円[えん]をお預[あず]かりいたしまして、またのお越[こ]しをお待[ま]ちなさいます。',
             textId:
@@ -3828,13 +3828,13 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             reactionExpression: 'confused',
             guestReplyJa:
               'えっと…40,000円[えん]は私[わたし]に返[かえ]していただけますよね？',
-            guestReplyId: 'Umm... ¥40,000-nya dikembalikan ke saya kan ya?',
+            guestReplyId: 'Eh... bukannya ¥40,000 itu dikembalikan kepada saya?',
             mistakeExplanationId:
-              '[Salah Arah & Sonkeigo] Gunakan "ご返金いたします" dan "お待ち申し上げております".',
+              '[Arah & Subjek Terbalik] Kembalikan dana ¥40,000 kepada tamu dan nantikan kedatangan tamu kembali.',
             recommendedJa:
-              '40,000円[えん]をご返金[へんきん]いたします。またのお越[こ]しをお待[ま]ち申[もう]し上[あ]げております。',
+              '全額[ぜんがく]40,000円[えん]と領収書[りょうしゅうしょ]をお渡[わた]しいたします。お気[き]をつけてお帰[かえ]りくださいませ。',
             recommendedId:
-              'Kami kembalikan ¥40,000 Anda. Kami nantikan kedatangan Anda kembali.',
+              'Ini refund penuh ¥40,000 dan struk Anda. Hati-hati dalam perjalanan pulang.',
           },
         ],
       },
@@ -3861,7 +3861,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
     titleJa: 'チェックアウト後[ご]の荷物[にもつ]預[あず]かりと白馬[はくば]シャトル案内[あんない]',
     titleId: 'Layanan: Penitipan Bagasi & Petunjuk Bus Shuttle Hakuba',
     category: 'service_request',
-    guestName: 'Hannah Weber',
+    guestName: '{guest_name}',
     guestNameRuby: 'ハンナ・ウェーバー',
     archetype: 'foreign_tourist',
     preferredPayment: 'Card',
@@ -3869,7 +3869,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
       'Tamu ingin titip koper setelah check-out hingga pukul 15:00 & tanya rute shuttle bus ke Stasiun Hakuba. Verifikasi reservasi/ID, catat bagasi (荷物預かり登録) di 予約一覧.',
     document: {
       docType: 'Passport',
-      holderName: 'WEBER HANNAH',
+      holderName: '{guest_name}',
       holderNameRuby: 'ハンナ・ウェーバー',
       documentNumber: 'PP-6482-1190',
       nationality: 'Germany',
@@ -3879,7 +3879,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
       {
         id: 'res-hk-luggage',
         bookingCode: 'OM-5012',
-        guestName: 'WEBER HANNAH',
+        guestName: '{guest_name}',
         guestNameRuby: 'ハンナ・ウェーバー',
         roomType: 'Double',
         smoking: '禁煙',
@@ -3910,7 +3910,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
         stepRole: 'opening',
         waitFor: 'dialogue',
         guestLineJa:
-          'すみません、夕方[ゆうがた]の電車[でんしゃ]まで白馬村[はくばむら]を散歩[さんぽ]したいのですが、荷物[にもつ]を預[あず]けて白馬駅[はくばえき]行[ゆ]きのシャトルバス乗[の]り場[ば]を教[おし]えていただけますか？',
+          'すみません、夕方[ゆうがた]の電車[でんしゃ]まで白馬村[はくばむら]を散歩[さんぽ]したいのですが、荷物[にもつ]を預[あず]けて白馬駅行[はくばえきゆ]きのシャトルバス乗[の]り場[ば]を教[おし]えていただけますか？',
         guestLineId:
           'Permisi, saya ingin jalan-jalan di Desa Hakuba sebelum kereta sore. Bisakah saya menitipkan koper dan menanyakan lokasi halte bus shuttle ke Stasiun Hakuba?',
         expression: 'neutral',
@@ -3931,26 +3931,6 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             guestReplyId: 'Gratis ya, sangat membantu!',
           },
           {
-            id: 'hk10-sonkeigo',
-            textJa:
-              'お荷物[にもつ]をお預[あず]かりになられまして、私[わたくし]がご案内[あんない]なさいます。',
-            textId:
-              'Anda menitipkan kepada saya (Sonkeigo terbalik!) dan saya sendiri memandu Anda.',
-            isCorrect: false,
-            quality: 'sonkeigo_kenjougo',
-            reputationDelta: -9,
-            reactionExpression: 'confused',
-            guestReplyJa:
-              'えっ？敬語[けいご]が少し変[へん]な気[き]がしますが…お願いします。',
-            guestReplyId: 'Eh? Bahasanya agak aneh rasanya... tapi tolong ya.',
-            mistakeExplanationId:
-              '[Salah Subjek Sonkeigo] Staf menggunakan Kenjougo untuk tindakannya sendiri: "お預かりいたします" dan "ご案内いたします".',
-            recommendedJa:
-              'お荷物[にもつ]はフロントにてお預[あず]かりいたします。',
-            recommendedId:
-              'Koper akan kami simpan dengan aman di front desk.',
-          },
-          {
             id: 'hk10-wrong-proc',
             textJa:
               'チェックアウト後[ご]は預[あず]かれませんので駅[えき]のロッカーへどうぞ。',
@@ -3967,9 +3947,29 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             mistakeExplanationId:
               '[Pelanggaran SOP Omotenashi] Hotel selalu menyediakan penitipan bagasi gratis (荷物預かり) bagi tamu check-out di hari yang sama! Catat di PMS.',
             recommendedJa:
-              'チェックアウト後[ご]もフロントにて大切[たいせつ]にお預[あず]かりいたします。',
+              'かしこまりました。お荷物[にもつ]はフロントにて無料[むりょう]でお預[あず]かりいたします。',
             recommendedId:
               'Setelah check-out pun kami simpan bagasi Anda dengan aman di front desk.',
+          },
+          {
+            id: 'hk10-sonkeigo',
+            textJa:
+              'お荷物[にもつ]をお預[あず]かりになられまして、私[わたくし]がご案内[あんない]なさいます。',
+            textId:
+              'Anda menitipkan kepada saya (Sonkeigo terbalik!) dan saya sendiri memandu Anda.',
+            isCorrect: false,
+            quality: 'sonkeigo_kenjougo',
+            reputationDelta: -9,
+            reactionExpression: 'confused',
+            guestReplyJa:
+              'えっ？敬語[けいご]が少し変[へん]な気[き]がしますが…お願いします。',
+            guestReplyId: 'Eh? Bahasanya agak aneh rasanya... tapi tolong ya.',
+            mistakeExplanationId:
+              '[Salah Subjek Sonkeigo] Staf menggunakan Kenjougo untuk tindakannya sendiri: "お預かりいたします" dan "ご案内いたします".',
+            recommendedJa:
+              'かしこまりました。お荷物[にもつ]はフロントにて無料[むりょう]でお預[あず]かりいたします。',
+            recommendedId:
+              'Koper akan kami simpan dengan aman di front desk.',
           },
         ],
       },
@@ -3978,7 +3978,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
         stepRole: 'opening',
         waitFor: 'dialogue',
         guestLineJa:
-          '無料[むりょう]で助[たす]かります！白馬駅[はくばえき]行[ゆ]きシャトルバスの乗[の]り場[ば]はどこですか？',
+          '無料[むりょう]で助[たす]かります！白馬駅行[はくばえきゆ]きシャトルバスの乗[の]り場[ば]はどこですか？',
         guestLineId:
           'Gratis sangat membantu! Di mana halte bus shuttle ke Stasiun Hakuba?',
         expression: 'neutral',
@@ -3987,7 +3987,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
           {
             id: 'hk10o2-keigo',
             textJa:
-              '正面[しょうめん]玄関[げんかん]右手[みぎて]から30分[ぷん]毎[ごと]に出[で]ております。身分証[みぶんしょう]を拝見[はいけん]できますか。',
+              '正面玄関[しょうめんげんかん]右手[みぎて]から30分[ぷん]毎[ごと]に出[で]ております。身分証[みぶんしょう]を拝見[はいけん]できますでしょうか。',
             textId:
               'Di sebelah kanan pintu utama tiap 30 menit. Boleh lihat identitas Anda?',
             isCorrect: true,
@@ -3997,26 +3997,6 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             guestReplyJa:
               'ホテルのすぐ前[まえ]なんですね！こちらパスポートです。',
             guestReplyId: 'Tepat di depan hotel ya! Ini paspor saya.',
-          },
-          {
-            id: 'hk10o2-baito',
-            textJa:
-              '玄関[げんかん]出[で]てすぐの方[ほう]です。パスポートの方[ほう]、見[み]せてもらえますか。',
-            textId:
-              'Bagian keluar pintu langsung ya. Boleh lihat bagian paspornya?',
-            isCorrect: false,
-            quality: 'baito_keigo',
-            reputationDelta: -8,
-            reactionExpression: 'confused',
-            guestReplyJa:
-              'はい…こちらパスポートです。右手[みぎて]で合[あ]ってますか？',
-            guestReplyId: 'Ya... ini paspor saya. Betul di sebelah kanan kan?',
-            mistakeExplanationId:
-              '[Baito Keigo & Info Kurang] Hindari pengulangan "〜の方" dan sebutkan arah kanan serta jadwal tiap 30 menit.',
-            recommendedJa:
-              '正面[しょうめん]玄関[げんかん]右手[みぎて]から30分[ぷん]毎[ごと]に出[で]ております。身分証[みぶんしょう]を拝見[はいけん]できますか。',
-            recommendedId:
-              'Dari sebelah kanan pintu utama tiap 30 menit. Boleh lihat identitas Anda?',
           },
           {
             id: 'hk10o2-wrong',
@@ -4034,7 +4014,27 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             mistakeExplanationId:
               '[Info & SOP Salah] Shuttle bus berangkat dari kanan pintu utama tiap 30 menit, dan bagasi WAJIB diverifikasi ID serta dicatat di PMS.',
             recommendedJa:
-              '正面[しょうめん]玄関[げんかん]右手[みぎて]から30分[ぷん]毎[ごと]に出[で]ております。身分証[みぶんしょう]を拝見[はいけん]できますか。',
+              '正面玄関[しょうめんげんかん]右手[みぎて]から30分[ぷん]毎[ごと]に出[で]ております。身分証[みぶんしょう]を拝見[はいけん]できますでしょうか。',
+            recommendedId:
+              'Dari sebelah kanan pintu utama tiap 30 menit. Boleh lihat identitas Anda?',
+          },
+          {
+            id: 'hk10o2-baito',
+            textJa:
+              '玄関[げんかん]出[で]てすぐです。パスポート見[み]せてもらえますか。',
+            textId:
+              'Bagian keluar pintu langsung ya. Boleh lihat bagian paspornya?',
+            isCorrect: false,
+            quality: 'baito_keigo',
+            reputationDelta: -8,
+            reactionExpression: 'confused',
+            guestReplyJa:
+              'はい…こちらパスポートです。右手[みぎて]で合[あ]ってますか？',
+            guestReplyId: 'Ya... ini paspor saya. Betul di sebelah kanan kan?',
+            mistakeExplanationId:
+              '[Baito Keigo & Info Kurang] Hindari pengulangan "〜の方" dan sebutkan arah kanan serta jadwal tiap 30 menit.',
+            recommendedJa:
+              '正面玄関[しょうめんげんかん]右手[みぎて]から30分[ぷん]毎[ごと]に出[で]ております。身分証[みぶんしょう]を拝見[はいけん]できますでしょうか。',
             recommendedId:
               'Dari sebelah kanan pintu utama tiap 30 menit. Boleh lihat identitas Anda?',
           },
@@ -4060,7 +4060,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
         guestWaitingCueOnly: true,
         waitFor: 'dialogue',
         guestLineJa:
-          '（パスポートと荷物[にもつ]引換券[ひきかえけん]のお渡[わた]しを待[ま]っている…）',
+          '（パスポートと荷物引換券[にもつひきかえけん]のお渡[わた]しを待[ま]っている…）',
         guestLineId:
           'Menunggu staf mengembalikan paspor dan menyerahkan tiket penitipan bagasi...',
         expression: 'neutral',
@@ -4068,7 +4068,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
           {
             id: 'hk10e-keigo',
             textJa:
-              'パスポートと荷物[にもつ]預[あず]かり引換券[ひきかえけん]をお渡[わた]しいたします。',
+              'パスポートをお返[かえ]しし、荷物預[にもつあず]かり引換券[ひきかえけん]をお渡[わた]しいたします。',
             textId:
               'Berikut paspor dan tiket penitipan bagasi Anda.',
             isCorrect: true,
@@ -4082,7 +4082,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
           {
             id: 'hk10e-baito',
             textJa:
-              'パスポートと引換券[ひきかえけん]の方[ほう]になります。なくさないでくださいね。',
+              'パスポートと引換券[ひきかえけん]になります。なくさないでくださいね。',
             textId:
               'Ini menjadi bagian paspor dan tiketnya. Jangan sampai hilang ya.',
             isCorrect: false,
@@ -4095,11 +4095,11 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             mistakeExplanationId:
               '[Baito Keigo] "〜の方になります" adalah Baito Keigo. Gunakan "お渡しいたします".',
             recommendedJa:
-              'パスポートと荷物[にもつ]預[あず]かり引換券[ひきかえけん]をお渡[わた]しいたします。',
+              'パスポートをお返[かえ]しし、荷物預[にもつあず]かり引換券[ひきかえけん]をお渡[わた]しいたします。',
             recommendedId: 'Berikut paspor dan tiket penitipan bagasi Anda.',
           },
           {
-            id: 'hk10e-sonkeigo',
+            id: 'hk10e-direction',
             textJa:
               '引換券[ひきかえけん]をお預[あず]かりいたしましたので、私[わたくし]が大切[たいせつ]に持[も]ち帰[かえ]ります。',
             textId:
@@ -4110,12 +4110,12 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             reactionExpression: 'confused',
             guestReplyJa:
               'えっ？引換券[ひきかえけん]は私[わたし]が持[も]つんですよね？',
-            guestReplyId: 'Eh? Tiket klaimnya kan harusnya saya yang pegang?',
+            guestReplyId: 'Lho? Bukannya tiket klaimnya saya yang pegang?',
             mistakeExplanationId:
-              '[Salah Arah] Tiket klaim bagasi diserahkan kepada tamu ("お渡しいたします"), bukan dibawa staf.',
+              '[Arah Terbalik] Tiket klaim bagasi wajib diserahkan kepada tamu untuk pengambilan nanti.',
             recommendedJa:
-              'パスポートと荷物[にもつ]預[あず]かり引換券[ひきかえけん]をお渡[わた]しいたします。',
-            recommendedId: 'Berikut paspor dan tiket penitipan bagasi Anda.',
+              'パスポートをお返[かえ]しし、荷物預[にもつあず]かり引換券[ひきかえけん]をお渡[わた]しいたします。',
+            recommendedId: 'Ini paspor Anda kembali dan tiket penitipan bagasi Anda.',
           },
         ],
       },
@@ -4132,7 +4132,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
           {
             id: 'hk10e2-keigo',
             textJa:
-              'お戻[もど]りの際[さい]はこの引換券[ひきかえけん]をお見[み]せください。白馬[はくば]散策[さんさく]をお楽[たの]しみくださいませ。',
+              'お戻[もど]りの際[さい]はこの引換券[ひきかえけん]をご提示[ていじ]くださいませ。白馬散策[はくばさんさく]をお楽[たの]しみくださいませ。',
             textId:
               'Saat kembali silakan tunjukkan tiket ini. Selamat menikmati jalan-jalan di Hakuba!',
             isCorrect: true,
@@ -4160,7 +4160,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             mistakeExplanationId:
               '[SOP & Terlalu Kasual] Tiket klaim bagasi wajib ditunjukkan saat pengambilan, bukan mengandalkan hafalan wajah.',
             recommendedJa:
-              'お戻[もど]りの際[さい]はこの引換券[ひきかえけん]をお見[み]せくださいませ。',
+              'お戻[もど]りの際[さい]はこの引換券[ひきかえけん]をご提示[ていじ]くださいませ。白馬散策[はくばさんさく]をお楽[たの]しみくださいませ。',
             recommendedId: 'Saat kembali silakan tunjukkan tiket klaim ini.',
           },
           {
@@ -4179,7 +4179,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             mistakeExplanationId:
               '[Salah Subjek] Yang kembali adalah tamu ("お戻りの際は"), sedangkan staf menunggu kedatangan tamu.',
             recommendedJa:
-              'お戻[もど]りの際[さい]はこちらをお見[み]せください。お待[ま]ちしております。',
+              'お戻[もど]りの際[さい]はこの引換券[ひきかえけん]をご提示[ていじ]くださいませ。白馬散策[はくばさんさく]をお楽[たの]しみくださいませ。',
             recommendedId: 'Saat kembali mohon tunjukkan tiket ini. Kami tunggu ya.',
           },
         ],
@@ -4207,23 +4207,23 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
     titleJa: '温泉[おんせん]ルール説明[せつめい]とロッカー連動[れんどう]キー再発行[さいはっこう]',
     titleId: 'Layanan: Aturan Onsen & Perbaikan Akses Kunci Loker Ski',
     category: 'service_request',
-    guestName: '鈴木 美咲 (Suzuki Misaki)',
-    guestNameRuby: '鈴木[すずき] 美咲[みさき]',
+    guestName: '{guest_name}',
+    guestNameRuby: '{guest_name}',
     archetype: 'business_woman',
     preferredPayment: 'Card',
     memoSummaryId:
       'Tamu menanyakan aturan handuk Onsen 2F & melapor kunci kartu gagal membuka Ski Locker 1F. Verifikasi ID di 本人確認 & Terbitkan Ulang Kunci (キー再発行) untuk kamar 401 di 客室管理.',
     document: {
       docType: 'DriverLicense',
-      holderName: 'SUZUKI MISAKI',
-      holderNameRuby: '鈴木[すずき] 美咲[みさき]',
+      holderName: '{guest_name}',
+      holderNameRuby: '{guest_name}',
       documentNumber: 'JP-4490-6120',
       nationality: 'Japan',
       expiryDate: '2030-09-05',
     },
     occupiedRoomSetup: {
       roomNumber: '401',
-      occupantName: 'SUZUKI MISAKI',
+      occupantName: '{guest_name}',
       type: 'Single',
       smoking: '禁煙',
     },
@@ -4231,8 +4231,8 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
       {
         id: 'res-hk-onsen-key',
         bookingCode: 'OM-5190',
-        guestName: 'SUZUKI MISAKI',
-        guestNameRuby: '鈴木[すずき] 美咲[みさき]',
+        guestName: '{guest_name}',
+        guestNameRuby: '{guest_name}',
         roomType: 'Single',
         smoking: '禁煙',
         nights: 2,
@@ -4262,16 +4262,16 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
         stepRole: 'opening',
         waitFor: 'dialogue',
         guestLineJa:
-          'すみません、401号室[ごうしつ]の鈴木[すずき]です。これから2階[かい]の温泉[おんせん]に入[はい]りたいのですがタオルは脱衣所[だついじょ]にありますか？あと、1階[かい]のスキーロッカーがカードキーで開[あ]かなくて困[こま]っています。',
+          'すみません、401号室[ごうしつ]の{guest_name}です。これから2階[かい]の温泉[おんせん]に入[はい]りたいのですがタオルは脱衣所[だついじょ]にありますか？あと、1階[かい]のスキーロッカーがカードキーで開[あ]かなくて困[こま]っています。',
         guestLineId:
-          'Permisi, saya Suzuki dari kamar 401. Saya ingin ke onsen di lantai 2, apakah handuk tersedia di ruang ganti? Lalu loker ski saya di 1F tidak mau terbuka dengan kartu kunci.',
+          'Permisi, saya {guest_name} dari kamar 401. Saya ingin ke onsen di lantai 2, apakah handuk tersedia di ruang ganti? Lalu loker ski saya di 1F tidak mau terbuka dengan kartu kunci.',
         expression: 'confused',
         handsOverDocument: true,
         choices: [
           {
             id: 'hk11-keigo',
             textJa:
-              'ご不便[ふべん]をお詫[わ]び申[もう]し上[あ]げます。2階[かい]温泉[おんせん]はお部屋[へや]のタオルをご持参[じさん]ください。',
+              'ご不便[ふべん]をお詫[わ]び申[もう]し上[あ]げます。2階[かい]温泉[おんせん]はお部屋[へや]のタオルをご持参[じさん]くださいませ。',
             textId:
               'Mohon maaf atas kendala ini. Harap bawa handuk dari kamar Anda ke Onsen 2F.',
             isCorrect: true,
@@ -4281,26 +4281,6 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             guestReplyJa:
               'なるほど、部屋[へや]からタオルを持[も]っていくんですね！',
             guestReplyId: 'Oh begitu, bawa handuk dari kamar ya!',
-          },
-          {
-            id: 'hk11-baito',
-            textJa:
-              'タオルの方[ほう]、部屋[へや]から持[も]っていく方[ほう]になりますがよろしかったですか。',
-            textId:
-              'Bagian handuknya menjadi yang dibawa dari kamar, oke ya?',
-            isCorrect: false,
-            quality: 'baito_keigo',
-            reputationDelta: -8,
-            reactionExpression: 'confused',
-            guestReplyJa:
-              'はい…それでロッカーの鍵[かぎ]はどうなりますか？',
-            guestReplyId: 'Ya... lalu bagaimana dengan kunci lokernya?',
-            mistakeExplanationId:
-              '[Baito Keigo & Lupa Minta Maaf] Pengulangan "〜の方" dan lupa meminta maaf atas kendala kartu kunci.',
-            recommendedJa:
-              'ご不便[ふべん]をお詫[わ]び申[もう]し上[あ]げます。タオルはお部屋[へや]からご持参[じさん]ください。',
-            recommendedId:
-              'Mohon maaf atas ketidaknyamanannya. Harap bawa handuk dari kamar Anda.',
           },
           {
             id: 'hk11-wrong-proc',
@@ -4319,9 +4299,29 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             mistakeExplanationId:
               '[Info Salah & SOP Buruk] Di ALPS HOTEL HAKUBA, Onsen 2F mengharuskan tamu membawa handuk dari kamar, dan kendala kunci wajib segera ditangani!',
             recommendedJa:
-              '温泉[おんせん]はお部屋[へや]のタオルをご持参[じさん]ください。ロッカーの鍵[かぎ]もすぐ対応[たいおう]いたします。',
+              'ご不便[ふべん]をお詫[わ]び申[もう]し上[あ]げます。2階[かい]温泉[おんせん]はお部屋[へや]のタオルをご持参[じさん]くださいませ。',
             recommendedId:
               'Harap bawa handuk dari kamar ke onsen. Kunci loker segera kami tangani.',
+          },
+          {
+            id: 'hk11-time-baito',
+            textJa:
+              'タオルは部屋[へや]から持[も]っていくことになりますがよろしかったですか。',
+            textId:
+              'Bagian handuknya menjadi yang dibawa dari kamar, oke ya?',
+            isCorrect: false,
+            quality: 'baito_keigo',
+            reputationDelta: -8,
+            reactionExpression: 'confused',
+            guestReplyJa:
+              'はい…それでロッカーの鍵[かぎ]はどうなりますか？',
+            guestReplyId: 'Ya... lalu bagaimana dengan kunci loker ski saya?',
+            mistakeExplanationId:
+              '[Kurang Permintaan Maaf] Minta maaf atas kendala loker dulu dan hindari kata lampau \'tadi\'.',
+            recommendedJa:
+              'ご不便[ふべん]をお詫[わ]び申[もう]し上[あ]げます。2階[かい]温泉[おんせん]はお部屋[へや]のタオルをご持参[じさん]くださいませ。',
+            recommendedId:
+              'Mohon maaf atas kendala ini. Mohon bawa handuk dari kamar ke Onsen 2F.',
           },
         ],
       },
@@ -4339,7 +4339,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
           {
             id: 'hk11o2-keigo',
             textJa:
-              'すぐキーを再発行[さいはっこう]いたしますので、ご本人[ほんにん]確認[かくにん]に身分証[みぶんしょう]を拝見[はいけん]できますか。',
+              'すぐキーを再発行[さいはっこう]いたしますので、ご本人[ほんにん]確認[かくにん]に身分証[みぶんしょう]を拝見[はいけん]できますでしょうか。',
             textId:
               'Kami terbitkan ulang kuncinya sekarang—bolehkah saya memeriksa identitas Anda?',
             isCorrect: true,
@@ -4351,29 +4351,9 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             guestReplyId: 'Ini SIM saya, mohon terbitkan ulang kartunya.',
           },
           {
-            id: 'hk11o2-baito',
-            textJa:
-              '免許証[めんきょしょう]の方[ほう]、出[だ]してもらえれば直[なお]ると思[おも]います。',
-            textId:
-              'Keluarkan saja bagian SIM-nya, nanti paling juga bener sendiri.',
-            isCorrect: false,
-            quality: 'baito_keigo',
-            reputationDelta: -8,
-            reactionExpression: 'confused',
-            guestReplyJa:
-              'え、「直[なお]ると思[おも]います」って…確実[かくじつ]に直[なお]してくださいね。',
-            guestReplyId: 'Eh, "paling bener sendiri"... tolong pastikan benar-benar beres ya.',
-            mistakeExplanationId:
-              '[Baito Keigo & Ragu] Hindari "〜の方" dan kata ragu "直ると思います"; nyatakan penerbitan ulang kunci dengan tegas.',
-            recommendedJa:
-              'すぐキーを再発行[さいはっこう]いたしますので、身分証[みぶんしょう]を拝見[はいけん]できますか。',
-            recommendedId:
-              'Segera kami terbitkan ulang kuncinya; bolehkah saya melihat identitas Anda?',
-          },
-          {
             id: 'hk11o2-wrong',
             textJa:
-              '本人[ほんにん]確認[かくにん]は不要[ふよう]です。予備[よび]のマスターキーをお貸[か]ししますね。',
+              '本人確認[ほんにんかくにん]は不要[ふよう]です。予備[よび]のマスターキーをお貸[か]ししますね。',
             textId:
               'Tidak perlu cek ID. Saya pinjamkan saja kunci master cadangan staf.',
             isCorrect: false,
@@ -4386,9 +4366,29 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             mistakeExplanationId:
               '[Pelanggaran Keamanan] Terlarang keras meminjamkan master key dan melewatkan verifikasi ID saat penerbitan ulang kunci kamar!',
             recommendedJa:
-              'ご本人[ほんにん]確認[かくにん]のため身分証[みぶんしょう]を拝見[はいけん]し、キーを再発行[さいはっこう]いたします。',
+              'すぐキーを再発行[さいはっこう]いたしますので、ご本人[ほんにん]確認[かくにん]に身分証[みぶんしょう]を拝見[はいけん]できますでしょうか。',
             recommendedId:
               'Kami periksa identitas Anda dan terbitkan ulang kartu kunci khusus kamar Anda.',
+          },
+          {
+            id: 'hk11o2-baito',
+            textJa:
+              '免許証[めんきょしょう]を出[だ]してもらえれば直[なお]ると思[おも]います。',
+            textId:
+              'Keluarkan saja bagian SIM-nya, nanti paling juga bener sendiri.',
+            isCorrect: false,
+            quality: 'baito_keigo',
+            reputationDelta: -8,
+            reactionExpression: 'confused',
+            guestReplyJa:
+              'え、「直[なお]ると思[おも]います」って…確実[かくじつ]に直[なお]してくださいね。',
+            guestReplyId: 'Eh, "paling bener sendiri"... tolong pastikan benar-benar beres ya.',
+            mistakeExplanationId:
+              '[Baito Keigo & Ragu] Hindari "〜の方" dan kata ragu "直ると思います"; nyatakan penerbitan ulang kunci dengan tegas.',
+            recommendedJa:
+              'すぐキーを再発行[さいはっこう]いたしますので、ご本人[ほんにん]確認[かくにん]に身分証[みぶんしょう]を拝見[はいけん]できますでしょうか。',
+            recommendedId:
+              'Segera kami terbitkan ulang kuncinya; bolehkah saya melihat identitas Anda?',
           },
         ],
       },
@@ -4420,7 +4420,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
           {
             id: 'hk11e-keigo',
             textJa:
-              'ロッカー連動[れんどう]の新[あたら]しいキーと免許証[めんきょしょう]をお渡[わた]しします。旧[きゅう]カードは無効[むこう]です。',
+              'ロッカー連動[れんどう]の新[あたら]しいキーと免許証[めんきょしょう]をお返[かえ]しいたします。なお、旧[きゅう]カードは無効[むこう]となっております。',
             textId:
               'Berikut SIM dan kunci baru yang terhubung ke loker; kartu lama sudah nonaktif.',
             isCorrect: true,
@@ -4430,26 +4430,6 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             guestReplyJa:
               '安心[あんしん]しました！旧[きゅう]カードが無効[むこう]ならセキュリティも万全[ばんぜん]ですね。',
             guestReplyId: 'Lega! Kalau kartu lama dinonaktifkan berarti keamanannya terjaga ya.',
-          },
-          {
-            id: 'hk11e-baito',
-            textJa:
-              '新[あたら]しいキーの方[ほう]になります。これで開[あ]くはずですよ。',
-            textId:
-              'Ini menjadi bagian kunci barunya. Harusnya pakai ini sudah kebuka ya.',
-            isCorrect: false,
-            quality: 'baito_keigo',
-            reputationDelta: -8,
-            reactionExpression: 'confused',
-            guestReplyJa:
-              'はい…旧[きゅう]カードはどうなりますか？',
-            guestReplyId: 'Ya... lalu kartu lamanya bagaimana?',
-            mistakeExplanationId:
-              '[Baito Keigo & Info Kurang] Hindari "〜の方になります" dan konfirmasikan bahwa kartu lama sudah dinonaktifkan.',
-            recommendedJa:
-              '新[あたら]しいルームキーをお渡[わた]しいたします。旧[きゅう]カードは無効化[むこうか]いたしました。',
-            recommendedId:
-              'Ini kartu kunci baru Anda. Kartu lama sudah kami nonaktifkan.',
           },
           {
             id: 'hk11e-wrong',
@@ -4467,9 +4447,29 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             mistakeExplanationId:
               '[Salah SOP Kunci] Saat Reissue Key dilakukan, kartu lama otomatis dinonaktifkan demi keamanan.',
             recommendedJa:
-              '新[あたら]しいキーをお渡[わた]しいたします。旧[きゅう]カードは無効化[むこうか]いたしました。',
+              'ロッカー連動[れんどう]の新[あたら]しいキーと免許証[めんきょしょう]をお返[かえ]しいたします。なお、旧[きゅう]カードは無効[むこう]となっております。',
             recommendedId:
               'Berikut kunci baru Anda. Kartu lama sudah kami nonaktifkan.',
+          },
+          {
+            id: 'hk11e-baito',
+            textJa:
+              '新[あたら]しいキーになります。これで開[あ]くはずですよ。',
+            textId:
+              'Ini menjadi bagian kunci barunya. Harusnya pakai ini sudah kebuka ya.',
+            isCorrect: false,
+            quality: 'baito_keigo',
+            reputationDelta: -8,
+            reactionExpression: 'confused',
+            guestReplyJa:
+              'はい…旧[きゅう]カードはどうなりますか？',
+            guestReplyId: 'Ya... lalu kartu lamanya bagaimana?',
+            mistakeExplanationId:
+              '[Baito Keigo & Info Kurang] Hindari "〜の方になります" dan konfirmasikan bahwa kartu lama sudah dinonaktifkan.',
+            recommendedJa:
+              'ロッカー連動[れんどう]の新[あたら]しいキーと免許証[めんきょしょう]をお返[かえ]しいたします。なお、旧[きゅう]カードは無効[むこう]となっております。',
+            recommendedId:
+              'Ini kartu kunci baru Anda. Kartu lama sudah kami nonaktifkan.',
           },
         ],
       },
@@ -4501,7 +4501,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
           {
             id: 'hk11e2-baito',
             textJa:
-              '温泉[おんせん]の方[ほう]、22時[じ]までになりますのでお気[き]をつけて。',
+              '温泉[おんせん]は22時[じ]までになりますのでお気[き]をつけて。',
             textId:
               'Bagian onsennya menjadi sampai jam 22:00 ya, hati-hati.',
             isCorrect: false,
@@ -4514,14 +4514,14 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             mistakeExplanationId:
               '[Baito Keigo] "温泉の方" dan "〜になります" adalah Baito Keigo. Gunakan "営業しております".',
             recommendedJa:
-              '温泉[おんせん]は22時[じ]まで営業[えいぎょう]しております。ごゆっくりどうぞ。',
+              '温泉[おんせん]は22時[じ]まで営業[えいぎょう]しております。どうぞごゆっくりお寛[くつろ]ぎくださいませ。',
             recommendedId:
               'Onsen buka sampai pukul 22:00. Silakan menikmati waktu Anda.',
           },
           {
             id: 'hk11e2-sonkeigo',
             textJa:
-              '私[わたくし]が2階[かい]温泉[おんせん]でごゆっくりお寛[くつろ]ぎいたしますので、お先[さき]にどうぞ。',
+              '私[わたくし]が2階[かい]温泉[おんせん]でゆっくりお寛[くつろ]ぎいたしますので、お先[さき]にどうぞ。',
             textId:
               'Saya sendiri akan bersantai (Kenjougo!) di onsen 2F, silakan duluan.',
             isCorrect: false,
@@ -4534,7 +4534,7 @@ export const HAKUBA_SCENARIO_TEMPLATES: GuestScenario[] = [
             mistakeExplanationId:
               '[Salah Subjek Kenjougo] Jangan menggunakan "お寛ぎいたします" untuk diri sendiri kepada tamu; gunakan "お寛ぎくださいませ".',
             recommendedJa:
-              '2階[かい]温泉[おんせん]にてどうぞごゆっくりお寛[くつろ]ぎくださいませ。',
+              '温泉[おんせん]は22時[じ]まで営業[えいぎょう]しております。どうぞごゆっくりお寛[くつろ]ぎくださいませ。',
             recommendedId: 'Silakan beristirahat dengan nyaman di onsen lantai 2.',
           },
         ],

@@ -2,6 +2,7 @@ import React from 'react';
 import { Pause, Star } from 'lucide-react';
 import { formatTimer } from '../game/rules';
 import { AppLanguage } from '../types/game';
+import { t3 } from '../utils/i18n';
 
 interface TopHudProps {
   language?: AppLanguage;
@@ -22,7 +23,7 @@ interface TopHudProps {
 }
 
 export const TopHud: React.FC<TopHudProps> = ({
-  language = 'ja',
+  language = 'id',
   shiftDay,
   timeRemainingSec,
   guestsServed,
@@ -30,7 +31,6 @@ export const TopHud: React.FC<TopHudProps> = ({
   reputation,
   onPause,
 }) => {
-  const isEn = language === 'en';
   const starCount = Math.max(1, Math.min(5, Math.round((reputation / 100) * 5)));
   const isShiftEnding = timeRemainingSec <= 0;
   const isLowTime = timeRemainingSec <= 45 && !isShiftEnding;
@@ -41,7 +41,7 @@ export const TopHud: React.FC<TopHudProps> = ({
       <div className="flex items-center gap-1 sm:gap-2 md:gap-3 min-w-0 flex-nowrap">
         <div className="bg-[#2c1e16] border-2 border-[#5c4030] px-1.5 sm:px-2.5 py-1 sm:py-1.5 flex items-center shrink-0">
           <span className="font-pixel-header text-[8px] sm:text-[10px] text-amber-300 tracking-tight sm:tracking-wide whitespace-nowrap">
-            {isEn ? `DAY ${shiftDay}` : `第${shiftDay}日`}
+            {t3(language, `HARI ${shiftDay}`, `DAY ${shiftDay}`, `第${shiftDay}日`)}
           </span>
         </div>
 
@@ -54,11 +54,16 @@ export const TopHud: React.FC<TopHudProps> = ({
                 ? 'bg-red-950/80 border-red-500 text-red-200 shrink-0'
                 : 'bg-[#121c2b] border-[#334e70] text-emerald-300 shrink-0'
           }`}
-          aria-label={isEn ? 'Shift Timer' : 'シフト残り時間'}
+          aria-label={t3(language, 'Timer Shift', 'Shift Timer', 'シフト残り時間')}
         >
           {isShiftEnding ? (
             <span className="font-pixel-jp text-[9px] sm:text-xs font-bold tracking-tight sm:tracking-wide text-amber-200 truncate">
-              {isEn ? 'LAST GUEST · FINAL SERVICE' : '最終のお客様 · 対応中'}
+              {t3(
+                language,
+                'TAMU TERAKHIR · LAYANAN AKHIR',
+                'LAST GUEST · FINAL SERVICE',
+                '最終のお客様 · 対応中'
+              )}
             </span>
           ) : (
             <span className="font-pixel-header text-[9px] sm:text-xs whitespace-nowrap">
@@ -69,7 +74,7 @@ export const TopHud: React.FC<TopHudProps> = ({
 
         <div className="bg-[#241a14] border-2 border-[#5c4030] px-1.5 sm:px-2.5 py-1 sm:py-1.5 flex items-center gap-1 sm:gap-1.5 tabular-nums shrink-0">
           <span className="text-[8px] sm:text-[11px] text-amber-200/80 whitespace-nowrap">
-            {isEn ? 'GUESTS' : '接客数'}
+            {t3(language, 'TAMU', 'GUESTS', '接客数')}
           </span>
           <span className="font-pixel-header text-[9px] sm:text-xs text-amber-100 whitespace-nowrap">
             {guestsServed}/{totalGuests}
@@ -79,12 +84,15 @@ export const TopHud: React.FC<TopHudProps> = ({
         {/* Hotel Reputation Meter */}
         <div
           className="bg-[#241a14] border-2 border-[#5c4030] px-1.5 sm:px-2 py-1 flex items-center gap-1 sm:gap-1.5 min-w-0 shrink"
-          aria-label={
-            isEn ? `Hotel Reputation ${reputation}%` : `ホテル評価 ${reputation}%`
-          }
+          aria-label={t3(
+            language,
+            `Reputasi Hotel ${reputation}%`,
+            `Hotel Reputation ${reputation}%`,
+            `ホテル評価 ${reputation}%`
+          )}
         >
           <span className="text-[8px] sm:text-[10px] text-amber-200/80 whitespace-nowrap shrink-0">
-            {isEn ? 'REP' : '評価'}
+            {t3(language, 'REP', 'REP', '評価')}
           </span>
           <div className="w-7 sm:w-12 md:w-14 h-2.5 bg-[#0e0907] border border-[#4a3525] overflow-hidden shrink-0">
             <div
@@ -119,11 +127,11 @@ export const TopHud: React.FC<TopHudProps> = ({
           type="button"
           data-testid="hud-btn-pause"
           onClick={onPause}
-          aria-label={isEn ? 'Pause Shift' : '一時停止'}
+          aria-label={t3(language, 'Jeda Shift', 'Pause Shift', '一時停止')}
           className="pixel-btn bg-[#3c2d23] text-amber-100 px-1.5 sm:px-2.5 py-1 sm:py-1.5 text-[10px] sm:text-xs flex items-center gap-1 whitespace-nowrap shrink-0"
         >
           <Pause className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
-          <span>{isEn ? 'Pause' : '一時停止'}</span>
+          <span>{t3(language, 'Jeda', 'Pause', '一時停止')}</span>
         </button>
       </div>
     </header>

@@ -42,6 +42,7 @@ import {
   formatSmokingLabel,
   formatSmokingShort,
   pickLocalizedPrimary,
+  t3,
 } from '../utils/i18n';
 
 export type PmsTab = 'reservations' | 'rooms' | 'id_check' | 'cashier';
@@ -81,11 +82,13 @@ interface PmsModalProps {
   onIssueReceipt: () => void;
   onReportMistake: (info: {
     explanationId: string;
+    explanationPlayId?: string;
     explanationJa?: string;
     explanationEn?: string;
     recommendedJa?: string;
     recommendedEn?: string;
     recommendedId: string;
+    recommendedPlayId?: string;
     playerAction: string;
     penalty: number;
   }) => void;
@@ -94,7 +97,7 @@ interface PmsModalProps {
 }
 
 export const PmsModal: React.FC<PmsModalProps> = ({
-  language = 'ja',
+  language = 'id',
   scenario,
   rooms,
   reservations,
@@ -121,7 +124,9 @@ export const PmsModal: React.FC<PmsModalProps> = ({
   onPlayKeyClick,
   onFinishPmsAndClose,
 }) => {
-  const isEn = language === 'en';
+  const isId = language === 'id';
+  const isJa = language === 'ja';
+  const effectiveShowTranslation = !isId && showTranslation;
   const defaultTab: PmsTab = useMemo(() => {
     if (
       (requiredActions.includes('CREATE_WALKIN') && !completedActions.includes('CREATE_WALKIN')) ||
@@ -239,7 +244,14 @@ export const PmsModal: React.FC<PmsModalProps> = ({
   const formatCheckInStatus = (
     status: ReservationRecord['checkInStatus']
   ): string => {
-    if (isEn) {
+    if (language === 'id') {
+      if (status === 'CheckedIn') return 'Menginap';
+      if (status === 'CheckedOut') return 'Sudah Check-out';
+      if (status === 'Cancelled') return 'Dibatalkan';
+      if (status === 'Duplicate') return 'Reservasi Ganda';
+      return 'Menunggu Check-in';
+    }
+    if (language === 'en') {
       if (status === 'CheckedIn') return 'Checked In';
       if (status === 'CheckedOut') return 'Checked Out';
       return status;
@@ -254,7 +266,13 @@ export const PmsModal: React.FC<PmsModalProps> = ({
   const formatDocTypeLabel = (
     docType: GuestScenario['document']['docType']
   ): string => {
-    if (isEn) {
+    if (language === 'id') {
+      if (docType === 'DriverLicense') return 'SIM / Kartu ID';
+      if (docType === 'ReservationSlip') return 'Slip Reservasi';
+      if (docType === 'None') return 'Tanpa Kartu ID';
+      return 'Paspor';
+    }
+    if (language === 'en') {
       if (docType === 'DriverLicense') return 'Driver License';
       if (docType === 'ReservationSlip') return 'Reservation Slip';
       if (docType === 'None') return 'No Photo ID';
@@ -269,7 +287,13 @@ export const PmsModal: React.FC<PmsModalProps> = ({
   const formatDiscrepancyLabel = (
     type: 'NAME_TYPO' | 'DOUBLE_BOOKING' | 'NO_ID' | 'EXPIRED_ID'
   ): string => {
-    if (isEn) {
+    if (language === 'id') {
+      if (type === 'NAME_TYPO') return 'Salah Eja Nama';
+      if (type === 'NO_ID') return 'Tidak Membawa ID';
+      if (type === 'EXPIRED_ID') return 'ID Kedaluwarsa';
+      return 'Reservasi Ganda';
+    }
+    if (language === 'en') {
       if (type === 'NAME_TYPO') return 'Name Typo';
       if (type === 'NO_ID') return 'Missing ID';
       if (type === 'EXPIRED_ID') return 'Expired ID';
@@ -286,13 +310,20 @@ export const PmsModal: React.FC<PmsModalProps> = ({
     onPlayKeyClick();
     if (!walkinName.trim()) {
       onReportMistake({
-        playerAction: isEn ? 'Submit empty Walk-in' : '空のウォークイン登録',
+        playerAction: t3(
+          language,
+          'Mengirim formulir Walk-in kosong',
+          'Submit empty Walk-in',
+          '空のウォークイン登録'
+        ),
         explanationJa: 'ウォークイン登録のお名前欄が空欄です。',
         explanationEn: 'Guest name cannot be empty on the Walk-in registration form.',
         explanationId: 'Nama tamu pada form Walk-in tidak boleh kosong.',
+        explanationPlayId: 'Nama tamu pada formulir Walk-in tidak boleh kosong.',
         recommendedJa: '本人確認書類の表記どおりにお名前を入力してください。',
         recommendedEn: 'Enter the guest name exactly as shown on their photo ID.',
         recommendedId: 'Isi nama tamu sesuai kartu identitas.',
+        recommendedPlayId: 'Isi nama tamu sesuai kartu identitas resmi.',
         penalty: -4,
       });
       return;
@@ -305,15 +336,20 @@ export const PmsModal: React.FC<PmsModalProps> = ({
       !doGuestNamesMatch(walkinName, scenario.guestName)
     ) {
       onReportMistake({
-        playerAction: isEn
-          ? `Walk-in name mismatch: ${walkinName.trim()}`
-          : `ウォークイン氏名不一致: ${walkinName.trim()}`,
+        playerAction: t3(
+          language,
+          `Nama Walk-in tidak cocok: ${walkinName.trim()}`,
+          `Walk-in name mismatch: ${walkinName.trim()}`,
+          `ウォークイン氏名不一致: ${walkinName.trim()}`
+        ),
         explanationJa: `入力されたお名前（${walkinName.trim()}）がご提示書類（${expectedHolder}）と一致しません。`,
         explanationEn: `The entered Walk-in name (${walkinName.trim()}) does not match the guest's ID (${expectedHolder}).`,
         explanationId: `Nama pada form Walk-in (${walkinName.trim()}) tidak sesuai dengan dokumen tamu (${expectedHolder}).`,
+        explanationPlayId: `Nama pada formulir Walk-in (${walkinName.trim()}) tidak cocok dengan dokumen tamu (${expectedHolder}).`,
         recommendedJa: `ご提示書類の表記「${expectedHolder}」をご入力ください。`,
         recommendedEn: `Enter "${expectedHolder}" to match the guest's photo ID.`,
         recommendedId: `Masukkan nama "${expectedHolder}" sesuai identitas tamu.`,
+        recommendedPlayId: `Masukkan nama "${expectedHolder}" sesuai kartu identitas tamu.`,
         penalty: -6,
       });
       return;
@@ -322,6 +358,7 @@ export const PmsModal: React.FC<PmsModalProps> = ({
     const exp = scenario.pmsExpectations;
     const expectedSmokingJa = formatSmokingShort(exp.smoking, 'ja');
     const expectedSmokingEn = formatSmokingShort(exp.smoking, 'en');
+    const expectedSmokingId = formatSmokingShort(exp.smoking, 'id');
     const expectedRoomTypeJa = formatRoomTypeLabel(exp.roomType, 'ja');
     if (
       walkinType !== exp.roomType ||
@@ -330,19 +367,24 @@ export const PmsModal: React.FC<PmsModalProps> = ({
       (exp.highFloor && !walkinHighFloor)
     ) {
       onReportMistake({
-        playerAction: isEn
-          ? `Walk-in: ${walkinType} ${formatSmokingShort(walkinSmoking, 'en')} ${walkinNights} nights`
-          : `ウォークイン: ${formatRoomTypeLabel(walkinType, 'ja')} ${formatSmokingShort(walkinSmoking, 'ja')} ${walkinNights}泊`,
+        playerAction: t3(
+          language,
+          `Walk-in: ${walkinType} ${formatSmokingShort(walkinSmoking, 'id')} ${walkinNights} malam`,
+          `Walk-in: ${walkinType} ${formatSmokingShort(walkinSmoking, 'en')} ${walkinNights} nights`,
+          `ウォークイン: ${formatRoomTypeLabel(walkinType, 'ja')} ${formatSmokingShort(walkinSmoking, 'ja')} ${walkinNights}泊`
+        ),
         explanationJa: `ご希望条件（${expectedRoomTypeJa}・${expectedSmokingJa}・${exp.nights}泊${exp.highFloor ? '・高層階' : ''}）と登録内容が一致していません。`,
         explanationEn: `Walk-in details do not match the guest's request (${exp.roomType}, ${expectedSmokingEn}, ${exp.nights} ${exp.nights === 1 ? 'night' : 'nights'}${exp.highFloor ? ', High Floor' : ''}).`,
-        explanationId: isEn
-          ? `Detail Walk-in tidak sesuai permintaan tamu (${exp.roomType}, ${expectedSmokingEn}, ${exp.nights} malam${exp.highFloor ? ', High Floor / Lantai Tinggi' : ''}).`
-          : `Detail Walk-in tidak sesuai permintaan tamu (${exp.roomType}, ${exp.smoking}, ${exp.nights} malam${exp.highFloor ? ', Lantai Tinggi / 高層階' : ''}).`,
+        explanationId: isJa
+          ? `Detail Walk-in tidak sesuai permintaan tamu (${exp.roomType}, ${exp.smoking}, ${exp.nights} malam${exp.highFloor ? ', Lantai Tinggi / 高層階' : ''}).`
+          : `Detail Walk-in tidak sesuai permintaan tamu (${exp.roomType}, ${expectedSmokingId}, ${exp.nights} malam${exp.highFloor ? ', Lantai Tinggi' : ''}).`,
+        explanationPlayId: `Detail Walk-in tidak sesuai permintaan tamu (${exp.roomType}, ${expectedSmokingId}, ${exp.nights} malam${exp.highFloor ? ', Lantai Tinggi' : ''}).`,
         recommendedJa: `ご希望[きぼう]どおりに${expectedRoomTypeJa}・${expectedSmokingJa}・${exp.nights}泊[はく]${exp.highFloor ? '・高層階[こうそうかい]' : ''}で登録[とうろく]してください。`,
         recommendedEn: `Select ${exp.roomType}, ${expectedSmokingEn}, ${exp.nights} ${exp.nights === 1 ? 'night' : 'nights'}${exp.highFloor ? ', and check High Floor' : ''}.`,
-        recommendedId: isEn
-          ? `Pilih ${exp.roomType}, ${expectedSmokingEn}, ${exp.nights} malam${exp.highFloor ? ', centang High Floor (Lantai Tinggi)' : ''}.`
-          : `Pilih ${exp.roomType}, ${exp.smoking}, ${exp.nights} malam${exp.highFloor ? ', centang Lantai Tinggi (高層階)' : ''}.`,
+        recommendedId: isJa
+          ? `Pilih ${exp.roomType}, ${exp.smoking}, ${exp.nights} malam${exp.highFloor ? ', centang Lantai Tinggi (高層階)' : ''}.`
+          : `Pilih ${exp.roomType}, ${expectedSmokingId}, ${exp.nights} malam${exp.highFloor ? ', centang Lantai Tinggi (5F+)' : ''}.`,
+        recommendedPlayId: `Pilih ${exp.roomType}, ${expectedSmokingId}, ${exp.nights} malam${exp.highFloor ? ', lalu centang Lantai Tinggi (5F+)' : ''}.`,
         penalty: -8,
       });
       return;
@@ -375,20 +417,29 @@ export const PmsModal: React.FC<PmsModalProps> = ({
     if (!validation.valid) {
       const smokingEn = formatSmokingShort(exp.smoking, 'en');
       const smokingJa = formatSmokingShort(exp.smoking, 'ja');
+      const smokingId = formatSmokingShort(exp.smoking, 'id');
       const roomTypeJa = formatRoomTypeLabel(exp.roomType, 'ja');
       onReportMistake({
-        playerAction: isEn ? `Select room ${room.roomNumber}` : `${room.roomNumber}号室を選択`,
+        playerAction: t3(
+          language,
+          `Pilih kamar ${room.roomNumber}`,
+          `Select room ${room.roomNumber}`,
+          `${room.roomNumber}号室を選択`
+        ),
         explanationJa:
           validation.reasonJa || '選択された客室はお客様のご希望条件に合致していません。',
         explanationEn:
           validation.reasonEn || 'The selected room does not match the guest requirements.',
         explanationId:
           validation.reasonId || 'Kamar yang dipilih tidak sesuai syarat tamu.',
+        explanationPlayId:
+          validation.reasonId || 'Kamar yang dipilih tidak sesuai permintaan tamu.',
         recommendedJa: `「空室」の${roomTypeJa}・${smokingJa}${exp.highFloor ? '・5Fまたは6Fの高層階' : ''}${exp.quiet ? '・静かな部屋' : ''}をお選びください。`,
         recommendedEn: `Select a Clean ${exp.roomType} ${smokingEn} room${exp.highFloor ? ' on 5F or 6F' : ''}${exp.quiet ? ' marked Quiet' : ''}.`,
-        recommendedId: isEn
-          ? `Pilih kamar Clean bertipe ${exp.roomType} ${smokingEn}${exp.highFloor ? ' di Lantai 5 atau 6' : ''}${exp.quiet ? ' yang tenang (Quiet)' : ''}.`
-          : `Pilih kamar Clean (空室) bertipe ${exp.roomType} ${exp.smoking}${exp.highFloor ? ' di Lantai 5 atau 6' : ''}${exp.quiet ? ' yang tenang (静)' : ''}.`,
+        recommendedId: isJa
+          ? `Pilih kamar Clean (空室) bertipe ${exp.roomType} ${exp.smoking}${exp.highFloor ? ' di Lantai 5 atau 6' : ''}${exp.quiet ? ' yang tenang (静)' : ''}.`
+          : `Pilih kamar Bersih bertipe ${exp.roomType} ${smokingId}${exp.highFloor ? ' di Lantai 5 atau 6' : ''}${exp.quiet ? ' yang bertanda Tenang' : ''}.`,
+        recommendedPlayId: `Pilih kamar Bersih bertipe ${exp.roomType} ${smokingId}${exp.highFloor ? ' di Lantai 5 atau 6' : ''}${exp.quiet ? ' yang bertanda Tenang' : ''}.`,
         penalty: -8,
       });
       return;
@@ -414,9 +465,12 @@ export const PmsModal: React.FC<PmsModalProps> = ({
         scenario.document.holderName
       );
       onReportMistake({
-        playerAction: isEn
-          ? 'Clicked Verify Match despite ID anomaly'
-          : '不備がある状態で「確認完了」を実行',
+        playerAction: t3(
+          language,
+          'Klik Data Cocok meski ada anomali ID',
+          'Clicked Verify Match despite ID anomaly',
+          '不備がある状態で「確認完了」を実行'
+        ),
         explanationJa:
           expDisc === 'NAME_TYPO' || namesMismatch
             ? `予約名と書類氏名の相違（${mismatchPair}）を見落としています。内容をよく照合し、「不一致を報告」を選択してください。`
@@ -435,15 +489,27 @@ export const PmsModal: React.FC<PmsModalProps> = ({
                 : 'There is a discrepancy between the ID and reservation record. Use Flag Discrepancy.',
         explanationId:
           expDisc === 'NAME_TYPO' || namesMismatch
-            ? `Anda melewatkan ketidakcocokan ejaan nama (${mismatchPair})! Periksa dokumen dengan teliti dan klik Flag Discrepancy.`
+            ? `Anda melewatkan perbedaan ejaan nama (${mismatchPair}). Periksa kedua nama dengan teliti lalu klik Lapor Anomali.`
             : expDisc === 'NO_ID'
-              ? 'Tamu tidak membawa ID fisik! Tidak boleh klik Verify Match—laporkan NO_ID melalui Flag Discrepancy.'
-              : 'Terdapat ketidakcocokan data ID dengan reservasi! Gunakan Flag Discrepancy.',
+              ? 'Tamu tidak membawa identitas foto. Jangan klik Data Cocok—pilih Tidak Membawa ID lalu klik Lapor Anomali.'
+              : expDisc === 'EXPIRED_ID'
+                ? 'Identitas foto tamu sudah kedaluwarsa. Pilih ID Kedaluwarsa lalu klik Lapor Anomali.'
+                : 'Terdapat ketidakcocokan antara kartu identitas dan data reservasi. Gunakan Lapor Anomali.',
+        explanationPlayId:
+          expDisc === 'NAME_TYPO' || namesMismatch
+            ? `Anda melewatkan perbedaan ejaan nama (${mismatchPair}). Periksa kedua nama dengan teliti lalu klik Lapor Anomali.`
+            : expDisc === 'NO_ID'
+              ? 'Tamu tidak membawa identitas foto. Jangan klik Data Cocok—pilih Tidak Membawa ID lalu klik Lapor Anomali.'
+              : expDisc === 'EXPIRED_ID'
+                ? 'Identitas foto tamu sudah kedaluwarsa. Pilih ID Kedaluwarsa lalu klik Lapor Anomali.'
+                : 'Terdapat ketidakcocokan antara kartu identitas dan data reservasi. Gunakan Lapor Anomali.',
         recommendedJa: '正しい不一致理由を選択し、「不一致を報告」をクリックしてください。',
         recommendedEn: 'Select the matching discrepancy reason and click Flag Discrepancy.',
-        recommendedId: isEn
-          ? 'Gunakan tombol Flag Discrepancy untuk mencatat ketidakcocokan.'
-          : 'Gunakan tombol 不一致を報告 (Flag Discrepancy) untuk mencatat ketidakcocokan.',
+        recommendedId: isJa
+          ? 'Gunakan tombol 不一致を報告 (Lapor Anomali) untuk mencatat ketidakcocokan.'
+          : 'Pilih jenis anomali yang sesuai lalu klik Lapor Anomali.',
+        recommendedPlayId:
+          'Pilih alasan anomali yang sesuai lalu klik Lapor Anomali.',
         penalty: -10,
       });
       return;
@@ -456,34 +522,45 @@ export const PmsModal: React.FC<PmsModalProps> = ({
     const expDisc = scenario.pmsExpectations.expectedDiscrepancy;
     if (!expDisc) {
       onReportMistake({
-        playerAction: isEn
-          ? `Flagged ${discrepancyType} on valid ID`
-          : `問題のない書類に対し「不一致を報告 (${discrepancyType})」を実行`,
+        playerAction: t3(
+          language,
+          `Melaporkan ${discrepancyType} pada ID yang valid`,
+          `Flagged ${discrepancyType} on valid ID`,
+          `問題のない書類に対し「不一致を報告 (${discrepancyType})」を実行`
+        ),
         explanationJa: 'ご提示書類と予約データに不備はありません。「確認完了」を選択してください。',
         explanationEn: 'The guest ID and reservation record are actually valid and match. Click Verify Match instead.',
-        explanationId: isEn
-          ? 'Dokumen dan data reservasi tamu sebenarnya cocok dan valid. Gunakan Verify Match.'
-          : 'Dokumen dan data reservasi tamu sebenarnya cocok dan valid. Gunakan Verify Match (確認完了).',
+        explanationId: isJa
+          ? 'Dokumen dan data reservasi tamu sebenarnya cocok dan valid. Gunakan Verify Match (確認完了).'
+          : 'Dokumen dan data reservasi tamu sebenarnya cocok dan masih berlaku. Klik Verifikasi Cocok.',
+        explanationPlayId:
+          'Dokumen dan data reservasi tamu sebenarnya cocok dan masih berlaku. Klik Verifikasi Cocok.',
         recommendedJa: '「確認完了」ボタンをクリックしてください。',
         recommendedEn: 'Click Verify Match.',
-        recommendedId: isEn
-          ? 'Klik Verify Match (Data Cocok).'
-          : 'Klik 確認完了 (Verify Match).',
+        recommendedId: isJa
+          ? 'Klik 確認完了 (Verifikasi Cocok).'
+          : 'Klik Verifikasi Cocok.',
+        recommendedPlayId: 'Klik tombol Verifikasi Cocok.',
         penalty: -6,
       });
       return;
     }
     if (discrepancyType !== expDisc) {
       onReportMistake({
-        playerAction: isEn
-          ? `Selected wrong discrepancy type (${discrepancyType})`
-          : `誤った不一致理由を選択 (${discrepancyType})`,
+        playerAction: t3(
+          language,
+          `Memilih jenis anomali yang salah (${discrepancyType})`,
+          `Selected wrong discrepancy type (${discrepancyType})`,
+          `誤った不一致理由を選択 (${discrepancyType})`
+        ),
         explanationJa: `選択された不備区分が異なります。このケースは「${formatDiscrepancyLabel(expDisc)}」です。`,
         explanationEn: `Incorrect discrepancy type selected. This case is "${formatDiscrepancyLabel(expDisc)}".`,
-        explanationId: `Jenis anomali tidak tepat. Kasus ini adalah ${expDisc}.`,
+        explanationId: `Jenis anomali tidak tepat. Kasus ini adalah "${formatDiscrepancyLabel(expDisc)}".`,
+        explanationPlayId: `Jenis anomali kurang tepat. Kasus ini termasuk "${formatDiscrepancyLabel(expDisc)}".`,
         recommendedJa: `「${formatDiscrepancyLabel(expDisc)}」を選択して報告してください。`,
         recommendedEn: `Choose "${formatDiscrepancyLabel(expDisc)}" and click Flag Discrepancy.`,
-        recommendedId: `Pilih alasan ${expDisc} lalu laporkan.`,
+        recommendedId: `Pilih "${formatDiscrepancyLabel(expDisc)}" lalu klik Lapor Anomali.`,
+        recommendedPlayId: `Pilih "${formatDiscrepancyLabel(expDisc)}" lalu klik Lapor Anomali.`,
         penalty: -5,
       });
       return;
@@ -495,17 +572,22 @@ export const PmsModal: React.FC<PmsModalProps> = ({
     onPlayKeyClick();
     if (scenario.preferredPayment === 'Card') {
       onReportMistake({
-        playerAction: isEn
-          ? 'Processed Cash instead of Credit Card'
-          : 'カード決済希望のお客様に現金精算を実行',
+        playerAction: t3(
+          language,
+          'Memproses Tunai padahal tamu memilih Kartu Kredit',
+          'Processed Cash instead of Credit Card',
+          'カード決済希望のお客様に現金精算を実行'
+        ),
         explanationJa: 'お客様はクレジットカードでのお支払いを希望されています。',
         explanationEn: 'The guest requested payment by Credit Card.',
         explanationId: 'Tamu meminta pembayaran menggunakan Kartu Kredit.',
+        explanationPlayId: 'Tamu meminta pembayaran menggunakan Kartu Kredit.',
         recommendedJa: '「クレジットカード」タブを選択して決済してください。',
         recommendedEn: 'Select the Credit Card payment method.',
-        recommendedId: isEn
-          ? 'Pilih tab Credit Card.'
-          : 'Pilih tab Kartu Kredit (クレジットカード).',
+        recommendedId: isJa
+          ? 'Pilih tab Kartu Kredit (クレジットカード).'
+          : 'Pilih metode Kartu Kredit.',
+        recommendedPlayId: 'Pilih metode Kartu Kredit lalu proses pembayaran.',
         penalty: -5,
       });
       return;
@@ -513,13 +595,20 @@ export const PmsModal: React.FC<PmsModalProps> = ({
     const parsedChange = Number(changeInput);
     if (changeInput.trim() === '' || Number.isNaN(parsedChange)) {
       onReportMistake({
-        playerAction: isEn ? 'Empty cash change amount' : 'お釣り金額が未入力',
+        playerAction: t3(
+          language,
+          'Nominal kembalian tunai belum diisi',
+          'Empty cash change amount',
+          'お釣り金額が未入力'
+        ),
         explanationJa: '精算を確定する前に、正しいお釣り金額を入力してください。',
         explanationEn: 'Enter the exact change amount before processing cash payment.',
         explanationId: 'Masukkan jumlah uang kembalian yang tepat sebelum memproses.',
+        explanationPlayId: 'Masukkan nominal uang kembalian yang tepat sebelum konfirmasi.',
         recommendedJa: `${formatYen(cashTendered)} − ${formatYen(billInfo.total)} を計算して入力してください。`,
         recommendedEn: `Calculate ${formatYen(cashTendered)} - ${formatYen(billInfo.total)} and enter the change.`,
-        recommendedId: `Hitung ${formatYen(cashTendered)} - ${formatYen(billInfo.total)}.`,
+        recommendedId: `Hitung ${formatYen(cashTendered)} - ${formatYen(billInfo.total)} lalu masukkan kembaliannya.`,
+        recommendedPlayId: `Hitung ${formatYen(cashTendered)} - ${formatYen(billInfo.total)} lalu masukkan jumlah kembaliannya.`,
         penalty: -4,
       });
       return;
@@ -527,15 +616,20 @@ export const PmsModal: React.FC<PmsModalProps> = ({
     const check = validateCashChange(billInfo.total, cashTendered, parsedChange);
     if (!check.valid) {
       onReportMistake({
-        playerAction: isEn
-          ? `Entered change ${formatYen(parsedChange)}`
-          : `お釣り入力 ${formatYen(parsedChange)}`,
+        playerAction: t3(
+          language,
+          `Memasukkan kembalian ${formatYen(parsedChange)}`,
+          `Entered change ${formatYen(parsedChange)}`,
+          `お釣り入力 ${formatYen(parsedChange)}`
+        ),
         explanationJa: `お釣りの計算が誤っています。お預かり ${formatYen(cashTendered)} からご請求額 ${formatYen(billInfo.total)} を引くと ${formatYen(check.expectedChange)} になります。`,
         explanationEn: `Incorrect change calculation! ${formatYen(cashTendered)} tendered minus ${formatYen(billInfo.total)} bill equals ${formatYen(check.expectedChange)}.`,
-        explanationId: `Perhitungan kembalian salah! Uang diterima ${formatYen(cashTendered)} dikurangi tagihan ${formatYen(billInfo.total)} harusnya ${formatYen(check.expectedChange)}.`,
+        explanationId: `Perhitungan kembalian salah! Uang diterima ${formatYen(cashTendered)} dikurangi tagihan ${formatYen(billInfo.total)} seharusnya ${formatYen(check.expectedChange)}.`,
+        explanationPlayId: `Hitungan kembalian keliru! Uang diterima ${formatYen(cashTendered)} dikurangi tagihan ${formatYen(billInfo.total)} seharusnya ${formatYen(check.expectedChange)}.`,
         recommendedJa: `お釣り金額として ${formatYen(check.expectedChange)} を入力してください。`,
         recommendedEn: `Enter ${formatYen(check.expectedChange)} as the change amount.`,
         recommendedId: `Masukkan kembalian sebesar ${formatYen(check.expectedChange)}.`,
+        recommendedPlayId: `Masukkan nominal kembalian sebesar ${formatYen(check.expectedChange)}.`,
         penalty: -8,
       });
       return;
@@ -547,17 +641,22 @@ export const PmsModal: React.FC<PmsModalProps> = ({
     onPlayKeyClick();
     if (scenario.preferredPayment === 'Cash' && !isPreAuthMode) {
       onReportMistake({
-        playerAction: isEn
-          ? 'Processed Card instead of Cash'
-          : '現金希望のお客様にカード決済を実行',
+        playerAction: t3(
+          language,
+          'Memproses Kartu padahal tamu membayar Tunai',
+          'Processed Card instead of Cash',
+          '現金希望のお客様にカード決済を実行'
+        ),
         explanationJa: 'お客様は現金をお渡しになり、お釣りを必要とされています。',
         explanationEn: 'The guest handed over cash and expects change.',
-        explanationId: 'Tamu menyerahkan uang tunai dan meminta kembalian.',
+        explanationId: 'Tamu menyerahkan uang tunai dan memerlukan kembalian.',
+        explanationPlayId: 'Tamu menyerahkan uang tunai dan memerlukan kembalian.',
         recommendedJa: '「現金」タブを選択し、お釣りを計算して精算してください。',
         recommendedEn: 'Select Cash and calculate the exact change.',
-        recommendedId: isEn
-          ? 'Pilih metode Cash (Tunai) dan hitung kembaliannya.'
-          : 'Pilih metode 現金 (Tunai) dan hitung kembaliannya.',
+        recommendedId: isJa
+          ? 'Pilih metode 現金 (Tunai) dan hitung kembaliannya.'
+          : 'Pilih metode Tunai dan hitung kembaliannya.',
+        recommendedPlayId: 'Pilih metode Tunai dan hitung uang kembaliannya.',
         penalty: -5,
       });
       return;
@@ -570,13 +669,20 @@ export const PmsModal: React.FC<PmsModalProps> = ({
     const parsed = Number(refundInput);
     if (refundInput.trim() === '' || Number.isNaN(parsed)) {
       onReportMistake({
-        playerAction: isEn ? 'Empty deposit refund amount' : '返金額が未入力',
+        playerAction: t3(
+          language,
+          'Nominal pengembalian deposit belum diisi',
+          'Empty deposit refund amount',
+          '返金額が未入力'
+        ),
         explanationJa: '処理を進める前に、正しいご返金額を入力してください。',
         explanationEn: 'Enter the exact deposit refund amount before processing.',
         explanationId: 'Masukkan nominal pengembalian deposit yang tepat sebelum memproses.',
+        explanationPlayId: 'Masukkan nominal pengembalian deposit yang tepat sebelum memproses.',
         recommendedJa: `ご返金額 ${formatYen(expectedRefund)} を入力してください。`,
         recommendedEn: `Enter a refund amount of ${formatYen(expectedRefund)}.`,
-        recommendedId: `Masukkan nominal refund ${formatYen(expectedRefund)}.`,
+        recommendedId: `Masukkan nominal pengembalian ${formatYen(expectedRefund)}.`,
+        recommendedPlayId: `Masukkan nominal pengembalian sebesar ${formatYen(expectedRefund)}.`,
         penalty: -4,
       });
       return;
@@ -584,15 +690,20 @@ export const PmsModal: React.FC<PmsModalProps> = ({
     const check = validateRefundAmount(billInfo.total, parsed);
     if (!check.valid) {
       onReportMistake({
-        playerAction: isEn
-          ? `Entered refund ${formatYen(parsed)}`
-          : `返金額入力 ${formatYen(parsed)}`,
+        playerAction: t3(
+          language,
+          `Memasukkan pengembalian ${formatYen(parsed)}`,
+          `Entered refund ${formatYen(parsed)}`,
+          `返金額入力 ${formatYen(parsed)}`
+        ),
         explanationJa: `ご返金額の計算が誤っています。お返しすべき保証金残高は ${formatYen(check.expectedRefund)} です。`,
         explanationEn: `Incorrect refund calculation! The remaining deposit due back to the guest is ${formatYen(check.expectedRefund)}.`,
         explanationId: `Perhitungan pengembalian deposit salah! Sisa deposit yang harus dikembalikan ke tamu adalah ${formatYen(check.expectedRefund)}.`,
+        explanationPlayId: `Perhitungan pengembalian deposit keliru! Sisa deposit yang harus dikembalikan ke tamu adalah ${formatYen(check.expectedRefund)}.`,
         recommendedJa: `ご返金額として ${formatYen(check.expectedRefund)} を入力してください。`,
         recommendedEn: `Enter ${formatYen(check.expectedRefund)} as the refund amount.`,
-        recommendedId: `Masukkan nominal refund sebesar ${formatYen(check.expectedRefund)}.`,
+        recommendedId: `Masukkan nominal pengembalian sebesar ${formatYen(check.expectedRefund)}.`,
+        recommendedPlayId: `Masukkan nominal pengembalian sebesar ${formatYen(check.expectedRefund)}.`,
         penalty: -8,
       });
       return;
@@ -607,19 +718,24 @@ export const PmsModal: React.FC<PmsModalProps> = ({
       const displayCompany = formatCompanyReceiptName(requiredCompany, language);
       if (!doesCompanyReceiptMatch(receiptAddressee, requiredCompany)) {
         onReportMistake({
-          playerAction: isEn
-            ? `Issued receipt with payee: ${receiptAddressee || '(empty)'}`
-            : `誤った宛名で領収書発行: ${receiptAddressee || '（空欄）'}`,
+          playerAction: t3(
+            language,
+            `Mencetak struk dengan nama: ${receiptAddressee || '(kosong)'}`,
+            `Issued receipt with payee: ${receiptAddressee || '(empty)'}`,
+            `誤った宛名で領収書発行: ${receiptAddressee || '（空欄）'}`
+          ),
           explanationJa: `お客様は会社名「${requiredCompany}」での領収書発行をご希望です。先に領収書宛名欄を修正してください。`,
           explanationEn: `The guest requested a receipt addressed to "${displayCompany}". Update the Receipt Payee field first!`,
-          explanationId: isEn
-            ? `Tamu meminta Receipt (Struk) diterbitkan atas nama perusahaan "${displayCompany}". Perbarui kolom Receipt Payee di Kasir terlebih dahulu!`
-            : `Tamu meminta 領収書 (Struk) diterbitkan atas nama perusahaan "${requiredCompany}". Perbarui kolom 宛名 di Kasir terlebih dahulu!`,
+          explanationId: isJa
+            ? `Tamu meminta 領収書 (Struk) diterbitkan atas nama perusahaan "${requiredCompany}". Perbarui kolom 宛名 di Kasir terlebih dahulu!`
+            : `Tamu meminta struk diterbitkan atas nama perusahaan "${displayCompany}". Perbarui kolom Penerima Struk di Kasir terlebih dahulu.`,
+          explanationPlayId: `Tamu meminta struk diterbitkan atas nama perusahaan "${displayCompany}". Perbarui kolom Penerima Struk terlebih dahulu.`,
           recommendedJa: `領収書宛名欄に「${requiredCompany}」と入力してから「領収書発行」をクリックしてください。`,
           recommendedEn: `Enter "${displayCompany}" in the Receipt Payee field and click Issue Receipt.`,
-          recommendedId: isEn
-            ? `Isi kolom Receipt Payee (Nama di Struk) dengan "${displayCompany}" lalu klik Issue Receipt.`
-            : `Isi kolom 宛名 (Nama di Struk) dengan "${requiredCompany}" lalu klik Cetak Struk.`,
+          recommendedId: isJa
+            ? `Isi kolom 宛名 (Nama di Struk) dengan "${requiredCompany}" lalu klik Cetak Struk.`
+            : `Isi kolom Penerima Struk dengan "${displayCompany}" lalu klik Cetak Struk.`,
+          recommendedPlayId: `Isi kolom Penerima Struk dengan "${displayCompany}" lalu klik Cetak Struk.`,
           penalty: -6,
         });
         return;
@@ -632,7 +748,12 @@ export const PmsModal: React.FC<PmsModalProps> = ({
     <div
       role="dialog"
       aria-modal="true"
-      aria-label={isEn ? 'Retro Hotel PMS Computer' : 'ホテルPMS管理端末'}
+      aria-label={t3(
+        language,
+        'Komputer PMS Hotel Retro',
+        'Retro Hotel PMS Computer',
+        'ホテルPMS管理端末'
+      )}
       data-testid="pms-modal"
       className="fixed inset-0 z-[60] bg-[#0d0907]/85 backdrop-blur-[2px] flex items-center justify-center p-1.5 pt-10 sm:p-4 sm:pt-11 md:pt-12 lg:p-6 lg:pr-[340px]"
     >
@@ -642,12 +763,15 @@ export const PmsModal: React.FC<PmsModalProps> = ({
         <div className="shrink-0 bg-[#0e1520] border-b-2 border-[#334e70] px-2 py-1 md:px-4 md:py-2 flex items-center justify-between gap-2 z-10">
           <div className="flex items-center gap-2 md:gap-3 min-w-0">
             <span className="font-pixel-header text-[9px] sm:text-[10px] md:text-xs text-emerald-400 truncate">
-              {isEn ? 'ALPS HAKUBA PMS' : 'アルプス白馬 PMS'}
+              {t3(language, 'ALPS HAKUBA PMS', 'ALPS HAKUBA PMS', 'アルプス白馬 PMS')}
             </span>
             <span className="text-xs text-slate-300 hidden sm:inline truncate">
-              {isEn
-                ? `· Active Guest: ${scenario.guestName}`
-                : `· 対応中のお客様：${scenario.guestName}`}
+              {t3(
+                language,
+                `· Tamu Aktif: ${scenario.guestName}`,
+                `· Active Guest: ${scenario.guestName}`,
+                `· 対応中のお客様：${scenario.guestName}`
+              )}
             </span>
           </div>
 
@@ -658,13 +782,23 @@ export const PmsModal: React.FC<PmsModalProps> = ({
                 onClick={onFinishPmsAndClose}
                 className="pixel-btn bg-amber-600 text-amber-50 px-2 py-0.5 text-[10px] md:px-3 md:py-1 md:text-xs font-bold whitespace-nowrap"
               >
-                {isEn ? 'Done & Return to Guest' : '操作完了 · 接客へ戻る'}
+                {t3(
+                  language,
+                  'Selesai & Kembali ke Tamu',
+                  'Done & Return to Guest',
+                  '操作完了 · 接客へ戻る'
+                )}
               </button>
             )}
             <button
               type="button"
               onClick={onClose}
-              aria-label={isEn ? 'Close PMS Computer' : 'PMS端末を閉じる'}
+              aria-label={t3(
+                language,
+                'Tutup Komputer PMS',
+                'Close PMS Computer',
+                'PMS端末を閉じる'
+              )}
               className="pixel-btn bg-[#273549] text-slate-100 p-1 md:p-1.5 shrink-0"
             >
               <X className="w-3.5 h-3.5 md:w-4 md:h-4" />
@@ -678,7 +812,12 @@ export const PmsModal: React.FC<PmsModalProps> = ({
 
           {/* 4 Navigation Tabs */}
           <nav
-            aria-label={isEn ? 'PMS System Tabs' : 'PMS操作タブ'}
+            aria-label={t3(
+              language,
+              'Tab Sistem PMS',
+              'PMS System Tabs',
+              'PMS操作タブ'
+            )}
             className="shrink-0 bg-[#0f2420] border-b-2 border-emerald-900 px-1.5 pt-1 md:px-3 md:pt-2 flex flex-nowrap overflow-x-auto no-scrollbar sm:flex-wrap gap-0.5 sm:gap-1 md:gap-1.5 z-10"
           >
             {[
@@ -686,24 +825,28 @@ export const PmsModal: React.FC<PmsModalProps> = ({
                 id: 'reservations' as PmsTab,
                 ja: '予約一覧',
                 en: 'Reservations',
+                idPrimary: 'Daftar Reservasi',
                 idLabel: 'Daftar Reservasi & Walk-in',
               },
               {
                 id: 'rooms' as PmsTab,
                 ja: '客室管理',
                 en: 'Room Rack',
+                idPrimary: 'Rak Kamar',
                 idLabel: 'Rak Kamar (2F–6F)',
               },
               {
                 id: 'id_check' as PmsTab,
                 ja: '本人確認',
                 en: 'ID Verification',
+                idPrimary: 'Verifikasi ID',
                 idLabel: 'Verifikasi ID',
               },
               {
                 id: 'cashier' as PmsTab,
                 ja: '会計',
                 en: 'Cashier',
+                idPrimary: 'Kasir',
                 idLabel: 'Kasir',
               },
             ].map((tab) => {
@@ -719,8 +862,8 @@ export const PmsModal: React.FC<PmsModalProps> = ({
                       : 'bg-[#122e28] border-emerald-900 text-emerald-200/75 hover:text-emerald-100'
                   }`}
                 >
-                  <span>{isEn ? tab.en : tab.ja}</span>
-                  {showTranslation && (
+                  <span>{t3(language, tab.idPrimary, tab.en, tab.ja)}</span>
+                  {effectiveShowTranslation && (
                     <span className="ml-1 text-[9px] md:ml-1.5 md:text-[11px] opacity-85">
                       ({tab.idLabel})
                     </span>
@@ -739,7 +882,12 @@ export const PmsModal: React.FC<PmsModalProps> = ({
                 <div className="min-w-0 lg:col-span-7 flex flex-col min-h-0 max-h-full">
                   <div className="shrink-0 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 sm:gap-2 mb-1.5 sm:mb-2">
                     <h3 className="text-[11px] sm:text-xs md:text-sm font-bold text-amber-300 leading-tight">
-                      {isEn ? "Today's Reservations" : '本日の予約一覧'}
+                      {t3(
+                        language,
+                        'Daftar Reservasi Hari Ini',
+                        "Today's Reservations",
+                        '本日の予約一覧'
+                      )}
                     </h3>
                     <div className="relative min-w-0 w-full sm:w-auto">
                       <Search className="w-3 h-3 md:w-3.5 md:h-3.5 text-emerald-400 absolute left-2 top-1.5 md:left-2.5 md:top-2.5 pointer-events-none" />
@@ -747,10 +895,18 @@ export const PmsModal: React.FC<PmsModalProps> = ({
                         type="text"
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
-                        placeholder={
-                          isEn ? 'Search name / code...' : '氏名・予約番号で検索...'
-                        }
-                        aria-label={isEn ? 'Search reservations' : '予約を検索'}
+                        placeholder={t3(
+                          language,
+                          'Cari nama / kode...',
+                          'Search name / code...',
+                          '氏名・予約番号で検索...'
+                        )}
+                        aria-label={t3(
+                          language,
+                          'Cari reservasi',
+                          'Search reservations',
+                          '予約を検索'
+                        )}
                         className="w-full sm:w-44 md:w-auto bg-[#071210] border border-emerald-700 pl-6 pr-2 py-1 text-[10px] md:pl-8 md:pr-3 md:py-1.5 md:text-xs text-emerald-100 focus:outline-none focus:border-amber-400"
                       />
                     </div>
@@ -759,9 +915,12 @@ export const PmsModal: React.FC<PmsModalProps> = ({
                   {filteredReservations.length === 0 ? (
                     <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar pb-2">
                       <div className="border border-emerald-900 bg-[#071210] p-2 md:p-4 text-[10px] md:text-xs text-emerald-200/70 leading-snug break-words">
-                        {isEn
-                          ? 'No matching reservation found. For Walk-in guests, please use the registration form on the right.'
-                          : '該当する予約データが見つかりません。ウォークインのお客様は右側のフォームから新規登録してください。'}
+                        {t3(
+                          language,
+                          'Data reservasi tidak ditemukan. Untuk tamu Walk-in, silakan gunakan formulir pendaftaran di sebelah kanan.',
+                          'No matching reservation found. For Walk-in guests, please use the registration form on the right.',
+                          '該当する予約データが見つかりません。ウォークインのお客様は右側のフォームから新規登録してください。'
+                        )}
                       </div>
                     </div>
                   ) : (
@@ -769,9 +928,14 @@ export const PmsModal: React.FC<PmsModalProps> = ({
                       {filteredReservations.map((res) => {
                         const isSelected = res.id === activeReservationId;
                         const isDuplicate = Boolean(res.isDuplicateOf);
-                        const resNoteBase = isEn
-                          ? res.noteEn || cleanEmbeddedJapaneseTerms(res.note, 'en')
-                          : res.noteJa || '';
+                        const resNoteBase = pickLocalizedPrimary(
+                          language,
+                          res.noteJa || '',
+                          res.noteEn || cleanEmbeddedJapaneseTerms(res.note, 'en'),
+                          res.note || '',
+                          '',
+                          res.notePlayId
+                        );
                         return (
                           <div
                             key={res.id}
@@ -808,24 +972,36 @@ export const PmsModal: React.FC<PmsModalProps> = ({
                                 {formatSmokingShort(res.smoking, language)})
                               </span>
                               <span>
-                                {isEn
-                                  ? `${res.nights} ${res.nights === 1 ? 'Night' : 'Nights'}`
-                                  : `${res.nights}泊`}
+                                {t3(
+                                  language,
+                                  `${res.nights} Malam`,
+                                  `${res.nights} ${res.nights === 1 ? 'Night' : 'Nights'}`,
+                                  `${res.nights}泊`
+                                )}
                               </span>
                               <span>
                                 {res.prepaid
-                                  ? isEn
-                                    ? 'Pre-paid'
-                                    : '事前決済済'
-                                  : isEn
-                                    ? 'Pay at Hotel'
-                                    : '現地精算'}
+                                  ? t3(
+                                      language,
+                                      'Sudah Dibayar',
+                                      'Pre-paid',
+                                      '事前決済済'
+                                    )
+                                  : t3(
+                                      language,
+                                      'Bayar di Hotel',
+                                      'Pay at Hotel',
+                                      '現地精算'
+                                    )}
                               </span>
                               {res.assignedRoom && (
                                 <span className="text-amber-300 font-bold">
-                                  {isEn
-                                    ? `Room: ${res.assignedRoom}`
-                                    : `客室：${res.assignedRoom}号室`}
+                                  {t3(
+                                    language,
+                                    `Kamar: ${res.assignedRoom}`,
+                                    `Room: ${res.assignedRoom}`,
+                                    `客室：${res.assignedRoom}号室`
+                                  )}
                                 </span>
                               )}
                             </div>
@@ -835,9 +1011,9 @@ export const PmsModal: React.FC<PmsModalProps> = ({
                                 {resNoteBase}
                               </div>
                             )}
-                            {showTranslation && res.note && (
+                            {effectiveShowTranslation && res.note && (
                               <div className="text-[9px] md:text-[10px] text-emerald-300/75 leading-snug break-words">
-                                {res.note}
+                                {cleanEmbeddedJapaneseTerms(res.note, language)}
                               </div>
                             )}
 
@@ -852,12 +1028,13 @@ export const PmsModal: React.FC<PmsModalProps> = ({
                                   className="pixel-btn bg-emerald-800 text-emerald-50 px-1.5 py-0.5 text-[10px] md:px-2.5 md:py-1 md:text-[11px]"
                                 >
                                   {isSelected
-                                    ? isEn
-                                      ? 'Selected'
-                                      : '選択中'
-                                    : isEn
-                                      ? 'Select Booking'
-                                      : 'この予約を選択'}
+                                    ? t3(language, 'Dipilih', 'Selected', '選択中')
+                                    : t3(
+                                        language,
+                                        'Pilih Reservasi',
+                                        'Select Booking',
+                                        'この予約を選択'
+                                      )}
                                 </button>
                               )}
                               {isDuplicate && res.checkInStatus !== 'Cancelled' && (
@@ -869,9 +1046,12 @@ export const PmsModal: React.FC<PmsModalProps> = ({
                                   }}
                                   className="pixel-btn bg-red-800 text-red-50 px-1.5 py-0.5 text-[10px] md:px-2.5 md:py-1 md:text-[11px]"
                                 >
-                                  {isEn
-                                    ? 'Cancel Duplicate Booking'
-                                    : '重複予約をキャンセル'}
+                                  {t3(
+                                    language,
+                                    'Batalkan Reservasi Ganda',
+                                    'Cancel Duplicate Booking',
+                                    '重複予約をキャンセル'
+                                  )}
                                 </button>
                               )}
                               {isSelected && requiredActions.includes('STORE_LUGGAGE') && (
@@ -885,12 +1065,18 @@ export const PmsModal: React.FC<PmsModalProps> = ({
                                   className="pixel-btn bg-amber-700 disabled:opacity-50 text-amber-50 px-1.5 py-0.5 text-[10px] md:px-2.5 md:py-1 md:text-[11px]"
                                 >
                                   {completedActions.includes('STORE_LUGGAGE')
-                                    ? isEn
-                                      ? 'Luggage Stored ✓'
-                                      : '手荷物お預かり済 ✓'
-                                    : isEn
-                                      ? 'Store Luggage'
-                                      : '荷物預かり登録'}
+                                    ? t3(
+                                        language,
+                                        'Bagasi Dititipkan ✓',
+                                        'Luggage Stored ✓',
+                                        '手荷物お預かり済 ✓'
+                                      )
+                                    : t3(
+                                        language,
+                                        'Catat Bagasi',
+                                        'Store Luggage',
+                                        '荷物預かり登録'
+                                      )}
                                 </button>
                               )}
                               {isSelected && requiredActions.includes('RESOLVE_LOST_FOUND') && (
@@ -904,12 +1090,18 @@ export const PmsModal: React.FC<PmsModalProps> = ({
                                   className="pixel-btn bg-sky-700 disabled:opacity-50 text-sky-50 px-1.5 py-0.5 text-[10px] md:px-2.5 md:py-1 md:text-[11px]"
                                 >
                                   {completedActions.includes('RESOLVE_LOST_FOUND')
-                                    ? isEn
-                                      ? 'Item Returned ✓'
-                                      : '遺失物返却済 ✓'
-                                    : isEn
-                                      ? 'Return Lost Item'
-                                      : '遺失物確認・返却'}
+                                    ? t3(
+                                        language,
+                                        'Barang Dikembalikan ✓',
+                                        'Item Returned ✓',
+                                        '遺失物返却済 ✓'
+                                      )
+                                    : t3(
+                                        language,
+                                        'Serahkan Barang',
+                                        'Return Lost Item',
+                                        '遺失物確認・返却'
+                                      )}
                                 </button>
                               )}
                               {isSelected && requiredActions.includes('EXTEND_STAY') && (
@@ -923,12 +1115,18 @@ export const PmsModal: React.FC<PmsModalProps> = ({
                                   className="pixel-btn bg-indigo-700 disabled:opacity-50 text-indigo-50 px-1.5 py-0.5 text-[10px] md:px-2.5 md:py-1 md:text-[11px]"
                                 >
                                   {completedActions.includes('EXTEND_STAY')
-                                    ? isEn
-                                      ? 'Extended +1 Night ✓'
-                                      : '1泊延長済 ✓'
-                                    : isEn
-                                      ? 'Extend +1 Night'
-                                      : '+1泊延長'}
+                                    ? t3(
+                                        language,
+                                        'Diperpanjang +1 Malam ✓',
+                                        'Extended +1 Night ✓',
+                                        '1泊延長済 ✓'
+                                      )
+                                    : t3(
+                                        language,
+                                        'Perpanjang +1 Malam',
+                                        'Extend +1 Night',
+                                        '+1泊延長'
+                                      )}
                                 </button>
                               )}
                             </div>
@@ -947,7 +1145,12 @@ export const PmsModal: React.FC<PmsModalProps> = ({
                   <div className="flex items-center gap-1.5 md:gap-2 text-amber-300 font-bold text-[11px] sm:text-xs md:text-sm border-b border-emerald-900 pb-1.5 md:pb-2 leading-tight">
                     <UserPlus className="w-3.5 h-3.5 md:w-4 md:h-4 shrink-0" />
                     <span className="min-w-0 break-words">
-                      {isEn ? 'New Walk-in Registration' : '新規ウォークイン登録'}
+                      {t3(
+                        language,
+                        'Registrasi Walk-in Baru',
+                        'New Walk-in Registration',
+                        '新規ウォークイン登録'
+                      )}
                     </span>
                   </div>
 
@@ -956,7 +1159,7 @@ export const PmsModal: React.FC<PmsModalProps> = ({
                       htmlFor="walkin-name"
                       className="block text-[10px] md:text-[11px] text-emerald-300 mb-0.5 md:mb-1 leading-tight"
                     >
-                      {isEn ? 'Guest Name' : 'お名前'}
+                      {t3(language, 'Nama Tamu', 'Guest Name', 'お名前')}
                     </label>
                     <input
                       id="walkin-name"
@@ -974,7 +1177,7 @@ export const PmsModal: React.FC<PmsModalProps> = ({
                         htmlFor="walkin-type"
                         className="block text-[10px] md:text-[11px] text-emerald-300 mb-0.5 md:mb-1 leading-tight"
                       >
-                        {isEn ? 'Room Type' : '部屋タイプ'}
+                        {t3(language, 'Tipe Kamar', 'Room Type', '部屋タイプ')}
                       </label>
                       <select
                         id="walkin-type"
@@ -983,36 +1186,41 @@ export const PmsModal: React.FC<PmsModalProps> = ({
                         className="w-full min-w-0 bg-[#0b1917] border border-emerald-700 px-1.5 py-1 text-[10px] md:px-2 md:py-1.5 md:text-xs text-emerald-100"
                       >
                         <option value="Single">
-                          {isEn ? 'Single' : 'シングル'} (
+                          {formatRoomTypeLabel('Single', language)} (
                           {scenario.pmsExpectations.roomType === 'Single' &&
                           scenario.pmsExpectations.customNightRate
-                            ? `${formatYen(scenario.pmsExpectations.customNightRate)}${isEn ? '/night' : '/泊'}`
-                            : isEn
-                              ? '¥9,800/night'
-                              : '¥9,800/泊'}
+                            ? `${formatYen(scenario.pmsExpectations.customNightRate)}${t3(language, '/malam', '/night', '/泊')}`
+                            : t3(language, '¥9,800/malam', '¥9,800/night', '¥9,800/泊')}
                           )
                         </option>
                         <option value="Double">
                           {scenario.pmsExpectations.roomType === 'Double' &&
-                          (scenario.pmsExpectations.roomPlanLabelEn ||
+                          (scenario.pmsExpectations.roomPlanLabelPlayId ||
+                            scenario.pmsExpectations.roomPlanLabelEn ||
                             scenario.pmsExpectations.roomPlanLabelJa ||
                             scenario.pmsExpectations.roomPlanLabel)
-                            ? `${isEn ? 'Double' : 'ダブル'} · ${
-                                isEn
-                                  ? scenario.pmsExpectations.roomPlanLabelEn ||
-                                    cleanEmbeddedJapaneseTerms(
-                                      scenario.pmsExpectations.roomPlanLabel,
-                                      'en'
-                                    )
-                                  : scenario.pmsExpectations.roomPlanLabelJa ||
-                                    scenario.pmsExpectations.roomPlanLabel
-                              } (${formatYen(scenario.pmsExpectations.customNightRate ?? 14800)}${isEn ? '/night' : '/泊'})`
+                            ? `${formatRoomTypeLabel('Double', language)} · ${pickLocalizedPrimary(
+                                language,
+                                scenario.pmsExpectations.roomPlanLabelJa ||
+                                  scenario.pmsExpectations.roomPlanLabel,
+                                scenario.pmsExpectations.roomPlanLabelEn ||
+                                  cleanEmbeddedJapaneseTerms(
+                                    scenario.pmsExpectations.roomPlanLabel,
+                                    'en'
+                                  ),
+                                scenario.pmsExpectations.roomPlanLabel,
+                                'Double',
+                                scenario.pmsExpectations.roomPlanLabelPlayId
+                              )} (${formatYen(scenario.pmsExpectations.customNightRate ?? 14800)}${t3(language, '/malam', '/night', '/泊')})`
                             : scenario.pmsExpectations.roomType === 'Double' &&
                                 scenario.pmsExpectations.customNightRate
-                              ? `${isEn ? 'Double' : 'ダブル'} (${formatYen(scenario.pmsExpectations.customNightRate)}${isEn ? '/night' : '/泊'})`
-                              : isEn
-                                ? 'Double (¥14,800/night)'
-                                : 'ダブル (¥14,800/泊)'}
+                              ? `${formatRoomTypeLabel('Double', language)} (${formatYen(scenario.pmsExpectations.customNightRate)}${t3(language, '/malam', '/night', '/泊')})`
+                              : t3(
+                                  language,
+                                  'Double (¥14,800/malam)',
+                                  'Double (¥14,800/night)',
+                                  'ダブル (¥14,800/泊)'
+                                )}
                         </option>
                       </select>
                     </div>
@@ -1022,7 +1230,12 @@ export const PmsModal: React.FC<PmsModalProps> = ({
                         htmlFor="walkin-smoking"
                         className="block text-[10px] md:text-[11px] text-emerald-300 mb-0.5 md:mb-1 leading-tight"
                       >
-                        {isEn ? 'Smoking Preference' : '禁煙・喫煙'}
+                        {t3(
+                          language,
+                          'Preferensi Merokok',
+                          'Smoking Preference',
+                          '禁煙・喫煙'
+                        )}
                       </label>
                       <select
                         id="walkin-smoking"
@@ -1047,7 +1260,7 @@ export const PmsModal: React.FC<PmsModalProps> = ({
                       htmlFor="walkin-nights"
                       className="block text-[10px] md:text-[11px] text-emerald-300 mb-0.5 md:mb-1 leading-tight"
                     >
-                      {isEn ? 'Number of Nights' : '宿泊数'}
+                      {t3(language, 'Jumlah Malam', 'Number of Nights', '宿泊数')}
                     </label>
                     <input
                       id="walkin-nights"
@@ -1069,7 +1282,14 @@ export const PmsModal: React.FC<PmsModalProps> = ({
                         checked={walkinHighFloor}
                         onChange={(e) => setWalkinHighFloor(e.target.checked)}
                       />
-                      <span className="leading-tight">{isEn ? 'High Floor (5F+)' : '高層階 (5F以上)'}</span>
+                      <span className="leading-tight">
+                        {t3(
+                          language,
+                          'Lantai Tinggi (5F+)',
+                          'High Floor (5F+)',
+                          '高層階 (5F以上)'
+                        )}
+                      </span>
                     </label>
                     <label className="flex items-center gap-1.5 cursor-pointer">
                       <input
@@ -1077,7 +1297,9 @@ export const PmsModal: React.FC<PmsModalProps> = ({
                         checked={walkinQuiet}
                         onChange={(e) => setWalkinQuiet(e.target.checked)}
                       />
-                      <span className="leading-tight">{isEn ? 'Quiet Room' : '静かな部屋'}</span>
+                      <span className="leading-tight">
+                        {t3(language, 'Kamar Tenang', 'Quiet Room', '静かな部屋')}
+                      </span>
                     </label>
                   </div>
 
@@ -1085,7 +1307,12 @@ export const PmsModal: React.FC<PmsModalProps> = ({
                     type="submit"
                     className="w-full pixel-btn bg-amber-600 text-amber-50 py-1.5 md:py-2 text-[10px] md:text-xs font-bold"
                   >
-                    {isEn ? 'Register Walk-in' : 'ウォークインを登録'}
+                    {t3(
+                      language,
+                      'Daftarkan Walk-in',
+                      'Register Walk-in',
+                      'ウォークインを登録'
+                    )}
                   </button>
                 </form>
               </div>
@@ -1097,36 +1324,47 @@ export const PmsModal: React.FC<PmsModalProps> = ({
                 <div className="flex flex-wrap items-center justify-between gap-1 sm:gap-2 border-b border-emerald-900 pb-1.5 md:pb-2">
                   <div className="min-w-0">
                     <h3 className="text-[11px] sm:text-xs md:text-sm font-bold text-amber-300 leading-tight">
-                      {isEn ? 'Room Rack Management (2F–6F)' : '客室管理ラック（2F–6F）'}
+                      {t3(
+                        language,
+                        'Manajemen Rak Kamar (2F–6F)',
+                        'Room Rack Management (2F–6F)',
+                        '客室管理ラック（2F–6F）'
+                      )}
                     </h3>
                     <p className="text-[9px] sm:text-[10px] md:text-xs text-emerald-200/80 leading-tight truncate">
-                      {isEn ? 'Guest Request: ' : 'ご希望条件：'}
+                      {t3(language, 'Permintaan Tamu: ', 'Guest Request: ', 'ご希望条件：')}
                       {formatRoomTypeLabel(scenario.pmsExpectations.roomType, language)} ·{' '}
                       {formatSmokingLabel(scenario.pmsExpectations.smoking, language)}
                       {scenario.pmsExpectations.highFloor
-                        ? isEn
-                          ? ' · High Floor (5F–6F)'
-                          : ' · 高層階 (5F–6F)'
+                        ? t3(
+                            language,
+                            ' · Lantai Tinggi (5F–6F)',
+                            ' · High Floor (5F–6F)',
+                            ' · 高層階 (5F–6F)'
+                          )
                         : ''}
                       {scenario.pmsExpectations.quiet
-                        ? isEn
-                          ? ' · Quiet Room'
-                          : ' · 静かな部屋'
+                        ? t3(
+                            language,
+                            ' · Kamar Tenang',
+                            ' · Quiet Room',
+                            ' · 静かな部屋'
+                          )
                         : ''}
                     </p>
                   </div>
                   <div className="flex flex-wrap gap-1 sm:gap-1.5 md:gap-2 text-[9px] sm:text-[10px] md:text-[11px]">
                     <span className="px-1.5 py-0.5 md:px-2 bg-emerald-950 border border-emerald-500 text-emerald-300">
-                      {isEn ? 'Clean (Ready)' : '空室'}
+                      {t3(language, 'Bersih (Siap)', 'Clean (Ready)', '空室')}
                     </span>
                     <span className="px-1.5 py-0.5 md:px-2 bg-sky-950 border border-sky-500 text-sky-300">
-                      {isEn ? 'Occupied' : '滞在中'}
+                      {t3(language, 'Terisi', 'Occupied', '滞在中')}
                     </span>
                     <span className="px-1.5 py-0.5 md:px-2 bg-amber-950 border border-amber-500 text-amber-300">
-                      {isEn ? 'Dirty (Cleaning)' : '清掃中'}
+                      {t3(language, 'Kotor (Dibersihkan)', 'Dirty (Cleaning)', '清掃中')}
                     </span>
                     <span className="px-1.5 py-0.5 md:px-2 bg-red-950 border border-red-500 text-red-300">
-                      {isEn ? 'Maintenance' : '故障'}
+                      {t3(language, 'Perbaikan', 'Maintenance', '故障')}
                     </span>
                   </div>
                 </div>
@@ -1184,19 +1422,19 @@ export const PmsModal: React.FC<PmsModalProps> = ({
                                   <span className="truncate">{formatRoomTypeLabel(room.type, language)}</span>
                                   {room.isQuiet && (
                                     <span className="text-[8px] sm:text-[9px] md:text-[10px] text-emerald-300 shrink-0">
-                                      {isEn ? 'Quiet' : '静か'}
+                                      {t3(language, 'Tenang', 'Quiet', '静か')}
                                     </span>
                                   )}
                                 </div>
                                 <div className="text-[9px] md:text-[10px] opacity-90 truncate leading-tight">
                                   {room.status === 'Clean' &&
-                                    (isEn ? 'Clean (Ready)' : '空室（案内可）')}
+                                    t3(language, 'Bersih (Siap)', 'Clean (Ready)', '空室（案内可）')}
                                   {room.status === 'Occupied' &&
-                                    `${isEn ? 'Occupied' : '滞在中'} · ${formatOccupantNameDisplay(room.occupantName, language)}`}
+                                    `${t3(language, 'Terisi', 'Occupied', '滞在中')} · ${formatOccupantNameDisplay(room.occupantName, language)}`}
                                   {room.status === 'Dirty' &&
-                                    (isEn ? 'Dirty (Cleaning)' : '清掃中')}
+                                    t3(language, 'Kotor (Dibersihkan)', 'Dirty (Cleaning)', '清掃中')}
                                   {room.status === 'Maintenance' &&
-                                    (isEn ? 'Maintenance' : '故障')}
+                                    t3(language, 'Perbaikan', 'Maintenance', '故障')}
                                 </div>
                               </button>
                             );
@@ -1212,13 +1450,19 @@ export const PmsModal: React.FC<PmsModalProps> = ({
                   <div className="sticky bottom-0 z-20 bg-[#181f2c] border-2 border-amber-400 p-2 md:p-3 flex flex-wrap items-center justify-between gap-1.5 sm:gap-2 md:gap-3 shadow-lg">
                     <div className="text-[10px] sm:text-[11px] md:text-xs leading-snug min-w-0">
                       <span className="font-bold text-amber-300">
-                        {isEn
-                          ? `Room ${selectedRoomForAction}`
-                          : `${selectedRoomForAction}号室`}
+                        {t3(
+                          language,
+                          `Kamar ${selectedRoomForAction}`,
+                          `Room ${selectedRoomForAction}`,
+                          `${selectedRoomForAction}号室`
+                        )}
                       </span>{' '}
-                      {isEn
-                        ? 'is currently Occupied. Choose the required operational action for this room.'
-                        : 'は現在「滞在中」です。必要な管理操作を選択してください。'}
+                      {t3(
+                        language,
+                        'sedang Terisi. Pilih tindakan operasional yang diperlukan untuk kamar ini.',
+                        'is currently Occupied. Choose the required operational action for this room.',
+                        'は現在「滞在中」です。必要な管理操作を選択してください。'
+                      )}
                     </div>
                     <div className="flex flex-wrap items-center gap-1.5 md:gap-2">
                       {requiredActions.includes('REISSUE_KEY') && (
@@ -1233,12 +1477,18 @@ export const PmsModal: React.FC<PmsModalProps> = ({
                           className="pixel-btn bg-amber-700 disabled:opacity-50 text-amber-50 px-2 py-1 md:px-3 md:py-1.5 text-[10px] md:text-xs font-bold whitespace-nowrap"
                         >
                           {completedActions.includes('REISSUE_KEY')
-                            ? isEn
-                              ? 'Key Reissued ✓'
-                              : 'キー再発行済 ✓'
-                            : isEn
-                              ? 'Reissue Key'
-                              : 'キー再発行'}
+                            ? t3(
+                                language,
+                                'Kunci Diterbitkan Ulang ✓',
+                                'Key Reissued ✓',
+                                'キー再発行済 ✓'
+                              )
+                            : t3(
+                                language,
+                                'Terbitkan Ulang Kunci',
+                                'Reissue Key',
+                                'キー再発行'
+                              )}
                         </button>
                       )}
                       {requiredActions.includes('EXTEND_STAY') && (
@@ -1253,12 +1503,18 @@ export const PmsModal: React.FC<PmsModalProps> = ({
                           className="pixel-btn bg-indigo-700 disabled:opacity-50 text-indigo-50 px-2 py-1 md:px-3 md:py-1.5 text-[10px] md:text-xs font-bold whitespace-nowrap"
                         >
                           {completedActions.includes('EXTEND_STAY')
-                            ? isEn
-                              ? 'Extended +1 Night ✓'
-                              : '1泊延長済 ✓'
-                            : isEn
-                              ? 'Extend +1 Night'
-                              : '+1泊延長'}
+                            ? t3(
+                                language,
+                                'Diperpanjang +1 Malam ✓',
+                                'Extended +1 Night ✓',
+                                '1泊延長済 ✓'
+                              )
+                            : t3(
+                                language,
+                                'Perpanjang +1 Malam',
+                                'Extend +1 Night',
+                                '+1泊延長'
+                              )}
                         </button>
                       )}
                       <button
@@ -1272,7 +1528,12 @@ export const PmsModal: React.FC<PmsModalProps> = ({
                       >
                         <Wrench className="w-3 h-3 md:w-3.5 md:h-3.5 shrink-0" />
                         <span>
-                          {isEn ? 'Mark Maintenance' : '故障に設定'}
+                          {t3(
+                            language,
+                            'Tandai Perbaikan',
+                            'Mark Maintenance',
+                            '故障に設定'
+                          )}
                         </span>
                       </button>
                       <button
@@ -1280,7 +1541,7 @@ export const PmsModal: React.FC<PmsModalProps> = ({
                         onClick={() => setSelectedRoomForAction(null)}
                         className="pixel-btn bg-slate-700 text-slate-100 px-2 py-1 md:px-2.5 md:py-1.5 text-[10px] md:text-xs whitespace-nowrap"
                       >
-                        {isEn ? 'Cancel' : '閉じる'}
+                        {t3(language, 'Batal', 'Cancel', '閉じる')}
                       </button>
                     </div>
                   </div>
@@ -1295,31 +1556,48 @@ export const PmsModal: React.FC<PmsModalProps> = ({
                   {/* Left: Guest Document */}
                   <div className="min-w-0 bg-[#071210] border-2 border-emerald-700 p-1.5 sm:p-2.5 md:p-4 space-y-1 sm:space-y-1.5 md:space-y-2.5">
                     <h3 className="text-[11px] sm:text-xs md:text-sm font-bold text-amber-300 border-b border-emerald-900 pb-0.5 sm:pb-1 md:pb-1.5 leading-tight break-words">
-                      {isEn ? 'Presented Photo ID' : '提示された本人確認書類'}
+                      {t3(
+                        language,
+                        'Identitas Foto yang Ditunjukkan',
+                        'Presented Photo ID',
+                        '提示された本人確認書類'
+                      )}
                     </h3>
                     {scenario.document.docType === 'None' ? (
                       <div className="bg-amber-950/80 border border-amber-500 p-1.5 sm:p-2.5 md:p-3 text-[10px] sm:text-[11px] md:text-xs text-amber-200 space-y-1 break-words">
                         <div className="font-bold flex items-center gap-1 sm:gap-1.5">
                           <AlertTriangle className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
                           <span className="min-w-0 break-words">
-                            {isEn
-                              ? 'NO PHOTO ID PRESENTED'
-                              : '本人確認書類の提示なし'}
+                            {t3(
+                              language,
+                              'TIDAK ADA IDENTITAS FOTO',
+                              'NO PHOTO ID PRESENTED',
+                              '本人確認書類の提示なし'
+                            )}
                           </span>
                         </div>
                         <p className="leading-snug">
-                          {isEn
-                            ? scenario.document.missingReasonEn ||
+                          {pickLocalizedPrimary(
+                            language,
+                            scenario.document.missingReasonJa ||
+                              'お客様は身分証明書をお持ちではありません。',
+                            scenario.document.missingReasonEn ||
                               cleanEmbeddedJapaneseTerms(
                                 scenario.document.missingReasonId,
                                 'en'
-                              )
-                            : scenario.document.missingReasonJa ||
-                              'お客様は身分証明書をお持ちではありません。'}
+                              ),
+                            scenario.document.missingReasonId ||
+                              'Tamu tidak membawa kartu identitas.',
+                            'Tamu tidak membawa kartu identitas.',
+                            scenario.document.missingReasonPlayId
+                          )}
                         </p>
-                        {showTranslation && scenario.document.missingReasonId && (
+                        {effectiveShowTranslation && scenario.document.missingReasonId && (
                           <p className="text-[9px] sm:text-[11px] text-amber-100/80 pt-1 border-t border-amber-600/40 leading-snug">
-                            {scenario.document.missingReasonId}
+                            {cleanEmbeddedJapaneseTerms(
+                              scenario.document.missingReasonId,
+                              language
+                            )}
                           </p>
                         )}
                       </div>
@@ -1327,7 +1605,12 @@ export const PmsModal: React.FC<PmsModalProps> = ({
                       <div className="space-y-0.5 sm:space-y-1.5 md:space-y-2 text-[10px] sm:text-[11px] md:text-xs leading-tight sm:leading-snug">
                         <div className="flex flex-row justify-between gap-2 min-w-0">
                           <span className="text-emerald-300/75 shrink-0">
-                            {isEn ? 'Document Type:' : '書類種別：'}
+                            {t3(
+                              language,
+                              'Jenis Dokumen:',
+                              'Document Type:',
+                              '書類種別：'
+                            )}
                           </span>
                           <span className="font-bold text-right break-words min-w-0">
                             {formatDocTypeLabel(scenario.document.docType)}
@@ -1335,11 +1618,11 @@ export const PmsModal: React.FC<PmsModalProps> = ({
                         </div>
                         <div className="flex flex-row justify-between items-start gap-2 min-w-0">
                           <span className="text-emerald-300/75 shrink-0">
-                            {isEn ? 'Full Name:' : '氏名：'}
+                            {t3(language, 'Nama Lengkap:', 'Full Name:', '氏名：')}
                           </span>
                           <span className="font-bold text-amber-200 text-right break-words min-w-0">
                             {scenario.document.holderName}
-                            {!isEn && scenario.document.holderNameRuby && (
+                            {isJa && scenario.document.holderNameRuby && (
                               <span className="block text-[9px] sm:text-[10px] md:text-[11px] font-normal text-emerald-200/80">
                                 <FuriganaText
                                   text={scenario.document.holderNameRuby}
@@ -1351,7 +1634,7 @@ export const PmsModal: React.FC<PmsModalProps> = ({
                         </div>
                         <div className="flex flex-row justify-between gap-2 min-w-0">
                           <span className="text-emerald-300/75 shrink-0">
-                            {isEn ? 'Document No.:' : '書類番号：'}
+                            {t3(language, 'No. Dokumen:', 'Document No.:', '書類番号：')}
                           </span>
                           <span className="font-mono text-right break-all sm:break-words min-w-0">
                             {scenario.document.documentNumber}
@@ -1359,7 +1642,12 @@ export const PmsModal: React.FC<PmsModalProps> = ({
                         </div>
                         <div className="flex flex-row justify-between gap-2 min-w-0">
                           <span className="text-emerald-300/75 shrink-0">
-                            {isEn ? 'Nationality:' : '国籍：'}
+                            {t3(
+                              language,
+                              'Kewarganegaraan:',
+                              'Nationality:',
+                              '国籍：'
+                            )}
                           </span>
                           <span className="text-right break-words min-w-0">
                             {formatNationalityDisplay(
@@ -1370,7 +1658,7 @@ export const PmsModal: React.FC<PmsModalProps> = ({
                         </div>
                         <div className="flex flex-row justify-between gap-2 min-w-0">
                           <span className="text-emerald-300/75 shrink-0">
-                            {isEn ? 'Expiry Date:' : '有効期限：'}
+                            {t3(language, 'Berlaku Hingga:', 'Expiry Date:', '有効期限：')}
                           </span>
                           <span className="font-mono text-right break-words min-w-0">
                             {scenario.document.expiryDate}
@@ -1383,19 +1671,27 @@ export const PmsModal: React.FC<PmsModalProps> = ({
                   {/* Right: PMS Booking Record */}
                   <div className="min-w-0 bg-[#071210] border-2 border-emerald-700 p-1.5 sm:p-2.5 md:p-4 space-y-1 sm:space-y-1.5 md:space-y-2.5">
                     <h3 className="text-[11px] sm:text-xs md:text-sm font-bold text-emerald-300 border-b border-emerald-900 pb-0.5 sm:pb-1 md:pb-1.5 leading-tight break-words">
-                      {isEn ? 'PMS Reservation Record' : 'PMS予約登録データ'}
+                      {t3(
+                        language,
+                        'Data Reservasi di PMS',
+                        'PMS Reservation Record',
+                        'PMS予約登録データ'
+                      )}
                     </h3>
                     {!activeReservation ? (
                       <div className="text-[10px] sm:text-[11px] md:text-xs text-amber-200/80 py-1.5 sm:py-3 md:py-4 leading-snug break-words">
-                        {isEn
-                          ? 'No active reservation selected yet. For Walk-in guests, register them in the Reservations tab first.'
-                          : '有効な予約が選択されていません。ウォークインのお客様は先に「予約一覧」タブから新規登録してください。'}
+                        {t3(
+                          language,
+                          'Belum ada reservasi aktif yang dipilih. Untuk tamu Walk-in, daftarkan terlebih dahulu di tab Daftar Reservasi.',
+                          'No active reservation selected yet. For Walk-in guests, register them in the Reservations tab first.',
+                          '有効な予約が選択されていません。ウォークインのお客様は先に「予約一覧」タブから新規登録してください。'
+                        )}
                       </div>
                     ) : (
                       <div className="space-y-0.5 sm:space-y-1.5 md:space-y-2 text-[10px] sm:text-[11px] md:text-xs leading-tight sm:leading-snug">
                         <div className="flex flex-row justify-between gap-2 min-w-0">
                           <span className="text-emerald-300/75 shrink-0">
-                            {isEn ? 'Booking Code:' : '予約番号：'}
+                            {t3(language, 'Kode Booking:', 'Booking Code:', '予約番号：')}
                           </span>
                           <span className="font-mono text-right break-all sm:break-words min-w-0">
                             {activeReservation.bookingCode}
@@ -1403,7 +1699,7 @@ export const PmsModal: React.FC<PmsModalProps> = ({
                         </div>
                         <div className="flex flex-row justify-between gap-2 min-w-0">
                           <span className="text-emerald-300/75 shrink-0">
-                            {isEn ? 'Name in System:' : '予約名義：'}
+                            {t3(language, 'Nama di Sistem:', 'Name in System:', '予約名義：')}
                           </span>
                           <span className="font-bold text-amber-200 text-right break-words min-w-0">
                             {activeReservation.guestName}
@@ -1411,7 +1707,7 @@ export const PmsModal: React.FC<PmsModalProps> = ({
                         </div>
                         <div className="flex flex-row justify-between gap-2 min-w-0">
                           <span className="text-emerald-300/75 shrink-0">
-                            {isEn ? 'Room Type:' : '客室タイプ：'}
+                            {t3(language, 'Tipe Kamar:', 'Room Type:', '客室タイプ：')}
                           </span>
                           <span className="text-right break-words min-w-0">
                             {formatRoomTypeLabel(activeReservation.roomType, language)} (
@@ -1420,28 +1716,36 @@ export const PmsModal: React.FC<PmsModalProps> = ({
                         </div>
                         <div className="flex flex-row justify-between gap-2 min-w-0">
                           <span className="text-emerald-300/75 shrink-0">
-                            {isEn ? 'Stay Duration:' : '宿泊日数：'}
+                            {t3(language, 'Lama Menginap:', 'Stay Duration:', '宿泊日数：')}
                           </span>
                           <span className="text-right break-words min-w-0">
-                            {isEn
-                              ? `${activeReservation.nights} ${activeReservation.nights === 1 ? 'Night' : 'Nights'}`
-                              : `${activeReservation.nights}泊`}
+                            {t3(
+                              language,
+                              `${activeReservation.nights} Malam`,
+                              `${activeReservation.nights} ${activeReservation.nights === 1 ? 'Night' : 'Nights'}`,
+                              `${activeReservation.nights}泊`
+                            )}
                           </span>
                         </div>
                         <div className="flex flex-row justify-between gap-2 sm:gap-3 min-w-0">
                           <span className="text-emerald-300/75 shrink-0">
-                            {isEn ? 'Notes:' : '備考：'}
+                            {t3(language, 'Catatan:', 'Notes:', '備考：')}
                           </span>
                           <span className="text-right break-words min-w-0">
-                            {isEn
-                              ? activeReservation.noteEn ||
-                                cleanEmbeddedJapaneseTerms(activeReservation.note, 'en')
-                              : activeReservation.noteJa || ''}
+                            {pickLocalizedPrimary(
+                              language,
+                              activeReservation.noteJa || '',
+                              activeReservation.noteEn ||
+                                cleanEmbeddedJapaneseTerms(activeReservation.note, 'en'),
+                              activeReservation.note || '',
+                              '',
+                              activeReservation.notePlayId
+                            )}
                           </span>
                         </div>
-                        {showTranslation && activeReservation.note && (
+                        {effectiveShowTranslation && activeReservation.note && (
                           <div className="text-[9px] sm:text-[10px] md:text-[11px] text-emerald-300/75 text-right break-words">
-                            {activeReservation.note}
+                            {cleanEmbeddedJapaneseTerms(activeReservation.note, language)}
                           </div>
                         )}
                       </div>
@@ -1458,12 +1762,19 @@ export const PmsModal: React.FC<PmsModalProps> = ({
                     className="pixel-btn bg-emerald-700 disabled:opacity-50 text-emerald-50 px-2.5 sm:px-3.5 md:px-4 py-1.5 sm:py-2 md:py-2.5 text-[10px] sm:text-xs font-bold flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap shrink-0"
                   >
                     <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
-                    <span>{isEn ? 'Verify Match' : '確認完了'}</span>
+                    <span>
+                      {t3(language, 'Verifikasi Cocok', 'Verify Match', '確認完了')}
+                    </span>
                   </button>
 
                   <div className="flex flex-row items-stretch gap-1.5 sm:gap-2 min-w-0 flex-1 landscape:flex-none sm:flex-none">
                     <select
-                      aria-label={isEn ? 'Discrepancy Type' : '不一致の種別'}
+                      aria-label={t3(
+                        language,
+                        'Jenis Anomali',
+                        'Discrepancy Type',
+                        '不一致の種別'
+                      )}
                       value={discrepancyType}
                       onChange={(e) =>
                         setDiscrepancyType(
@@ -1496,7 +1807,14 @@ export const PmsModal: React.FC<PmsModalProps> = ({
                       className="pixel-btn bg-amber-700 disabled:opacity-50 text-amber-50 px-2 sm:px-3.5 md:px-4 py-1.5 sm:py-2 text-[10px] sm:text-xs font-bold flex items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap shrink-0"
                     >
                       <AlertTriangle className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
-                      <span>{isEn ? 'Flag Discrepancy' : '不一致を報告'}</span>
+                      <span>
+                        {t3(
+                          language,
+                          'Lapor Anomali',
+                          'Flag Discrepancy',
+                          '不一致を報告'
+                        )}
+                      </span>
                     </button>
                   </div>
                 </div>
@@ -1509,40 +1827,54 @@ export const PmsModal: React.FC<PmsModalProps> = ({
                 {/* Itemized Bill */}
                 <div className="min-w-0 lg:col-span-6 bg-[#071210] border-2 border-emerald-700 p-1.5 sm:p-2.5 md:p-4 space-y-1.5 md:space-y-3 h-fit landscape:max-h-full sm:max-h-full min-h-0 landscape:overflow-y-auto sm:overflow-y-auto no-scrollbar">
                   <h3 className="text-[11px] sm:text-xs md:text-sm font-bold text-amber-300 border-b border-emerald-900 pb-1 md:pb-2 leading-tight break-words">
-                    {isEn ? 'Itemized Bill' : '明細・ご請求額'}
+                    {t3(language, 'Rincian Tagihan', 'Itemized Bill', '明細・ご請求額')}
                   </h3>
                   {!activeReservation ? (
                     <div className="text-[10px] md:text-xs text-amber-200/75 py-1.5 md:py-4 leading-snug break-words">
-                      {isEn
-                        ? 'Select or create a reservation first.'
-                        : '先にご予約を選択または登録してください。'}
+                      {t3(
+                        language,
+                        'Pilih atau daftarkan reservasi terlebih dahulu.',
+                        'Select or create a reservation first.',
+                        '先にご予約を選択または登録してください。'
+                      )}
                     </div>
                   ) : (
                     <div className="space-y-1 md:space-y-2 text-[10px] md:text-xs leading-tight sm:leading-snug">
                       <div className="flex flex-row justify-between items-baseline gap-2 min-w-0">
                         <span className="break-words min-w-0">
-                          {isEn ? 'Room' : '宿泊料金'} (
-                          {isEn
-                            ? activeReservation.roomPlanLabelEn ||
+                          {t3(language, 'Kamar', 'Room', '宿泊料金')} (
+                          {pickLocalizedPrimary(
+                            language,
+                            activeReservation.roomPlanLabelJa ||
+                              activeReservation.roomPlanLabel ||
+                              formatRoomTypeLabel(activeReservation.roomType, 'ja'),
+                            activeReservation.roomPlanLabelEn ||
                               cleanEmbeddedJapaneseTerms(
                                 activeReservation.roomPlanLabel,
                                 'en'
                               ) ||
-                              activeReservation.roomType
-                            : activeReservation.roomPlanLabelJa ||
-                              activeReservation.roomPlanLabel ||
-                              formatRoomTypeLabel(activeReservation.roomType, 'ja')}{' '}
+                              activeReservation.roomType,
+                            activeReservation.roomPlanLabel || activeReservation.roomType,
+                            activeReservation.roomType,
+                            activeReservation.roomPlanLabelPlayId
+                          )}{' '}
                           ×{' '}
-                          {isEn
-                            ? `${activeReservation.nights} ${activeReservation.nights === 1 ? 'night' : 'nights'}`
-                            : `${activeReservation.nights}泊`}
+                          {t3(
+                            language,
+                            `${activeReservation.nights} malam`,
+                            `${activeReservation.nights} ${activeReservation.nights === 1 ? 'night' : 'nights'}`,
+                            `${activeReservation.nights}泊`
+                          )}
                           )
                         </span>
                         <span className="font-mono tabular-nums text-right shrink-0">
                           {activeReservation.prepaid
-                            ? isEn
-                              ? '¥0 (Pre-paid)'
-                              : '¥0（事前決済済）'
+                            ? t3(
+                                language,
+                                '¥0 (Sudah Dibayar)',
+                                '¥0 (Pre-paid)',
+                                '¥0（事前決済済）'
+                              )
                             : formatYen(billInfo.roomSubtotal)}
                         </span>
                       </div>
@@ -1553,7 +1885,13 @@ export const PmsModal: React.FC<PmsModalProps> = ({
                           ex.labelJa,
                           ex.labelEn,
                           ex.labelId,
-                          'Additional Charge'
+                          t3(
+                            language,
+                            'Biaya Tambahan',
+                            'Additional Charge',
+                            '追加料金'
+                          ),
+                          ex.labelPlayId
                         );
                         return (
                           <div
@@ -1563,17 +1901,17 @@ export const PmsModal: React.FC<PmsModalProps> = ({
                             }`}
                           >
                             <span className="break-words min-w-0">
-                              {isEn ? (
-                                <span>{extraPrimary}</span>
-                              ) : (
+                              {isJa ? (
                                 <FuriganaText
                                   text={ex.labelJa}
                                   showFurigana={showFurigana}
                                 />
+                              ) : (
+                                <span>{extraPrimary}</span>
                               )}
-                              {showTranslation &&
+                              {effectiveShowTranslation &&
                                 ex.labelId &&
-                                ` · ${isEn ? cleanEmbeddedJapaneseTerms(ex.labelId, 'en') : ex.labelId}`}
+                                ` · ${cleanEmbeddedJapaneseTerms(ex.labelId, language)}`}
                             </span>
                             <span className="font-mono tabular-nums text-right shrink-0">
                               {ex.amount < 0
@@ -1586,13 +1924,14 @@ export const PmsModal: React.FC<PmsModalProps> = ({
 
                       <div className="border-t border-emerald-800 pt-1 md:pt-2 flex flex-row justify-between items-baseline gap-2 text-[11px] sm:text-xs md:text-base font-bold text-amber-300">
                         <span>
-                          {isEn
-                            ? billInfo.total < 0
-                              ? 'Total Refund'
-                              : 'Total Due'
-                            : billInfo.total < 0
-                              ? 'ご返金額'
-                              : '合計ご請求額'}
+                          {billInfo.total < 0
+                            ? t3(
+                                language,
+                                'Total Pengembalian',
+                                'Total Refund',
+                                'ご返金額'
+                              )
+                            : t3(language, 'Total Tagihan', 'Total Due', '合計ご請求額')}
                         </span>
                         <span className="font-mono tabular-nums text-right shrink-0">
                           {billInfo.total < 0
@@ -1607,15 +1946,23 @@ export const PmsModal: React.FC<PmsModalProps> = ({
                 {/* Payment Terminal */}
                 <div className="min-w-0 lg:col-span-6 bg-[#071210] border-2 border-emerald-700 p-1.5 sm:p-2.5 md:p-4 space-y-1.5 md:space-y-3 h-fit landscape:max-h-full sm:max-h-full min-h-0 landscape:overflow-y-auto sm:overflow-y-auto no-scrollbar">
                   <h3 className="text-[11px] sm:text-xs md:text-sm font-bold text-emerald-300 border-b border-emerald-900 pb-1 md:pb-2 leading-tight break-words">
-                    {isEn ? 'Payment & Receipt' : 'お支払い・領収書発行'}
+                    {t3(
+                      language,
+                      'Pembayaran & Struk',
+                      'Payment & Receipt',
+                      'お支払い・領収書発行'
+                    )}
                   </h3>
 
                   {!scenario.pmsExpectations.paymentRequired ? (
                     <div className="text-[10px] md:text-xs text-emerald-200/85 space-y-1.5 md:space-y-2 leading-snug break-words">
                       <p>
-                        {isEn
-                          ? 'This reservation is already settled (Pre-paid) or requires no cashier payment.'
-                          : 'このご予約はすでに事前決済済のため、追加のお支払いは不要です。'}
+                        {t3(
+                          language,
+                          'Reservasi ini sudah dibayar lunas atau tidak memerlukan pembayaran tambahan di kasir.',
+                          'This reservation is already settled (Pre-paid) or requires no cashier payment.',
+                          'このご予約はすでに事前決済済のため、追加のお支払いは不要です。'
+                        )}
                       </p>
                       {requiredActions.includes('ISSUE_RECEIPT') && (
                         <button
@@ -1628,7 +1975,7 @@ export const PmsModal: React.FC<PmsModalProps> = ({
                         >
                           <Receipt className="w-3.5 h-3.5 md:w-4 md:h-4 shrink-0" />
                           <span>
-                            {isEn ? 'Issue Receipt' : '領収書発行'}
+                            {t3(language, 'Cetak Struk', 'Issue Receipt', '領収書発行')}
                           </span>
                         </button>
                       )}
@@ -1637,12 +1984,23 @@ export const PmsModal: React.FC<PmsModalProps> = ({
                     <div className="space-y-1.5 md:space-y-3 text-[10px] md:text-xs leading-tight sm:leading-snug">
                       <div className="bg-[#0b1917] border border-sky-700 p-1.5 sm:p-2 md:p-3 space-y-1.5 md:space-y-2 min-w-0">
                         <div className="font-bold text-sky-300 break-words">
-                          {isEn
-                            ? 'Card Pre-Authorization (Deposit Hold)'
-                            : 'カード事前承認（デポジット仮押さえ）'}
+                          {t3(
+                            language,
+                            'Pra-Otorisasi Kartu (Deposit Jaminan)',
+                            'Card Pre-Authorization (Deposit Hold)',
+                            'カード事前承認（デポジット仮押さえ）'
+                          )}
                         </div>
                         <p className="text-emerald-100/85 break-words">
-                          {isEn ? (
+                          {isId ? (
+                            <>
+                              Biaya kamar sudah dibayar. Lakukan pra-otorisasi deposit jaminan pada kartu kredit tamu sebesar{' '}
+                              <strong className="font-mono text-amber-300">
+                                {formatYen(scenario.pmsExpectations.depositAmount ?? 20000)}
+                              </strong>
+                              .
+                            </>
+                          ) : !isJa ? (
                             <>
                               Room charges are pre-paid. Authorize a security deposit hold on the guest&apos;s credit card for{' '}
                               <strong className="font-mono text-amber-300">
@@ -1669,12 +2027,18 @@ export const PmsModal: React.FC<PmsModalProps> = ({
                           <CreditCard className="w-3.5 h-3.5 md:w-4 md:h-4 shrink-0" />
                           <span className="break-words">
                             {completedActions.includes('PROCESS_PAYMENT')
-                              ? isEn
-                                ? 'Pre-Auth Approved ✓'
-                                : '事前承認完了 ✓'
-                              : isEn
-                                ? 'Process Card Pre-Auth'
-                                : '事前承認を実行'}
+                              ? t3(
+                                  language,
+                                  'Pra-Otorisasi Disetujui ✓',
+                                  'Pre-Auth Approved ✓',
+                                  '事前承認完了 ✓'
+                                )
+                              : t3(
+                                  language,
+                                  'Proses Pra-Otorisasi Kartu',
+                                  'Process Card Pre-Auth',
+                                  '事前承認を実行'
+                                )}
                           </span>
                         </button>
                       </div>
@@ -1692,12 +2056,18 @@ export const PmsModal: React.FC<PmsModalProps> = ({
                           <Receipt className="w-3.5 h-3.5 md:w-4 md:h-4 shrink-0" />
                           <span className="break-words">
                             {completedActions.includes('ISSUE_RECEIPT')
-                              ? isEn
-                                ? 'Receipt Issued ✓'
-                                : '領収書発行済 ✓'
-                              : isEn
-                                ? 'Issue Pre-Auth Slip'
-                                : '事前承認控えを発行'}
+                              ? t3(
+                                  language,
+                                  'Struk Dicetak ✓',
+                                  'Receipt Issued ✓',
+                                  '領収書発行済 ✓'
+                                )
+                              : t3(
+                                  language,
+                                  'Cetak Slip Pra-Otorisasi',
+                                  'Issue Pre-Auth Slip',
+                                  '事前承認控えを発行'
+                                )}
                           </span>
                         </button>
                       )}
@@ -1706,15 +2076,21 @@ export const PmsModal: React.FC<PmsModalProps> = ({
                     <div className="space-y-1.5 md:space-y-3 text-[10px] md:text-xs leading-tight sm:leading-snug">
                       <div className="bg-[#0b1917] border border-emerald-700 p-1.5 sm:p-2 md:p-3 space-y-1.5 md:space-y-2.5 min-w-0">
                         <div className="font-bold text-emerald-300 break-words">
-                          {isEn
-                            ? 'Deposit Refund Processing'
-                            : '保証金ご返金処理'}
+                          {t3(
+                            language,
+                            'Proses Pengembalian Deposit',
+                            'Deposit Refund Processing',
+                            '保証金ご返金処理'
+                          )}
                         </div>
                         <div className="flex flex-row justify-between items-baseline gap-2 min-w-0">
                           <span className="break-words">
-                            {isEn
-                              ? 'Remaining Deposit to Refund:'
-                              : 'お返しする保証金残高：'}
+                            {t3(
+                              language,
+                              'Sisa Deposit yang Dikembalikan:',
+                              'Remaining Deposit to Refund:',
+                              'お返しする保証金残高：'
+                            )}
                           </span>
                           <span className="font-bold text-amber-300 font-mono tabular-nums shrink-0">
                             {formatYen(expectedRefund)}
@@ -1725,9 +2101,12 @@ export const PmsModal: React.FC<PmsModalProps> = ({
                             htmlFor="refund-amount-input"
                             className="block text-emerald-300 mb-0.5 md:mb-1 break-words"
                           >
-                            {isEn
-                              ? 'Enter Refund Amount (¥):'
-                              : 'ご返金額を入力 (¥)：'}
+                            {t3(
+                              language,
+                              'Masukkan Nominal Pengembalian (¥):',
+                              'Enter Refund Amount (¥):',
+                              'ご返金額を入力 (¥)：'
+                            )}
                           </label>
                           <div className="flex flex-row gap-1.5 md:gap-2 min-w-0">
                             <input
@@ -1735,7 +2114,12 @@ export const PmsModal: React.FC<PmsModalProps> = ({
                               type="number"
                               value={refundInput}
                               onChange={(e) => setRefundInput(e.target.value)}
-                              placeholder={isEn ? 'e.g. 25000' : '例：25000'}
+                              placeholder={t3(
+                                language,
+                                'mis. 25000',
+                                'e.g. 25000',
+                                '例：25000'
+                              )}
                               className="flex-1 min-w-0 bg-[#071210] border border-emerald-600 px-2 md:px-2.5 py-1 md:py-1.5 text-[10px] md:text-xs text-amber-100 font-mono tabular-nums"
                             />
                             <button
@@ -1745,25 +2129,34 @@ export const PmsModal: React.FC<PmsModalProps> = ({
                               className="shrink-0 pixel-btn bg-emerald-700 disabled:opacity-50 text-white px-2 md:px-3 py-1 md:py-1.5 text-[10px] md:text-xs font-bold whitespace-nowrap"
                             >
                               {completedActions.includes('PROCESS_PAYMENT')
-                                ? isEn
-                                  ? 'Refund Completed ✓'
-                                  : '返金完了 ✓'
-                                : isEn
-                                  ? 'Process Refund'
-                                  : '返金処理を実行'}
+                                ? t3(
+                                    language,
+                                    'Pengembalian Selesai ✓',
+                                    'Refund Completed ✓',
+                                    '返金完了 ✓'
+                                  )
+                                : t3(
+                                    language,
+                                    'Proses Pengembalian',
+                                    'Process Refund',
+                                    '返金処理を実行'
+                                  )}
                             </button>
                           </div>
                         </div>
                         <div className="text-[9px] md:text-[11px] text-emerald-300/70 break-words">
-                          {isEn
-                            ? 'Deposit minus extras: '
-                            : '保証金 − 追加利用額：'}
+                          {t3(
+                            language,
+                            'Deposit dikurangi biaya tambahan: ',
+                            'Deposit minus extras: ',
+                            '保証金 − 追加利用額：'
+                          )}
                           <button
                             type="button"
                             onClick={() => setRefundInput(String(expectedRefund))}
                             className="underline text-amber-300"
                           >
-                            {isEn ? 'auto-calculate' : '自動計算する'}
+                            {t3(language, 'hitung otomatis', 'auto-calculate', '自動計算する')}
                           </button>
                         </div>
                       </div>
@@ -1773,14 +2166,24 @@ export const PmsModal: React.FC<PmsModalProps> = ({
                           htmlFor="receipt-addressee-input"
                           className="block text-emerald-300 font-bold break-words"
                         >
-                          {isEn ? 'Receipt Payee:' : '領収書宛名：'}
+                          {t3(
+                            language,
+                            'Penerima Struk:',
+                            'Receipt Payee:',
+                            '領収書宛名：'
+                          )}
                         </label>
                         <input
                           id="receipt-addressee-input"
                           type="text"
                           value={receiptAddressee}
                           onChange={(e) => setReceiptAddressee(e.target.value)}
-                          placeholder={isEn ? 'Guest Name' : 'お客様のお名前'}
+                          placeholder={t3(
+                            language,
+                            'Nama Tamu',
+                            'Guest Name',
+                            'お客様のお名前'
+                          )}
                           className="w-full min-w-0 bg-[#071210] border border-emerald-600 px-2 md:px-2.5 py-1 md:py-1.5 text-[10px] md:text-xs text-amber-100"
                         />
                       </div>
@@ -1797,21 +2200,30 @@ export const PmsModal: React.FC<PmsModalProps> = ({
                         <Receipt className="w-3.5 h-3.5 md:w-4 md:h-4 shrink-0" />
                         <span className="break-words">
                           {completedActions.includes('ISSUE_RECEIPT')
-                            ? isEn
-                              ? 'Receipt Issued ✓'
-                              : '領収書発行済 ✓'
-                            : isEn
-                              ? 'Issue Refund Receipt'
-                              : 'ご返金明細・領収書を発行'}
+                            ? t3(
+                                language,
+                                'Struk Dicetak ✓',
+                                'Receipt Issued ✓',
+                                '領収書発行済 ✓'
+                              )
+                            : t3(
+                                language,
+                                'Cetak Struk Pengembalian',
+                                'Issue Refund Receipt',
+                                'ご返金明細・領収書を発行'
+                              )}
                         </span>
                       </button>
                     </div>
                   ) : billInfo.total === 0 ? (
                     <div className="text-[10px] md:text-xs text-emerald-200/85 space-y-2 leading-snug break-words">
                       <p>
-                        {isEn
-                          ? 'The balance for this reservation is ¥0. Click below if a receipt is required.'
-                          : 'このご予約のご請求残高は¥0です。明細が必要な場合は下から発行してください。'}
+                        {t3(
+                          language,
+                          'Saldo tagihan reservasi ini ¥0. Klik di bawah ini jika perlu mencetak struk.',
+                          'The balance for this reservation is ¥0. Click below if a receipt is required.',
+                          'このご予約のご請求残高は¥0です。明細が必要な場合は下から発行してください。'
+                        )}
                       </p>
                       {requiredActions.includes('ISSUE_RECEIPT') && (
                         <button
@@ -1823,7 +2235,9 @@ export const PmsModal: React.FC<PmsModalProps> = ({
                           className="w-full sm:w-auto pixel-btn bg-amber-600 text-amber-50 px-2.5 md:px-4 py-1.5 md:py-2 text-[10px] md:text-xs font-bold flex items-center justify-center gap-1.5 md:gap-2"
                         >
                           <Receipt className="w-3.5 h-3.5 md:w-4 md:h-4 shrink-0" />
-                          <span>{isEn ? 'Issue Receipt' : '領収書発行'}</span>
+                          <span>
+                            {t3(language, 'Cetak Struk', 'Issue Receipt', '領収書発行')}
+                          </span>
                         </button>
                       )}
                     </div>
@@ -1843,7 +2257,9 @@ export const PmsModal: React.FC<PmsModalProps> = ({
                           }`}
                         >
                           <Banknote className="w-3.5 h-3.5 md:w-4 md:h-4 shrink-0" />
-                          <span className="truncate">{isEn ? 'Cash' : '現金'}</span>
+                          <span className="truncate">
+                            {t3(language, 'Tunai', 'Cash', '現金')}
+                          </span>
                         </button>
 
                         <button
@@ -1859,7 +2275,9 @@ export const PmsModal: React.FC<PmsModalProps> = ({
                           }`}
                         >
                           <CreditCard className="w-3.5 h-3.5 md:w-4 md:h-4 shrink-0" />
-                          <span className="truncate">{isEn ? 'Credit Card' : 'クレジットカード'}</span>
+                          <span className="truncate">
+                            {t3(language, 'Kartu Kredit', 'Credit Card', 'クレジットカード')}
+                          </span>
                         </button>
                       </div>
 
@@ -1867,7 +2285,12 @@ export const PmsModal: React.FC<PmsModalProps> = ({
                         <div className="bg-[#0b1917] border border-emerald-800 p-1.5 sm:p-2 md:p-3 space-y-1.5 md:space-y-2.5 text-[10px] md:text-xs leading-tight sm:leading-snug min-w-0">
                           <div className="flex flex-row justify-between items-baseline gap-2 min-w-0">
                             <span className="break-words">
-                              {isEn ? 'Cash Tendered by Guest:' : 'お預かり金額：'}
+                              {t3(
+                                language,
+                                'Uang Tunai Diterima:',
+                                'Cash Tendered by Guest:',
+                                'お預かり金額：'
+                              )}
                             </span>
                             <span className="font-bold text-amber-300 font-mono tabular-nums shrink-0">
                               {formatYen(cashTendered)}
@@ -1878,9 +2301,12 @@ export const PmsModal: React.FC<PmsModalProps> = ({
                               htmlFor="cash-change-input"
                               className="block text-emerald-300 mb-0.5 md:mb-1 break-words"
                             >
-                              {isEn
-                                ? 'Calculate & Enter Change (¥):'
-                                : 'お釣り金額を計算して入力 (¥)：'}
+                              {t3(
+                                language,
+                                'Hitung & Masukkan Kembalian (¥):',
+                                'Calculate & Enter Change (¥):',
+                                'お釣り金額を計算して入力 (¥)：'
+                              )}
                             </label>
                             <div className="flex flex-row gap-1.5 md:gap-2 min-w-0">
                               <input
@@ -1888,7 +2314,12 @@ export const PmsModal: React.FC<PmsModalProps> = ({
                                 type="number"
                                 value={changeInput}
                                 onChange={(e) => setChangeInput(e.target.value)}
-                                placeholder={isEn ? 'e.g. 400' : '例：400'}
+                                placeholder={t3(
+                                  language,
+                                  'mis. 400',
+                                  'e.g. 400',
+                                  '例：400'
+                                )}
                                 className="flex-1 min-w-0 bg-[#071210] border border-emerald-600 px-2 md:px-2.5 py-1 md:py-1.5 text-[10px] md:text-xs text-amber-100 font-mono tabular-nums"
                               />
                               <button
@@ -1898,12 +2329,13 @@ export const PmsModal: React.FC<PmsModalProps> = ({
                                 className="shrink-0 pixel-btn bg-emerald-700 disabled:opacity-50 text-white px-2 md:px-3 py-1 md:py-1.5 text-[10px] md:text-xs font-bold whitespace-nowrap"
                               >
                                 {completedActions.includes('PROCESS_PAYMENT')
-                                  ? isEn
-                                    ? 'Paid ✓'
-                                    : '精算済 ✓'
-                                  : isEn
-                                    ? 'Confirm Cash'
-                                    : '現金精算を確定'}
+                                  ? t3(language, 'Lunas ✓', 'Paid ✓', '精算済 ✓')
+                                  : t3(
+                                      language,
+                                      'Konfirmasi Tunai',
+                                      'Confirm Cash',
+                                      '現金精算を確定'
+                                    )}
                               </button>
                             </div>
                           </div>
@@ -1923,7 +2355,12 @@ export const PmsModal: React.FC<PmsModalProps> = ({
                               }
                               className="underline text-amber-300"
                             >
-                              {isEn ? 'auto-calculate' : '自動計算する'}
+                              {t3(
+                                language,
+                                'hitung otomatis',
+                                'auto-calculate',
+                                '自動計算する'
+                              )}
                             </button>
                             )
                           </div>
@@ -1931,7 +2368,15 @@ export const PmsModal: React.FC<PmsModalProps> = ({
                       ) : (
                         <div className="bg-[#0b1917] border border-sky-800 p-1.5 sm:p-2 md:p-3 space-y-1.5 md:space-y-2 text-[10px] md:text-xs leading-tight sm:leading-snug min-w-0">
                           <p className="text-sky-200 break-words">
-                            {isEn ? (
+                            {isId ? (
+                              <>
+                                Terminal kartu siap menagih sebesar{' '}
+                                <strong className="font-mono">
+                                  {formatYen(billInfo.total)}
+                                </strong>
+                                .
+                              </>
+                            ) : !isJa ? (
                               <>
                                 Card terminal ready to charge{' '}
                                 <strong className="font-mono">
@@ -1955,12 +2400,18 @@ export const PmsModal: React.FC<PmsModalProps> = ({
                             className="w-full pixel-btn bg-sky-700 disabled:opacity-50 text-white py-1.5 md:py-2 px-2 text-[10px] md:text-xs font-bold"
                           >
                             {completedActions.includes('PROCESS_PAYMENT')
-                              ? isEn
-                                ? 'Card Approved ✓'
-                                : 'カード決済完了 ✓'
-                              : isEn
-                                ? 'Process Credit Card'
-                                : 'カード決済を実行'}
+                              ? t3(
+                                  language,
+                                  'Kartu Disetujui ✓',
+                                  'Card Approved ✓',
+                                  'カード決済完了 ✓'
+                                )
+                              : t3(
+                                  language,
+                                  'Proses Kartu Kredit',
+                                  'Process Credit Card',
+                                  'カード決済を実行'
+                                )}
                           </button>
                         </div>
                       )}
@@ -1970,20 +2421,24 @@ export const PmsModal: React.FC<PmsModalProps> = ({
                           htmlFor="receipt-addressee-input"
                           className="block text-emerald-300 font-bold break-words"
                         >
-                          {isEn
-                            ? 'Receipt Payee (Guest or Company Name):'
-                            : '領収書宛名（個人名・会社名）：'}
+                          {t3(
+                            language,
+                            'Penerima Struk (Nama Tamu atau Perusahaan):',
+                            'Receipt Payee (Guest or Company Name):',
+                            '領収書宛名（個人名・会社名）：'
+                          )}
                         </label>
                         <input
                           id="receipt-addressee-input"
                           type="text"
                           value={receiptAddressee}
                           onChange={(e) => setReceiptAddressee(e.target.value)}
-                          placeholder={
-                            isEn
-                              ? 'e.g. Sakura Shoji Co., Ltd.'
-                              : '例：株式会社サクラ商事'
-                          }
+                          placeholder={t3(
+                            language,
+                            'mis. PT Sakura Shoji',
+                            'e.g. Sakura Shoji Co., Ltd.',
+                            '例：株式会社サクラ商事'
+                          )}
                           className="w-full min-w-0 bg-[#071210] border border-emerald-600 px-2 md:px-2.5 py-1 md:py-1.5 text-[10px] md:text-xs text-amber-100"
                         />
                       </div>
@@ -2000,12 +2455,18 @@ export const PmsModal: React.FC<PmsModalProps> = ({
                         <Receipt className="w-3.5 h-3.5 md:w-4 md:h-4 shrink-0" />
                         <span>
                           {completedActions.includes('ISSUE_RECEIPT')
-                            ? isEn
-                              ? 'Receipt Issued ✓'
-                              : '領収書発行済 ✓'
-                            : isEn
-                              ? 'Issue Receipt'
-                              : '領収書発行'}
+                            ? t3(
+                                language,
+                                'Struk Dicetak ✓',
+                                'Receipt Issued ✓',
+                                '領収書発行済 ✓'
+                              )
+                            : t3(
+                                language,
+                                'Cetak Struk',
+                                'Issue Receipt',
+                                '領収書発行'
+                              )}
                         </span>
                       </button>
                     </>
@@ -2020,22 +2481,31 @@ export const PmsModal: React.FC<PmsModalProps> = ({
             <span className="flex items-center gap-1 sm:gap-1.5 min-w-0">
               <BedDouble className="w-3 h-3 md:w-3.5 md:h-3.5 shrink-0" />
               <span className="truncate">
-                {isEn
-                  ? `Active Booking: ${activeReservation?.bookingCode || 'None'} · Room: ${activeReservation?.assignedRoom || '-'}`
-                  : `選択中の予約：${activeReservation?.bookingCode || '未選択'} · 客室：${activeReservation?.assignedRoom || '-'}`}
+                {t3(
+                  language,
+                  `Reservasi Aktif: ${activeReservation?.bookingCode || 'Belum dipilih'} · Kamar: ${activeReservation?.assignedRoom || '-'}`,
+                  `Active Booking: ${activeReservation?.bookingCode || 'None'} · Room: ${activeReservation?.assignedRoom || '-'}`,
+                  `選択中の予約：${activeReservation?.bookingCode || '未選択'} · 客室：${activeReservation?.assignedRoom || '-'}`
+                )}
               </span>
             </span>
             {allRequiredDone ? (
               <span className="text-amber-300 font-bold truncate text-right shrink-0 max-w-[50%]">
-                {isEn
-                  ? 'All PMS tasks complete! Click "Done & Return to Guest".'
-                  : '必要なPMS操作はすべて完了しました。「操作完了 · 接客へ戻る」を押してください。'}
+                {t3(
+                  language,
+                  'Semua tugas PMS selesai! Klik "Selesai & Kembali ke Tamu".',
+                  'All PMS tasks complete! Click "Done & Return to Guest".',
+                  '必要なPMS操作はすべて完了しました。「操作完了 · 接客へ戻る」を押してください。'
+                )}
               </span>
             ) : (
               <span className="hidden sm:inline truncate text-right shrink-0">
-                {isEn
-                  ? 'Follow the checklist in Task Memo (top-right)'
-                  : '右上の「対応メモ」で手順を確認できます'}
+                {t3(
+                  language,
+                  'Ikuti daftar periksa di Catatan Tugas (kanan atas)',
+                  'Follow the checklist in Task Memo (top-right)',
+                  '右上の「対応メモ」で手順を確認できます'
+                )}
               </span>
             )}
           </div>

@@ -38,13 +38,18 @@ export function parseFurigana(input: string): RubySegment[] {
 }
 
 /**
- * Strips `[furigana]` annotations and any `<rt>...</rt>` / `<ruby>` HTML tags
- * to produce clean Japanese text for TTS speech synthesis or plain display.
+ * Strips `[furigana]` annotations attached to kanji tokens and any `<rt>...</rt>` / `<ruby>` HTML tags
+ * to produce clean Japanese text for TTS speech synthesis or plain display, while preserving
+ * placeholder tokens like `{guest_name}`, currency, and bracketed UI labels.
  */
 export function stripFurigana(input: string): string {
+  if (!input) return '';
   return input
     .replace(/<rp>[\s\S]*?<\/rp>/gi, '')
     .replace(/<rt>[\s\S]*?<\/rt>/gi, '')
     .replace(/<\/?ruby>/gi, '')
-    .replace(/\[([^\]]+)\]/g, '');
+    .replace(
+      /([\u4E00-\u9FFF\u3400-\u4DBF\uF900-\uFAFF々ヶ]+)\[([^\]]+)\]/g,
+      '$1'
+    );
 }

@@ -1,7 +1,12 @@
+import { AppLanguage } from '../types/game';
 import { stripFurigana } from '../utils/furigana';
+import { cleanEmbeddedJapaneseTerms, JAPANESE_CHAR_REGEX } from '../utils/i18n';
 
 export const AI_CHOICE_MAX_WORDS_EN = 16;
+export const AI_CHOICE_MAX_WORDS_ID = 16;
 export const AI_CHOICE_MAX_CHARS_JA = 38;
+
+const KEIGO_JARGON_REGEX = /\b(baito keigo|sonkeigo|kenjougo|keigo)\b/i;
 
 export function countEnglishWords(text: string): number {
   return String(text || '')
@@ -10,13 +15,42 @@ export function countEnglishWords(text: string): number {
     .filter(Boolean).length;
 }
 
+export function sanitizeIdField(raw: unknown, fallback: string): string {
+  if (typeof raw !== 'string') return fallback;
+  const cleaned = cleanEmbeddedJapaneseTerms(raw, 'id')
+    .replace(/\[[^\]]*(?:keigo|baito|sonkeigo|kenjougo)[^\]]*\]/gi, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (
+    !cleaned ||
+    JAPANESE_CHAR_REGEX.test(cleaned) ||
+    KEIGO_JARGON_REGEX.test(cleaned)
+  ) {
+    return fallback;
+  }
+  return cleaned;
+}
+
 export function isValidMicroTurnChoice(
   choice: any,
-  language: 'ja' | 'en'
+  language: AppLanguage
 ): boolean {
   if (!choice || typeof choice !== 'object') return false;
+  if (language === 'id') {
+    const candidate =
+      typeof choice.textPlayId === 'string' && choice.textPlayId.trim()
+        ? choice.textPlayId.trim()
+        : typeof choice.textId === 'string'
+          ? choice.textId.trim()
+          : '';
+    if (!candidate) return false;
+    if (JAPANESE_CHAR_REGEX.test(candidate)) return false;
+    if (KEIGO_JARGON_REGEX.test(candidate)) return false;
+    return countEnglishWords(candidate) <= AI_CHOICE_MAX_WORDS_ID;
+  }
   if (language === 'en') {
     if (typeof choice.textEn !== 'string' || !choice.textEn.trim()) return false;
+    if (JAPANESE_CHAR_REGEX.test(choice.textEn)) return false;
     return countEnglishWords(choice.textEn) <= AI_CHOICE_MAX_WORDS_EN;
   }
   if (typeof choice.textJa !== 'string' || !choice.textJa.trim()) return false;
@@ -25,7 +59,7 @@ export function isValidMicroTurnChoice(
 
 export function hasValidStepChoices(
   choices: any,
-  language: 'ja' | 'en'
+  language: AppLanguage
 ): boolean {
   if (!Array.isArray(choices) || choices.length !== 3) return false;
 
@@ -52,8 +86,11 @@ export function hasValidStepChoices(
 
 export function sanitizeGeneratedScenarios(
   rawScenarios: any[],
-  language: 'ja' | 'en' = 'ja'
+  language: AppLanguage = 'id'
 ): any[] {
+  const isId = language === 'id';
+  const isEn = language === 'en';
+  const isJa = language === 'ja';
   // Convert Gemini JSON output into full GuestScenario objects aligned with our 20-room rack
   // and 4-6 dialogue micro-turn structure (with strict 2-line choice caps and ID hygiene).
   const cleanRoomCandidates: Record<string, string[]> = {
@@ -155,18 +192,45 @@ export function sanitizeGeneratedScenarios(
       requiredPmsActions.push('PROCESS_PAYMENT', 'ISSUE_RECEIPT');
     }
 
+    const isBlockedStaffJohan = (name: string): boolean => {
+      const normalized = name.trim();
+      if (!normalized) return true;
+      if (
+        /^johan\s+liebert$/i.test(normalized) ||
+        /^liebert\s+johan$/i.test(normalized)
+      ) {
+        return false;
+      }
+      return /^johan(\s+.*)?$/i.test(normalized);
+    };
+
+    const rawGuestName = String(item.guestName || '').trim();
+    const safeGuestName = isBlockedStaffJohan(rawGuestName)
+      ? `Tamu ${index + 1}`
+      : rawGuestName;
+    const rawResGuestName = String(item.reservation?.guestName || '').trim();
+    const safeResGuestName = isBlockedStaffJohan(rawResGuestName)
+      ? safeGuestName.toUpperCase()
+      : rawResGuestName;
+
     const extras =
       category === 'checkout' || subtype === 'late_checkout' || extraAmt > 0
         ? [
             {
-              labelJa:
-                language === 'en'
-                  ? ''
-                  : item.reservation?.extraLabelJa || 'ご朝食[ちょうしょく]',
+              labelJa: !isJa
+                ? ''
+                : item.reservation?.extraLabelJa || 'ご朝食[ちょうしょく]',
               labelEn:
                 item.reservation?.extraLabelEn || 'Hotel Service Charge',
-              labelId:
-                item.reservation?.extraLabelId || 'Biaya Tambahan Layanan',
+              labelId: sanitizeIdField(
+                item.reservation?.extraLabelId,
+                'Biaya Tambahan Layanan'
+              ),
+              labelPlayId: sanitizeIdField(
+                item.reservation?.extraLabelPlayId ??
+                  item.reservation?.extraLabelId,
+                'Biaya Tambahan Layanan'
+              ),
               amount:
                 category === 'checkout' || subtype === 'late_checkout'
                   ? Math.max(1000, extraAmt)
@@ -175,12 +239,20 @@ export function sanitizeGeneratedScenarios(
           ]
         : [];
 
-    const smokingDisplay =
-      language === 'en'
+    const smokingDisplay = isId
+      ? smoking === '喫煙'
+        ? 'Area Merokok'
+        : 'Bebas Asap Rokok'
+      : isEn
         ? smoking === '喫煙'
           ? 'Smoking'
           : 'Non-Smoking'
         : smoking;
+
+    const cleanResNoteId = sanitizeIdField(
+      item.reservation?.notePlayId ?? item.reservation?.note,
+      `${roomType} ${smoking === '喫煙' ? 'Area Merokok' : 'Bebas Asap Rokok'}`
+    );
 
     const initialReservations =
       category === 'walkin'
@@ -189,8 +261,8 @@ export function sanitizeGeneratedScenarios(
             {
               id: resId,
               bookingCode,
-              guestName: item.reservation?.guestName || item.guestName,
-              guestNameRuby: language === 'en' ? undefined : item.guestNameRuby,
+              guestName: safeResGuestName,
+              guestNameRuby: !isJa ? undefined : item.guestNameRuby,
               roomType,
               smoking,
               nights,
@@ -203,14 +275,15 @@ export function sanitizeGeneratedScenarios(
               assignedRoom: assignedExistingRoom,
               prepaid,
               extras,
-              note:
-                language === 'en'
+              note: isId
+                ? cleanResNoteId
+                : isEn
                   ? item.reservation?.noteEn || `${roomType} ${smokingDisplay}`
                   : item.reservation?.note || `${roomType} ${smoking}`,
-              noteJa:
-                language === 'en'
-                  ? undefined
-                  : item.reservation?.noteJa || `${roomType}・${smoking}`,
+              notePlayId: cleanResNoteId,
+              noteJa: !isJa
+                ? undefined
+                : item.reservation?.noteJa || `${roomType}・${smoking}`,
               noteEn: item.reservation?.noteEn || `${roomType} ${smokingDisplay}`,
             },
             ...(item.reservation?.hasDuplicate
@@ -218,7 +291,7 @@ export function sanitizeGeneratedScenarios(
                   {
                     id: `${resId}-dup`,
                     bookingCode: `${bookingCode}-D`,
-                    guestName: item.reservation?.guestName || item.guestName,
+                    guestName: safeResGuestName,
                     roomType,
                     smoking,
                     nights,
@@ -228,11 +301,11 @@ export function sanitizeGeneratedScenarios(
                     prepaid: false,
                     extras: [],
                     isDuplicateOf: resId,
-                    note:
-                      language === 'en'
-                        ? 'OTA System Duplicate'
-                        : 'Duplikat sistem OTA',
-                    noteJa: language === 'en' ? undefined : '予約サイト重複データ',
+                    note: isEn
+                      ? 'OTA System Duplicate'
+                      : 'Duplikat sistem OTA',
+                    notePlayId: 'Duplikat sistem OTA',
+                    noteJa: !isJa ? undefined : '予約サイト重複データ',
                     noteEn: 'OTA System Duplicate',
                   },
                 ]
@@ -242,6 +315,197 @@ export function sanitizeGeneratedScenarios(
     const buildFallbackChoices = (
       kind: 'open1' | 'open2' | 'close1' | 'close2'
     ) => {
+      if (isId) {
+        if (kind === 'open2') {
+          return [
+            {
+              textId:
+                'Untuk verifikasi, bolehkah saya melihat kartu identitas atau konfirmasi reservasi Anda?',
+              textPlayId:
+                'Untuk verifikasi, bolehkah saya melihat kartu identitas atau konfirmasi reservasi Anda?',
+              isCorrect: true,
+              quality: 'keigo',
+              guestReplyId: 'Ya, ini dokumen saya. Terima kasih.',
+              guestReplyPlayId: 'Ya, ini dokumen saya. Terima kasih.',
+            },
+            {
+              textId: 'Boleh pinjam KTP atau paspornya sebentar ya?',
+              textPlayId: 'Boleh pinjam KTP atau paspornya sebentar ya?',
+              isCorrect: false,
+              quality: 'baito_keigo',
+              guestReplyId: 'Oh... baik, ini dia.',
+              guestReplyPlayId: 'Oh... baik, ini dia.',
+              mistakeExplanationId:
+                '[Terlalu Santai] Gunakan permintaan formal yang sopan untuk memeriksa identitas tamu.',
+              mistakeExplanationPlayId:
+                '[Terlalu Santai] Gunakan permintaan formal yang sopan untuk memeriksa identitas tamu.',
+              recommendedId:
+                'Untuk verifikasi, bolehkah saya melihat kartu identitas Anda?',
+              recommendedPlayId:
+                'Untuk verifikasi, bolehkah saya melihat kartu identitas Anda?',
+            },
+            {
+              textId:
+                'Mohon izin, biar saya yang menyerahkan kartu identitas kepada Anda.',
+              textPlayId:
+                'Mohon izin, biar saya yang menyerahkan kartu identitas kepada Anda.',
+              isCorrect: false,
+              quality: 'sonkeigo_kenjougo',
+              guestReplyId: 'Maaf? Bukannya saya yang menunjukkan identitas?',
+              guestReplyPlayId: 'Maaf? Bukannya saya yang menunjukkan identitas?',
+              mistakeExplanationId:
+                '[Arah Subjek Terbalik] Tamu yang menunjukkan dokumen identitas, bukan staf front desk.',
+              mistakeExplanationPlayId:
+                '[Arah Subjek Terbalik] Tamu yang menunjukkan dokumen identitas, bukan staf front desk.',
+              recommendedId: 'Boleh saya melihat kartu identitas Anda untuk verifikasi?',
+              recommendedPlayId:
+                'Boleh saya melihat kartu identitas Anda untuk verifikasi?',
+            },
+          ];
+        }
+        if (kind === 'close1') {
+          return [
+            {
+              textId:
+                'Terima kasih sudah menunggu. Ini kartu kunci dan struk kamar Anda.',
+              textPlayId:
+                'Terima kasih sudah menunggu. Ini kartu kunci dan struk kamar Anda.',
+              isCorrect: true,
+              quality: 'keigo',
+              guestReplyId: 'Terima kasih. Sarapan mulai pukul berapa ya?',
+              guestReplyPlayId: 'Terima kasih. Sarapan mulai pukul berapa ya?',
+            },
+            {
+              textId: 'Ini ya kuncinya, sudah beres semua!',
+              textPlayId: 'Ini ya kuncinya, sudah beres semua!',
+              isCorrect: false,
+              quality: 'baito_keigo',
+              guestReplyId: 'Oh makasih... kalau sarapannya jam berapa?',
+              guestReplyPlayId: 'Oh makasih... kalau sarapannya jam berapa?',
+              mistakeExplanationId:
+                '[Terlalu Santai] Hindari ungkapan kasual saat menyerahkan kartu kunci kamar.',
+              mistakeExplanationPlayId:
+                '[Terlalu Santai] Hindari ungkapan kasual saat menyerahkan kartu kunci kamar.',
+              recommendedId:
+                'Terima kasih sudah menunggu. Ini kartu kunci kamar Anda.',
+              recommendedPlayId:
+                'Terima kasih sudah menunggu. Ini kartu kunci kamar Anda.',
+            },
+            {
+              textId:
+                'Saya titip terima dulu kartu kunci kamar Anda ke tangan saya.',
+              textPlayId:
+                'Saya titip terima dulu kartu kunci kamar Anda ke tangan saya.',
+              isCorrect: false,
+              quality: 'sonkeigo_kenjougo',
+              guestReplyId: 'Sebentar... saya yang pegang kuncinya kan?',
+              guestReplyPlayId: 'Sebentar... saya yang pegang kuncinya kan?',
+              mistakeExplanationId:
+                '[Arah Subjek Terbalik] Staf menyerahkan kartu kunci kepada tamu, bukan menerimanya.',
+              mistakeExplanationPlayId:
+                '[Arah Subjek Terbalik] Staf menyerahkan kartu kunci kepada tamu, bukan menerimanya.',
+              recommendedId: 'Ini kartu kunci kamar Anda, silakan.',
+              recommendedPlayId: 'Ini kartu kunci kamar Anda, silakan.',
+            },
+          ];
+        }
+        if (kind === 'close2') {
+          return [
+            {
+              textId:
+                'Sarapan tersedia mulai pukul 07:00. Selamat menikmati masa menginap Anda.',
+              textPlayId:
+                'Sarapan tersedia mulai pukul 07:00. Selamat menikmati masa menginap Anda.',
+              isCorrect: true,
+              quality: 'keigo',
+              guestReplyId: 'Terima kasih banyak atas pelayanan Anda yang ramah!',
+              guestReplyPlayId:
+                'Terima kasih banyak atas pelayanan Anda yang ramah!',
+            },
+            {
+              textId: 'Selamat beristirahat dan sampai ketemu lagi ya!',
+              textPlayId: 'Selamat beristirahat dan sampai ketemu lagi ya!',
+              isCorrect: false,
+              quality: 'baito_keigo',
+              guestReplyId: 'Oh... baik, terima kasih.',
+              guestReplyPlayId: 'Oh... baik, terima kasih.',
+              mistakeExplanationId:
+                '[Terlalu Santai] Hindari kalimat perpisahan santai seperti "sampai ketemu lagi ya".',
+              mistakeExplanationPlayId:
+                '[Terlalu Santai] Hindari kalimat perpisahan santai seperti "sampai ketemu lagi ya".',
+              recommendedId:
+                'Selamat menikmati waktu menginap Anda bersama kami.',
+              recommendedPlayId:
+                'Selamat menikmati waktu menginap Anda bersama kami.',
+            },
+            {
+              textId:
+                'Saya sendiri yang akan beristirahat dengan nyaman di kamar Anda.',
+              textPlayId:
+                'Saya sendiri yang akan beristirahat dengan nyaman di kamar Anda.',
+              isCorrect: false,
+              quality: 'sonkeigo_kenjougo',
+              guestReplyId: 'Sebentar... bukannya saya yang menginap di kamar?',
+              guestReplyPlayId:
+                'Sebentar... bukannya saya yang menginap di kamar?',
+              mistakeExplanationId:
+                '[Arah Subjek Terbalik] Ucapkan selamat beristirahat untuk tamu, bukan staf.',
+              mistakeExplanationPlayId:
+                '[Arah Subjek Terbalik] Ucapkan selamat beristirahat untuk tamu, bukan staf.',
+              recommendedId: 'Silakan beristirahat dengan nyaman di kamar Anda.',
+              recommendedPlayId:
+                'Silakan beristirahat dengan nyaman di kamar Anda.',
+            },
+          ];
+        }
+        return [
+          {
+            textId:
+              'Baik, mohon tunggu sebentar agar saya segera memeriksanya untuk Anda.',
+            textPlayId:
+              'Baik, mohon tunggu sebentar agar saya segera memeriksanya untuk Anda.',
+            isCorrect: true,
+            quality: 'keigo',
+            guestReplyId: 'Baik, terima kasih atas bantuan Anda.',
+            guestReplyPlayId: 'Baik, terima kasih atas bantuan Anda.',
+          },
+          {
+            textId: 'Oke siap, saya cekin datanya sebentar ya.',
+            textPlayId: 'Oke siap, saya cekin datanya sebentar ya.',
+            isCorrect: false,
+            quality: 'baito_keigo',
+            guestReplyId: 'Oh... baiklah, terima kasih.',
+            guestReplyPlayId: 'Oh... baiklah, terima kasih.',
+            mistakeExplanationId:
+              '[Terlalu Santai] Hindari ungkapan "oke siap" atau "cekin sebentar" di front desk.',
+            mistakeExplanationPlayId:
+              '[Terlalu Santai] Hindari ungkapan "oke siap" atau "cekin sebentar" di front desk.',
+            recommendedId:
+              'Baik, mohon izin saya periksa data reservasi Anda terlebih dahulu.',
+            recommendedPlayId:
+              'Baik, mohon izin saya periksa data reservasi Anda terlebih dahulu.',
+          },
+          {
+            textId:
+              'Silakan Anda periksa sendiri data reservasi kami di sistem.',
+            textPlayId:
+              'Silakan Anda periksa sendiri data reservasi kami di sistem.',
+            isCorrect: false,
+            quality: 'wrong_procedure',
+            guestReplyId: 'Maaf? Bukannya staf front desk yang memeriksanya?',
+            guestReplyPlayId:
+              'Maaf? Bukannya staf front desk yang memeriksanya?',
+            mistakeExplanationId:
+              '[Kesalahan Prosedur] Staf front desk yang memeriksa reservasi tamu, bukan sebaliknya.',
+            mistakeExplanationPlayId:
+              '[Kesalahan Prosedur] Staf front desk yang memeriksa reservasi tamu, bukan sebaliknya.',
+            recommendedId:
+              'Baik, mohon tunggu sebentar agar saya periksa reservasi Anda.',
+            recommendedPlayId:
+              'Baik, mohon tunggu sebentar agar saya periksa reservasi Anda.',
+          },
+        ];
+      }
       if (language === 'en') {
         if (kind === 'open2') {
           return [
@@ -611,15 +875,34 @@ export function sanitizeGeneratedScenarios(
             : 'Baik, mohon bantuannya.'
           : 'Eh... maaf, bolehkah saya memastikan maksudnya lagi?';
         const fallbackMistakeJa =
-          !isCorrect && language === 'ja'
+          !isCorrect && isJa
             ? c.mistakeExplanationJa ||
               '【表現・手順の確認】ホテル標準の敬語表現と対応手順を見直しましょう。'
             : c.mistakeExplanationJa;
         const fallbackMistakeEn =
-          !isCorrect && language === 'en'
+          !isCorrect && isEn
             ? c.mistakeExplanationEn ||
               '[Hospitality Tone / SOP Check] Please review polite hotel English and front-desk procedure.'
             : c.mistakeExplanationEn;
+        const cleanIdChoiceText = sanitizeIdField(
+          c.textPlayId ?? c.textId,
+          'Baik, mohon tunggu sebentar.'
+        );
+        const cleanIdReply = sanitizeIdField(c.guestReplyPlayId ?? c.guestReplyId, defaultReplyId);
+        const fallbackMistakeIdVal = !isCorrect
+          ? sanitizeIdField(
+              c.mistakeExplanationPlayId ?? c.mistakeExplanationId,
+              isId
+                ? '[Etika Pelayanan] Pilih respons front desk Bahasa Indonesia yang sopan dan sesuai prosedur.'
+                : 'Pilihan respons kurang sesuai dengan standar pelayanan hotel.'
+            )
+          : c.mistakeExplanationId;
+        const cleanRecommendedIdVal = c.recommendedId
+          ? sanitizeIdField(
+              c.recommendedPlayId ?? c.recommendedId,
+              'Mohon tunggu sebentar, saya segera memeriksanya.'
+            )
+          : undefined;
         const rawId =
           typeof c.id === 'string' && c.id.trim()
             ? c.id.trim()
@@ -627,9 +910,10 @@ export function sanitizeGeneratedScenarios(
 
         return {
           id: rawId,
-          textJa: language === 'en' ? '' : c.textJa || '',
+          textJa: !isJa ? '' : c.textJa || '',
           textEn: c.textEn,
-          textId: c.textId,
+          textId: cleanIdChoiceText,
+          textPlayId: cleanIdChoiceText,
           isCorrect,
           quality: c.quality || (isCorrect ? 'keigo' : 'baito_keigo'),
           reputationDelta: isCorrect
@@ -644,26 +928,25 @@ export function sanitizeGeneratedScenarios(
             : c.quality === 'wrong_procedure'
               ? 'angry'
               : 'confused',
-          guestReplyJa:
-            language === 'en'
-              ? ''
-              : typeof c.guestReplyJa === 'string' && c.guestReplyJa.trim()
-                ? c.guestReplyJa
-                : defaultReplyJa,
+          guestReplyJa: !isJa
+            ? ''
+            : typeof c.guestReplyJa === 'string' && c.guestReplyJa.trim()
+              ? c.guestReplyJa
+              : defaultReplyJa,
           guestReplyEn:
             typeof c.guestReplyEn === 'string' && c.guestReplyEn.trim()
               ? c.guestReplyEn
               : defaultReplyEn,
-          guestReplyId:
-            typeof c.guestReplyId === 'string' && c.guestReplyId.trim()
-              ? c.guestReplyId
-              : defaultReplyId,
-          mistakeExplanationJa: language === 'en' ? undefined : fallbackMistakeJa,
-          mistakeExplanationId: c.mistakeExplanationId,
+          guestReplyId: cleanIdReply,
+          guestReplyPlayId: cleanIdReply,
+          mistakeExplanationJa: !isJa ? undefined : fallbackMistakeJa,
+          mistakeExplanationId: fallbackMistakeIdVal,
+          mistakeExplanationPlayId: fallbackMistakeIdVal,
           mistakeExplanationEn: fallbackMistakeEn,
-          recommendedJa: language === 'en' ? undefined : c.recommendedJa,
+          recommendedJa: !isJa ? undefined : c.recommendedJa,
           recommendedEn: c.recommendedEn,
-          recommendedId: c.recommendedId,
+          recommendedId: cleanRecommendedIdVal,
+          recommendedPlayId: cleanRecommendedIdVal,
         };
       });
     };
@@ -682,15 +965,55 @@ export function sanitizeGeneratedScenarios(
 
     const hasValidGeminiCalc =
       item.calculationStep &&
-      (language === 'en'
-        ? typeof item.calculationStep.guestQuestionEn === 'string' &&
-          item.calculationStep.guestQuestionEn.trim()
-        : typeof item.calculationStep.guestQuestionJa === 'string' &&
-          item.calculationStep.guestQuestionJa.trim()) &&
+      (isId
+        ? typeof item.calculationStep.guestQuestionId === 'string' &&
+          item.calculationStep.guestQuestionId.trim() &&
+          !JAPANESE_CHAR_REGEX.test(item.calculationStep.guestQuestionId)
+        : isEn
+          ? typeof item.calculationStep.guestQuestionEn === 'string' &&
+            item.calculationStep.guestQuestionEn.trim()
+          : typeof item.calculationStep.guestQuestionJa === 'string' &&
+            item.calculationStep.guestQuestionJa.trim()) &&
       hasValidStepChoices(item.calculationStep.choices, language);
 
-    const calcFallbackChoices =
-      language === 'en'
+    const calcFallbackChoices = isId
+      ? [
+          {
+            textId: `Total tagihan Anda ¥${formattedBill}. Apakah pembayaran bisa kami proses sekarang?`,
+            textPlayId: `Total tagihan Anda ¥${formattedBill}. Apakah pembayaran bisa kami proses sekarang?`,
+            isCorrect: true,
+            quality: 'keigo',
+            guestReplyId: `¥${formattedBill} ya, saya mengerti. Silakan diproses.`,
+            guestReplyPlayId: `¥${formattedBill} ya, saya mengerti. Silakan diproses.`,
+          },
+          {
+            textId: `Jadi totalnya ¥${formattedBill} aja ya, aman kan?`,
+            textPlayId: `Jadi totalnya ¥${formattedBill} aja ya, aman kan?`,
+            isCorrect: false,
+            quality: 'baito_keigo',
+            guestReplyId: `Oh ya... ¥${formattedBill} ya.`,
+            guestReplyPlayId: `Oh ya... ¥${formattedBill} ya.`,
+            mistakeExplanationId:
+              '[Terlalu Santai] Hindari ungkapan "aja ya, aman kan?" saat menjelaskan tagihan.',
+            mistakeExplanationPlayId:
+              '[Terlalu Santai] Hindari ungkapan "aja ya, aman kan?" saat menjelaskan tagihan.',
+            recommendedId: `Total tagihan Anda adalah ¥${formattedBill}.`,
+            recommendedPlayId: `Total tagihan Anda adalah ¥${formattedBill}.`,
+          },
+          {
+            textId: `Setelah dihitung, total tagihan Anda sebesar ¥${wrongBill}.`,
+            textPlayId: `Setelah dihitung, total tagihan Anda sebesar ¥${wrongBill}.`,
+            isCorrect: false,
+            quality: 'wrong_procedure',
+            guestReplyId: `Lho, bukannya total sebenarnya ¥${formattedBill} ya?`,
+            guestReplyPlayId: `Lho, bukannya total sebenarnya ¥${formattedBill} ya?`,
+            mistakeExplanationId: `[Salah Hitung] Total yang benar adalah ¥${formattedBill}, bukan ¥${wrongBill}.`,
+            mistakeExplanationPlayId: `[Salah Hitung] Total yang benar adalah ¥${formattedBill}, bukan ¥${wrongBill}.`,
+            recommendedId: `Mohon maaf, total yang benar adalah ¥${formattedBill}.`,
+            recommendedPlayId: `Mohon maaf, total yang benar adalah ¥${formattedBill}.`,
+          },
+        ]
+      : isEn
         ? [
             {
               textEn: `Your total balance is ¥${formattedBill}. May we process payment now?`,
@@ -764,8 +1087,44 @@ export function sanitizeGeneratedScenarios(
             },
           ];
 
-    const calc2FallbackChoices =
-      language === 'en'
+    const calc2FallbackChoices = isId
+      ? [
+          {
+            textId: `Dari tunai ¥${cashStr}, kembalian Anda ¥${changeStr}. Bisa kami proses?`,
+            textPlayId: `Dari tunai ¥${cashStr}, kembalian Anda ¥${changeStr}. Bisa kami proses?`,
+            isCorrect: true,
+            quality: 'keigo',
+            guestReplyId: 'Jelas! Silakan diproses pembayarannya.',
+            guestReplyPlayId: 'Jelas! Silakan diproses pembayarannya.',
+          },
+          {
+            textId: `Dari ¥${cashStr}, kembaliannya jadi ¥${changeStr} ya.`,
+            textPlayId: `Dari ¥${cashStr}, kembaliannya jadi ¥${changeStr} ya.`,
+            isCorrect: false,
+            quality: 'baito_keigo',
+            guestReplyId: 'Baik, silakan diproses.',
+            guestReplyPlayId: 'Baik, silakan diproses.',
+            mistakeExplanationId:
+              '[Terlalu Santai] Gunakan bahasa front desk yang lebih formal saat menyebutkan uang kembalian.',
+            mistakeExplanationPlayId:
+              '[Terlalu Santai] Gunakan bahasa front desk yang lebih formal saat menyebutkan uang kembalian.',
+            recommendedId: `Dari ¥${cashStr}, kembalian Anda adalah ¥${changeStr}.`,
+            recommendedPlayId: `Dari ¥${cashStr}, kembalian Anda adalah ¥${changeStr}.`,
+          },
+          {
+            textId: `Dari uang tunai ¥${cashStr}, kembalian Anda ¥${wrongChangeStr}.`,
+            textPlayId: `Dari uang tunai ¥${cashStr}, kembalian Anda ¥${wrongChangeStr}.`,
+            isCorrect: false,
+            quality: 'wrong_procedure',
+            guestReplyId: `Lho, bukannya kembaliannya ¥${changeStr} ya?`,
+            guestReplyPlayId: `Lho, bukannya kembaliannya ¥${changeStr} ya?`,
+            mistakeExplanationId: `[Salah Hitung] ¥${cashStr} - ¥${formattedBill} = ¥${changeStr}.`,
+            mistakeExplanationPlayId: `[Salah Hitung] ¥${cashStr} - ¥${formattedBill} = ¥${changeStr}.`,
+            recommendedId: `Mohon maaf, kembalian Anda adalah ¥${changeStr}.`,
+            recommendedPlayId: `Mohon maaf, kembalian Anda adalah ¥${changeStr}.`,
+          },
+        ]
+      : isEn
         ? [
             {
               textEn: `From ¥${cashStr}, your change is ¥${changeStr}. Shall we proceed?`,
@@ -839,6 +1198,10 @@ export function sanitizeGeneratedScenarios(
             },
           ];
 
+    const openingGuestLineIdClean = sanitizeIdField(
+      item.openingGuestLinePlayId ?? item.openingGuestLineId,
+      'Selamat malam, saya ingin dibantu di front desk.'
+    );
     const openingFollowUpLineJa =
       typeof item.openingFollowUp?.guestLineJa === 'string' &&
       item.openingFollowUp.guestLineJa.trim()
@@ -849,19 +1212,19 @@ export function sanitizeGeneratedScenarios(
       item.openingFollowUp.guestLineEn.trim()
         ? item.openingFollowUp.guestLineEn.trim()
         : 'What should I show you to verify my details?';
-    const openingFollowUpLineId =
-      typeof item.openingFollowUp?.guestLineId === 'string' &&
-      item.openingFollowUp.guestLineId.trim()
-        ? item.openingFollowUp.guestLineId.trim()
-        : 'Dokumen apa yang perlu saya tunjukkan untuk verifikasi?';
+    const openingFollowUpLineId = sanitizeIdField(
+      item.openingFollowUp?.guestLinePlayId ?? item.openingFollowUp?.guestLineId,
+      'Dokumen apa yang perlu saya tunjukkan untuk verifikasi?'
+    );
 
     const openStep1 = {
       id: 'step-1',
       stepRole: 'opening',
       waitFor: 'dialogue',
-      guestLineJa: language === 'en' ? '' : item.openingGuestLineJa || '',
+      guestLineJa: !isJa ? '' : item.openingGuestLineJa || '',
       guestLineEn: item.openingGuestLineEn,
-      guestLineId: item.openingGuestLineId,
+      guestLineId: openingGuestLineIdClean,
+      guestLinePlayId: openingGuestLineIdClean,
       expression: category === 'complaint' ? 'angry' : 'neutral',
       handsOverDocument: false,
       choices: mapChoices(
@@ -876,9 +1239,10 @@ export function sanitizeGeneratedScenarios(
       id: 'step-open-2',
       stepRole: 'opening',
       waitFor: 'dialogue',
-      guestLineJa: language === 'en' ? '' : openingFollowUpLineJa,
+      guestLineJa: !isJa ? '' : openingFollowUpLineJa,
       guestLineEn: openingFollowUpLineEn,
       guestLineId: openingFollowUpLineId,
+      guestLinePlayId: openingFollowUpLineId,
       expression: 'neutral',
       handsOverDocument: item.document?.docType !== 'None',
       choices: mapChoices(
@@ -889,26 +1253,31 @@ export function sanitizeGeneratedScenarios(
       ),
     };
 
+    const calcQuestionIdClean = hasValidGeminiCalc
+      ? sanitizeIdField(
+          item.calculationStep.guestQuestionPlayId ??
+            item.calculationStep.guestQuestionId,
+          'Berapa total biaya yang harus saya bayar?'
+        )
+      : 'Berapa total biaya yang harus saya bayar?';
+
     const calculationStepObj = paymentRequired
       ? {
           id: 'step-calc',
           stepRole: 'calculation',
           waitFor: 'dialogue',
-          guestLineJa:
-            language === 'en'
-              ? ''
-              : hasValidGeminiCalc
-                ? item.calculationStep.guestQuestionJa
-                : '今回[こんかい]のご利用[りよう]料金[りょうきん]は合計[ごうけい]おいくらになりますか？',
-          guestLineEn:
-            language === 'en'
-              ? hasValidGeminiCalc
-                ? item.calculationStep.guestQuestionEn
-                : 'Could you let me know what the total amount comes to?'
-              : undefined,
-          guestLineId: hasValidGeminiCalc
-            ? item.calculationStep.guestQuestionId
-            : 'Berapa total biaya yang harus saya bayar?',
+          guestLineJa: !isJa
+            ? ''
+            : hasValidGeminiCalc
+              ? item.calculationStep.guestQuestionJa
+              : '今回[こんかい]のご利用[りよう]料金[りょうきん]は合計[ごうけい]おいくらになりますか？',
+          guestLineEn: isEn
+            ? hasValidGeminiCalc
+              ? item.calculationStep.guestQuestionEn
+              : 'Could you let me know what the total amount comes to?'
+            : undefined,
+          guestLineId: calcQuestionIdClean,
+          guestLinePlayId: calcQuestionIdClean,
           expression: 'neutral',
           choices: mapChoices(
             hasValidGeminiCalc ? item.calculationStep.choices : calcFallbackChoices,
@@ -926,36 +1295,37 @@ export function sanitizeGeneratedScenarios(
         (item.calculationFollowUp &&
           hasValidStepChoices(item.calculationFollowUp.choices, language)));
 
+    const calc2GuestIdClean = sanitizeIdField(
+      item.calculationFollowUp?.guestLinePlayId ??
+        item.calculationFollowUp?.guestLineId,
+      preferredPayment === 'Cash'
+        ? `Jika saya bayar tunai ¥${cashStr}, berapa kembaliannya?`
+        : 'Bagaimana proses pembayarannya sekarang?'
+    );
+
     const calculationFollowUpObj = includeCalcFollowUp
       ? {
           id: 'step-calc-2',
           stepRole: 'calculation',
           waitFor: 'dialogue',
-          guestLineJa:
-            language === 'en'
-              ? ''
-              : typeof item.calculationFollowUp?.guestLineJa === 'string' &&
-                  item.calculationFollowUp.guestLineJa.trim()
-                ? item.calculationFollowUp.guestLineJa.trim()
-                : preferredPayment === 'Cash'
-                  ? `現金[げんきん]${cashStr}円[えん]でお釣[つ]りはいくらですか？`
-                  : 'お支払[しはら]い方法[ほうほう]はいかがいたしましょうか？',
-          guestLineEn:
-            language === 'en'
-              ? typeof item.calculationFollowUp?.guestLineEn === 'string' &&
-                item.calculationFollowUp.guestLineEn.trim()
-                ? item.calculationFollowUp.guestLineEn.trim()
-                : preferredPayment === 'Cash'
-                  ? `If I pay ¥${cashStr} in cash, how much is my change?`
-                  : 'Should I tap my credit card on the terminal now?'
-              : undefined,
-          guestLineId:
-            typeof item.calculationFollowUp?.guestLineId === 'string' &&
-            item.calculationFollowUp.guestLineId.trim()
-              ? item.calculationFollowUp.guestLineId.trim()
+          guestLineJa: !isJa
+            ? ''
+            : typeof item.calculationFollowUp?.guestLineJa === 'string' &&
+                item.calculationFollowUp.guestLineJa.trim()
+              ? item.calculationFollowUp.guestLineJa.trim()
               : preferredPayment === 'Cash'
-                ? `Jika saya bayar tunai ¥${cashStr}, berapa kembaliannya?`
-                : 'Bagaimana proses pembayarannya sekarang?',
+                ? `現金[げんきん]${cashStr}円[えん]でお釣[つ]りはいくらですか？`
+                : 'お支払[しはら]い方法[ほうほう]はいかがいたしましょうか？',
+          guestLineEn: isEn
+            ? typeof item.calculationFollowUp?.guestLineEn === 'string' &&
+              item.calculationFollowUp.guestLineEn.trim()
+              ? item.calculationFollowUp.guestLineEn.trim()
+              : preferredPayment === 'Cash'
+                ? `If I pay ¥${cashStr} in cash, how much is my change?`
+                : 'Should I tap my credit card on the terminal now?'
+            : undefined,
+          guestLineId: calc2GuestIdClean,
+          guestLinePlayId: calc2GuestIdClean,
           expression: 'neutral',
           choices: mapChoices(
             item.calculationFollowUp?.choices,
@@ -975,28 +1345,31 @@ export function sanitizeGeneratedScenarios(
       typeof item.closingGuestLineEn === 'string'
         ? item.closingGuestLineEn.trim()
         : '';
+    const rawClosingId =
+      typeof item.closingGuestLineId === 'string'
+        ? item.closingGuestLineId.trim()
+        : '';
     const hasPrematureThankYou =
       /ありがとう|サンキュー|感謝|thank|terima kasih/i.test(
-        `${rawClosingJa} ${rawClosingEn} ${item.closingGuestLineId || ''}`
+        `${rawClosingJa} ${rawClosingEn} ${rawClosingId}`
       );
-    const silentWaitingJa =
-      language === 'en'
-        ? ''
-        : rawClosingJa && !hasPrematureThankYou
-          ? rawClosingJa
-          : '（フロントでの最終[さいしゅう]ご案内[あんない]とお渡[わた]しを待[ま]っている…）';
-    const silentWaitingEn =
-      language === 'en'
-        ? rawClosingEn && !hasPrematureThankYou
-          ? rawClosingEn
-          : '(Waiting quietly for the front desk agent to complete handover and final closing...)'
-        : undefined;
+    const silentWaitingJa = !isJa
+      ? ''
+      : rawClosingJa && !hasPrematureThankYou
+        ? rawClosingJa
+        : '（フロントでの最終[さいしゅう]ご案内[あんない]とお渡[わた]しを待[ま]っている…）';
+    const silentWaitingEn = isEn
+      ? rawClosingEn && !hasPrematureThankYou
+        ? rawClosingEn
+        : '(Waiting quietly for the front desk agent to complete handover and final closing...)'
+      : undefined;
     const silentWaitingId =
-      (rawClosingJa || rawClosingEn) &&
-      !hasPrematureThankYou &&
-      item.closingGuestLineId
-        ? item.closingGuestLineId
-        : '(Menunggu staf front desk menyelesaikan serah terima & penutupan layanan...)';
+      rawClosingId && !hasPrematureThankYou
+        ? sanitizeIdField(
+            rawClosingId,
+            '(Menunggu staf front desk menyelesaikan serah terima dan penutupan layanan...)'
+          )
+        : '(Menunggu staf front desk menyelesaikan serah terima dan penutupan layanan...)';
 
     const rawClosing2Ja =
       typeof item.closingFollowUp?.guestLineJa === 'string'
@@ -1019,12 +1392,22 @@ export function sanitizeGeneratedScenarios(
       rawClosing2En && !closing2HasThanks
         ? rawClosing2En
         : 'Is there anything else I should know for my stay?';
-    const closingFollowUpLineId =
-      !closing2HasThanks &&
-      typeof item.closingFollowUp?.guestLineId === 'string' &&
-      item.closingFollowUp.guestLineId.trim()
-        ? item.closingFollowUp.guestLineId.trim()
-        : 'Apakah ada informasi tambahan lainnya selama saya menginap?';
+    const closingFollowUpLineId = !closing2HasThanks
+      ? sanitizeIdField(
+          item.closingFollowUp?.guestLinePlayId ??
+            item.closingFollowUp?.guestLineId,
+          'Apakah ada informasi tambahan lainnya selama saya menginap?'
+        )
+      : 'Apakah ada informasi tambahan lainnya selama saya menginap?';
+
+    const pmsStepLineIdClean = sanitizeIdField(
+      item.pmsStepLinePlayId ?? item.pmsStepLineId,
+      'Silakan proses data tamu ini di sistem PMS.'
+    );
+    const pmsPromptHintIdClean = sanitizeIdField(
+      item.pmsPromptHintPlayId ?? item.pmsPromptHintId,
+      'Selesaikan verifikasi ID, pengaturan kamar, dan kasir di PMS.'
+    );
 
     const steps = [
       openStep1,
@@ -1035,18 +1418,19 @@ export function sanitizeGeneratedScenarios(
         id: 'step-2',
         stepRole: 'pms',
         waitFor: 'pms',
-        guestLineJa: language === 'en' ? '' : item.pmsStepLineJa || '',
+        guestLineJa: !isJa ? '' : item.pmsStepLineJa || '',
         guestLineEn: item.pmsStepLineEn,
-        guestLineId: item.pmsStepLineId,
+        guestLineId: pmsStepLineIdClean,
+        guestLinePlayId: pmsStepLineIdClean,
         expression: 'neutral',
         handsOverDocument: true,
         requiredPmsActions,
-        pmsPromptHintJa:
-          language === 'en'
-            ? undefined
-            : item.pmsPromptHintJa ||
-              'PMSの各タブで予約・本人確認・客室割当・会計処理を行ってください。',
-        pmsPromptHintId: item.pmsPromptHintId,
+        pmsPromptHintJa: !isJa
+          ? undefined
+          : item.pmsPromptHintJa ||
+            'PMSの各タブで予約・本人確認・客室割当・会計処理を行ってください。',
+        pmsPromptHintId: pmsPromptHintIdClean,
+        pmsPromptHintPlayId: pmsPromptHintIdClean,
         pmsPromptHintEn: item.pmsPromptHintEn,
       },
       {
@@ -1057,6 +1441,7 @@ export function sanitizeGeneratedScenarios(
         guestLineJa: silentWaitingJa,
         guestLineEn: silentWaitingEn,
         guestLineId: silentWaitingId,
+        guestLinePlayId: silentWaitingId,
         expression: 'neutral',
         choices: mapChoices(item.closingChoices, `${index}-close`, 'close1', 1),
       },
@@ -1064,9 +1449,10 @@ export function sanitizeGeneratedScenarios(
         id: 'step-close-2',
         stepRole: 'closing',
         waitFor: 'dialogue',
-        guestLineJa: language === 'en' ? '' : closingFollowUpLineJa,
-        guestLineEn: language === 'en' ? closingFollowUpLineEn : undefined,
+        guestLineJa: !isJa ? '' : closingFollowUpLineJa,
+        guestLineEn: isEn ? closingFollowUpLineEn : undefined,
         guestLineId: closingFollowUpLineId,
+        guestLinePlayId: closingFollowUpLineId,
         expression: 'neutral',
         choices: mapChoices(
           item.closingFollowUp?.choices,
@@ -1077,51 +1463,80 @@ export function sanitizeGeneratedScenarios(
       },
     ];
 
+    const cleanTitleId = sanitizeIdField(
+      item.titlePlayId ?? item.titleId,
+      'Skenario Dinamis AI'
+    );
+    const cleanMemoId = sanitizeIdField(
+      item.memoSummaryPlayId ?? item.memoSummaryId ?? pmsPromptHintIdClean,
+      pmsPromptHintIdClean
+    );
+    const cleanDocNotesId = sanitizeIdField(
+      item.document?.notesPlayId ?? item.document?.notes,
+      `${roomType} · ${smoking === '喫煙' ? 'Area Merokok' : 'Bebas Asap Rokok'}`
+    );
+    const cleanMissingReasonId = item.document?.missingReasonId
+      ? sanitizeIdField(
+          item.document?.missingReasonPlayId ?? item.document?.missingReasonId,
+          'Dokumen tidak dapat ditampilkan saat ini.'
+        )
+      : undefined;
+    const cleanKeyPhraseId = sanitizeIdField(
+      item.keyPhrasePlayId ?? item.keyPhraseId,
+      'Terima kasih telah menginap di Alps Hotel Hakuba.'
+    );
+    const cleanKeyPhraseContextId = sanitizeIdField(
+      item.keyPhraseContextPlayId ??
+        item.keyPhraseContextId ??
+        item.keyPhraseContextEn,
+      'Ungkapan layanan tamu di front desk.'
+    );
+
     return {
       id: item.id || `ai-scn-${index + 1}`,
       templateId: item.id || `ai-scn-${index + 1}`,
-      titleJa:
-        language === 'en' ? '' : item.titleJa || 'AI生成[せいせい]シナリオ',
+      titleJa: !isJa ? '' : item.titleJa || 'AI生成[せいせい]シナリオ',
       titleEn:
-        item.titleEn || (language === 'en' ? 'AI Dynamic Scenario' : undefined),
-      titleId: item.titleId || 'Skenario Dinamis AI',
+        item.titleEn || (isEn ? 'AI Dynamic Scenario' : undefined),
+      titleId: cleanTitleId,
+      titlePlayId: cleanTitleId,
       category,
-      guestName: item.guestName,
-      guestNameRuby: language === 'en' ? undefined : item.guestNameRuby,
+      guestName: safeGuestName,
+      guestNameRuby: !isJa ? undefined : item.guestNameRuby,
       archetype: item.archetype || 'salaryman',
       preferredPayment,
       cashTendered,
-      memoSummaryJa:
-        language === 'en'
-          ? undefined
-          : item.memoSummaryJa ||
-            item.pmsPromptHintJa ||
-            'PMSにて予約内容・本人確認・客室・精算の順に対応してください。',
-      memoSummaryId: item.memoSummaryId || item.pmsPromptHintId,
+      memoSummaryJa: !isJa
+        ? undefined
+        : item.memoSummaryJa ||
+          item.pmsPromptHintJa ||
+          'PMSにて予約内容・本人確認・客室・精算の順に対応してください。',
+      memoSummaryId: cleanMemoId,
+      memoSummaryPlayId: cleanMemoId,
       memoSummaryEn:
         item.memoSummaryEn ||
         item.pmsPromptHintEn ||
         'Complete the required PMS workflow steps for this guest.',
       document: {
         docType: item.document?.docType || 'Passport',
-        holderName: item.document?.holderName || item.guestName,
-        holderNameRuby:
-          language === 'en' ? undefined : item.document?.holderNameRuby,
+        holderName: item.document?.holderName || safeResGuestName,
+        holderNameRuby: !isJa ? undefined : item.document?.holderNameRuby,
         documentNumber: item.document?.documentNumber || `DOC-${8000 + index}`,
         nationality: item.document?.nationality || 'Japan',
         expiryDate: item.document?.expiryDate || '2030-05-01',
-        missingReasonJa:
-          language === 'en' ? undefined : item.document?.missingReasonJa,
-        missingReasonId: item.document?.missingReasonId,
+        missingReasonJa: !isJa ? undefined : item.document?.missingReasonJa,
+        missingReasonId: cleanMissingReasonId,
+        missingReasonPlayId: cleanMissingReasonId,
         missingReasonEn: item.document?.missingReasonEn,
-        notes:
-          language === 'en'
+        notes: isId
+          ? cleanDocNotesId
+          : isEn
             ? item.document?.notesEn || item.document?.notes
             : item.document?.notes,
-        notesJa:
-          language === 'en'
-            ? undefined
-            : item.document?.notesJa || `${roomType}・${smoking}`,
+        notesPlayId: cleanDocNotesId,
+        notesJa: !isJa
+          ? undefined
+          : item.document?.notesJa || `${roomType}・${smoking}`,
         notesEn: item.document?.notesEn || `${roomType} ${smokingDisplay}`,
       },
       initialReservations,
@@ -1129,7 +1544,7 @@ export function sanitizeGeneratedScenarios(
       occupiedRoomSetup: assignedExistingRoom
         ? {
             roomNumber: assignedExistingRoom,
-            occupantName: item.reservation?.guestName || item.guestName,
+            occupantName: safeResGuestName,
             type: roomType,
             smoking,
           }
@@ -1143,7 +1558,14 @@ export function sanitizeGeneratedScenarios(
         expectedDiscrepancy,
         oldBrokenRoom: category === 'complaint' ? assignedExistingRoom : undefined,
         targetOccupiedRoom: assignedExistingRoom,
-        companyReceiptName: item.reservation?.companyReceiptName || undefined,
+        companyReceiptName: item.reservation?.companyReceiptName
+          ? isId
+            ? cleanEmbeddedJapaneseTerms(
+                item.reservation.companyReceiptName,
+                'id'
+              )
+            : item.reservation.companyReceiptName
+          : undefined,
         extensionNightRate: subtype === 'stay_extension' ? rate : undefined,
         paymentRequired,
         totalBill,
@@ -1151,14 +1573,15 @@ export function sanitizeGeneratedScenarios(
       steps,
       keyPhrases: [
         {
-          phraseJa: language === 'en' ? '' : item.keyPhraseJa || '',
+          phraseJa: !isJa ? '' : item.keyPhraseJa || '',
           phraseEn: item.keyPhraseEn,
-          phraseId: item.keyPhraseId,
-          contextJa:
-            language === 'en'
-              ? undefined
-              : item.keyPhraseContextJa || 'フロントでの接客表現',
-          contextId: item.keyPhraseContextId || item.keyPhraseContextEn || '',
+          phraseId: cleanKeyPhraseId,
+          phrasePlayId: cleanKeyPhraseId,
+          contextJa: !isJa
+            ? undefined
+            : item.keyPhraseContextJa || 'フロントでの接客表現',
+          contextId: cleanKeyPhraseContextId,
+          contextPlayId: cleanKeyPhraseContextId,
           contextEn:
             item.keyPhraseContextEn || 'Front-desk guest service expression',
         },

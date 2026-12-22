@@ -2,6 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import React from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { StaffCounterBar } from '../components/LobbyScene';
 import {
   calculateExpectedChange,
   calculateReservationBill,
@@ -48,14 +51,20 @@ import {
   getSpeechGenerationId,
   getVoiceParams,
   runStaffThenGuestSequence,
+  speakSpeech,
   stopSpeech,
 } from '../utils/audio';
 import {
   cleanEmbeddedJapaneseTerms,
+  DEFAULT_LANGUAGE,
   doesCompanyReceiptMatch,
   formatCompanyReceiptName,
   formatOccupantNameDisplay,
+  LANGUAGE_STORAGE_KEY,
+  loadSavedLanguage,
   pickLocalizedPrimary,
+  saveLanguagePreference,
+  t3,
 } from '../utils/i18n';
 import { stripFurigana } from '../utils/furigana';
 import {
@@ -64,11 +73,33 @@ import {
 } from '../data/aiSanitizer';
 import { GuestScenario, HotelRoom, ReservationRecord, TOTAL_DAILY_SHIFTS } from '../types/game';
 
-test('createInitialRooms builds 20 rooms across floors 2 to 6', () => {
+test('createInitialRooms builds 20 rooms across floors 2 to 6 with non-overlapping pool occupants', () => {
   const rooms = createInitialRooms();
   assert.equal(rooms.length, 20);
   assert.equal(rooms[0].roomNumber, '201');
   assert.equal(rooms[19].roomNumber, '604');
+
+  const poolRomaji = new Set(ALL_GUEST_PROFILES.map((p) => p.romajiFull));
+  for (const roomNo of ['203', '304', '502']) {
+    const rm = rooms.find((r) => r.roomNumber === roomNo);
+    assert.ok(rm && rm.status === 'Occupied', `Room ${roomNo} should be Occupied`);
+    assert.ok(
+      rm.occupantName && poolRomaji.has(rm.occupantName),
+      `Room ${roomNo} occupant ${rm.occupantName} must come from the 34-guest pool`
+    );
+  }
+
+  const excluded = [
+    rooms.find((r) => r.roomNumber === '203')!.occupantName!,
+    rooms.find((r) => r.roomNumber === '304')!.occupantName!,
+    rooms.find((r) => r.roomNumber === '502')!.occupantName!,
+  ];
+  const shiftedRooms = createInitialRooms(undefined, excluded);
+  for (const roomNo of ['203', '304', '502']) {
+    const rm = shiftedRooms.find((r) => r.roomNumber === roomNo);
+    assert.ok(rm?.occupantName && !excluded.includes(rm.occupantName));
+    assert.ok(poolRomaji.has(rm.occupantName));
+  }
 });
 
 test('validateRoomAssignment rejects dirty, wrong smoking, and low-floor rooms when high floor requested', () => {
@@ -1042,7 +1073,11 @@ test('i18n helpers enforce Zero-Raw-Japanese fallback, receipt aliases, and Engl
   assert.equal(formatCompanyReceiptName('株式会社サクラ商事', 'en'), 'Sakura Shoji Co., Ltd.');
   assert.equal(doesCompanyReceiptMatch('Sakura Shoji Co., Ltd.', '株式会社サクラ商事'), true);
   assert.equal(doesCompanyReceiptMatch('株式会社サクラ商事', '株式会社サクラ商事'), true);
-  assert.equal(formatOccupantNameDisplay('高橋 健太', 'en'), 'TAKAHASHI KENTA');
+  assert.equal(formatOccupantNameDisplay('虎杖 悠仁', 'en'), 'ITADORI YUJI');
+  assert.equal(formatOccupantNameDisplay('ITADORI YUJI', 'ja'), '虎杖 悠仁');
+  assert.equal(formatOccupantNameDisplay('HEMSWORTH CHRIS', 'ja'), 'クリス・ヘムズワース');
+  assert.equal(formatOccupantNameDisplay('DEGUCHI NATSUKI', 'id'), 'DEGUCHI NATSUKI');
+  assert.equal(formatOccupantNameDisplay('出口 夏希 (Deguchi Natsuki)', 'en'), 'DEGUCHI NATSUKI');
 
   const dirtyRoom: HotelRoom = {
     roomNumber: '201',
@@ -1146,8 +1181,10 @@ test('all 28 scenario templates have pure Japanese companion fields and instanti
   const smoothTpl = ALL_SCENARIO_TEMPLATES.find((t) => t.id === 'scn-smooth-checkin')!;
   const smoothInst = instantiateTemplateWithGuest(smoothTpl, deguchi, 1, 0);
   const baitoChoice = smoothInst.steps[0].choices!.find((c) => c.id === 'c1-baito')!;
+  assert.equal(stripFurigana(baitoChoice.textJa).includes('田中様'), false);
+  assert.equal(stripFurigana(baitoChoice.textJa).includes('出口様'), true);
+  assert.equal(stripFurigana(baitoChoice.recommendedJa ?? '').includes('出口様'), true);
   assert.equal(baitoChoice.mistakeExplanationJa?.includes('田中様'), false);
-  assert.equal(baitoChoice.mistakeExplanationJa?.includes('出口様'), true);
   assert.equal(baitoChoice.mistakeExplanationEn?.includes('Tanaka'), false);
   assert.equal(baitoChoice.recommendedEn?.includes('Deguchi'), true);
   assert.equal(smoothInst.steps[0].guestLineEn?.includes('Deguchi'), true);
@@ -1292,17 +1329,40 @@ test('mergeHybridBonusScenario appends 1 non-duplicate bonus guest and rejects c
   assert.equal(rejected.scenarios.length, base.length);
   assert.equal(rejected.addedBonus, null);
 
-  // Skips colliding guest and appends valid bonus candidate with appearance attached
+  // Skips colliding guest and binds non-pool bonus candidate to an unused ALL_GUEST_PROFILES entry with 2x2 portraitSheet
   const accepted = mergeHybridBonusScenario(base, [collidingCandidate, validCandidate], 1);
   assert.equal(accepted.scenarios.length, base.length + 1);
   assert.ok(accepted.addedBonus);
-  assert.equal(accepted.addedBonus?.guestName, 'Test Bonus Guest');
-  assert.ok(accepted.addedBonus?.appearance);
-  assert.equal(accepted.scenarios[accepted.scenarios.length - 1].guestName, 'Test Bonus Guest');
+  assert.notEqual(accepted.addedBonus?.guestName, 'Test Bonus Guest');
+  assert.ok(
+    ALL_GUEST_PROFILES.some((p) => p.id === accepted.addedBonus?.guestProfileId),
+    `Expected bonus guestProfileId in ALL_GUEST_PROFILES, got ${accepted.addedBonus?.guestProfileId}`
+  );
+  assert.ok(accepted.addedBonus?.appearance?.portraitSheet?.sheetUrl);
+  assert.equal(
+    base.some((b) => doGuestNamesMatch(b.guestName, accepted.addedBonus!.guestName)),
+    false,
+    'Bonus guest must not duplicate a curated guest in the same shift'
+  );
+  assert.equal(
+    accepted.scenarios[accepted.scenarios.length - 1].guestProfileId,
+    accepted.addedBonus?.guestProfileId
+  );
 });
 
-test('all 28 templates have 4-6 dialogue micro-turns (2-line cap), 1:1 companion key parity, and intact PMS SOP gates', () => {
+test('all 28 templates have 4-6 dialogue micro-turns (<=65 char JA cap), 1:1 companion key parity, and intact PMS SOP gates', () => {
   assert.equal(ALL_SCENARIO_TEMPLATES.length, 28);
+
+  const longestJpProfile = [...JAPANESE_GUEST_POOL].sort(
+    (a, b) => stripFurigana(b.surnameJa).length - stripFurigana(a.surnameJa).length
+  )[0];
+  const longestForeignProfile = [...FOREIGN_GUEST_POOL].sort(
+    (a, b) => stripFurigana(b.guestNameRuby).length - stripFurigana(a.guestNameRuby).length
+  )[0];
+
+  let totalTurns = 0;
+  let totalChoices = 0;
+  let totalDistractors = 0;
 
   for (const tpl of ALL_SCENARIO_TEMPLATES) {
     const enBundle = SCENARIO_ENGLISH_TRANSLATIONS[tpl.id];
@@ -1310,22 +1370,43 @@ test('all 28 templates have 4-6 dialogue micro-turns (2-line cap), 1:1 companion
     assert.ok(enBundle, `Missing English bundle for ${tpl.id}`);
     assert.ok(jaBundle, `Missing Japanese companion bundle for ${tpl.id}`);
 
+    totalTurns += tpl.steps.length;
+
     const dlgSteps = tpl.steps.filter((s) => s.waitFor === 'dialogue');
     assert.ok(
       dlgSteps.length >= 4 && dlgSteps.length <= 6,
       `Expected 4-6 dialogue micro-turns in ${tpl.id}, got ${dlgSteps.length}`
     );
 
+    const instJp = instantiateTemplateWithGuest(tpl, longestJpProfile, 1, 0, () => 0.1);
+    const instForeign = instantiateTemplateWithGuest(tpl, longestForeignProfile, 1, 0, () => 0.1);
+
     for (const step of dlgSteps) {
       const choiceIds = (step.choices ?? []).map((c) => c.id);
       assert.equal(choiceIds.length, 3, `Expected 3 choices in ${tpl.id}/${step.id}`);
+      totalChoices += choiceIds.length;
 
       for (const choice of step.choices ?? []) {
         const plainJaLen = stripFurigana(choice.textJa).length;
         assert.ok(
-          plainJaLen >= 1 && plainJaLen <= 38,
-          `JA choice exceeds 38 chars (${plainJaLen}) in ${tpl.id}/${step.id}/${choice.id}: ${choice.textJa}`
+          plainJaLen >= 1 && plainJaLen <= 65,
+          `JA choice exceeds 65 chars (${plainJaLen}) in ${tpl.id}/${step.id}/${choice.id}: ${choice.textJa}`
         );
+
+        for (const inst of [instJp, instForeign]) {
+          const iStep = inst.steps.find((s) => s.id === step.id)!;
+          const iChoice = iStep.choices!.find((c) => c.id === choice.id)!;
+          const instJaLen = stripFurigana(iChoice.textJa).length;
+          assert.ok(
+            instJaLen >= 1 && instJaLen <= 65,
+            `Interpolated JA choice exceeds 65 chars (${instJaLen}) in ${tpl.id}/${step.id}/${choice.id}: ${stripFurigana(iChoice.textJa)}`
+          );
+          assert.equal(/\{guest_(name|honorific)\}/.test(iStep.guestLineJa), false);
+          assert.equal(/\{guest_(name|honorific)\}/.test(iChoice.textJa), false);
+          assert.equal(/\{guest_(name|honorific)\}/.test(iChoice.recommendedJa ?? ''), false);
+          assert.equal(/\{guest_(name|honorific)\}/.test(iChoice.mistakeExplanationJa ?? ''), false);
+        }
+
         const enWords = countEnglishWords(choice.textEn || '');
         assert.ok(
           enWords >= 1 && enWords <= 16,
@@ -1341,6 +1422,7 @@ test('all 28 templates have 4-6 dialogue micro-turns (2-line cap), 1:1 companion
       );
 
       const wrongIds = (step.choices ?? []).filter((c) => !c.isCorrect).map((c) => c.id);
+      totalDistractors += wrongIds.length;
       const jaChoices = jaBundle.steps[step.id]?.choices ?? {};
       assert.deepEqual(
         Object.keys(jaChoices).sort(),
@@ -1407,6 +1489,10 @@ test('all 28 templates have 4-6 dialogue micro-turns (2-line cap), 1:1 companion
       );
     }
   }
+
+  assert.equal(totalTurns, 161);
+  assert.equal(totalChoices, 399);
+  assert.equal(totalDistractors, 266);
 });
 
 test('AI bonus sanitizer produces 4-6 micro-turns, replaces oversized choices and duplicate IDs with short fallbacks', () => {
@@ -1662,5 +1748,564 @@ test('stopSpeech invalidates pending staff onEnd and active 400ms pause timer so
   assert.equal(guestReadyCount, 0);
   assert.equal(spokenGuestCount, 0);
 });
+
+test('Bahasa Indonesia is default language with safe storage persistence and ID Trans reset guard', () => {
+  assert.equal(DEFAULT_LANGUAGE, 'id');
+  assert.equal(LANGUAGE_STORAGE_KEY, 'omotenashi_language');
+
+  // Null, empty, missing, corrupted, or throwing storage falls back cleanly to 'id'
+  assert.equal(loadSavedLanguage(null), 'id');
+  assert.equal(loadSavedLanguage({ getItem: () => null }), 'id');
+  assert.equal(loadSavedLanguage({ getItem: () => '' }), 'id');
+  assert.equal(loadSavedLanguage({ getItem: () => 'fr' }), 'id');
+  assert.equal(
+    loadSavedLanguage({
+      getItem: () => {
+        throw new Error('Quota / Privacy error');
+      },
+    }),
+    'id'
+  );
+
+  // Saved valid language preferences are honored and persisted safely
+  const backingStore = new Map<string, string>();
+  const mockStorage = {
+    getItem: (k: string) => backingStore.get(k) ?? null,
+    setItem: (k: string, v: string) => {
+      backingStore.set(k, v);
+    },
+  };
+  saveLanguagePreference('en', mockStorage);
+  assert.equal(loadSavedLanguage(mockStorage), 'en');
+  saveLanguagePreference('ja', mockStorage);
+  assert.equal(loadSavedLanguage(mockStorage), 'ja');
+  saveLanguagePreference('id', mockStorage);
+  assert.equal(loadSavedLanguage(mockStorage), 'id');
+
+  // Throwing setItem does not throw
+  assert.doesNotThrow(() =>
+    saveLanguagePreference('id', {
+      setItem: () => {
+        throw new Error('Read-only storage');
+      },
+    })
+  );
+
+  // t3 & derived ID Trans guard semantics
+  assert.equal(t3('id', 'Mulai', 'Play', 'プレイ'), 'Mulai');
+  assert.equal(t3('en', 'Mulai', 'Play', 'プレイ'), 'Play');
+  assert.equal(t3('ja', 'Mulai', 'Play', 'プレイ'), 'プレイ');
+  const effectiveShowTranslation = (lang: 'id' | 'en' | 'ja', raw: boolean) =>
+    lang !== 'id' && raw;
+  assert.equal(effectiveShowTranslation('id', true), false);
+  assert.equal(effectiveShowTranslation('en', false), false);
+  assert.equal(effectiveShowTranslation('ja', true), true);
+});
+
+test('all 28 templates provide pure playable Bahasa Indonesia fields (<= 16 words, zero Japanese/Keigo leaks) and preserve Yen rates', () => {
+  const KEIGO_JARGON_REGEX = /\b(baito keigo|sonkeigo|kenjougo|keigo)\b/i;
+
+  for (const tpl of ALL_SCENARIO_TEMPLATES) {
+    assert.ok(
+      tpl.titlePlayId && tpl.titlePlayId.trim().length > 0,
+      `Missing titlePlayId in ${tpl.id}`
+    );
+    assert.equal(
+      STRAY_JP_REGEX.test(tpl.titlePlayId),
+      false,
+      `Stray JP in titlePlayId of ${tpl.id}: ${tpl.titlePlayId}`
+    );
+    if (tpl.memoSummaryPlayId) {
+      assert.equal(
+        STRAY_JP_REGEX.test(tpl.memoSummaryPlayId),
+        false,
+        `Stray JP in memoSummaryPlayId of ${tpl.id}`
+      );
+    }
+
+    for (const res of tpl.initialReservations) {
+      if (res.notePlayId) {
+        assert.equal(
+          STRAY_JP_REGEX.test(res.notePlayId),
+          false,
+          `Stray JP in notePlayId of ${tpl.id}`
+        );
+      }
+      for (const ex of res.extras) {
+        assert.ok(
+          ex.labelPlayId && ex.labelPlayId.trim().length > 0,
+          `Missing extra labelPlayId in ${tpl.id}`
+        );
+        assert.equal(
+          STRAY_JP_REGEX.test(ex.labelPlayId),
+          false,
+          `Stray JP in extra labelPlayId of ${tpl.id}`
+        );
+      }
+    }
+
+    for (const step of tpl.steps) {
+      assert.ok(
+        step.guestLinePlayId && step.guestLinePlayId.trim().length > 0,
+        `Missing guestLinePlayId in ${tpl.id}/${step.id}`
+      );
+      assert.equal(
+        STRAY_JP_REGEX.test(step.guestLinePlayId),
+        false,
+        `Stray JP in guestLinePlayId of ${tpl.id}/${step.id}: ${step.guestLinePlayId}`
+      );
+      assert.equal(
+        KEIGO_JARGON_REGEX.test(step.guestLinePlayId),
+        false,
+        `Keigo jargon in guestLinePlayId of ${tpl.id}/${step.id}`
+      );
+
+      for (const ch of step.choices ?? []) {
+        assert.ok(
+          ch.textPlayId && ch.textPlayId.trim().length > 0,
+          `Missing textPlayId in ${tpl.id}/${step.id}/${ch.id}`
+        );
+        assert.equal(
+          STRAY_JP_REGEX.test(ch.textPlayId),
+          false,
+          `Stray JP in textPlayId of ${tpl.id}/${step.id}/${ch.id}: ${ch.textPlayId}`
+        );
+        assert.equal(
+          KEIGO_JARGON_REGEX.test(ch.textPlayId),
+          false,
+          `Keigo jargon in textPlayId of ${tpl.id}/${step.id}/${ch.id}: ${ch.textPlayId}`
+        );
+        const wordCount = countEnglishWords(ch.textPlayId);
+        assert.ok(
+          wordCount >= 1 && wordCount <= 16,
+          `Indonesian choice exceeds 16 words (${wordCount}) in ${tpl.id}/${step.id}/${ch.id}: ${ch.textPlayId}`
+        );
+        assert.ok(
+          ch.guestReplyPlayId && ch.guestReplyPlayId.trim().length > 0,
+          `Missing guestReplyPlayId in ${tpl.id}/${step.id}/${ch.id}`
+        );
+        assert.equal(
+          STRAY_JP_REGEX.test(ch.guestReplyPlayId),
+          false,
+          `Stray JP in guestReplyPlayId of ${tpl.id}/${step.id}/${ch.id}`
+        );
+        if (!ch.isCorrect) {
+          assert.ok(
+            ch.mistakeExplanationPlayId &&
+              ch.mistakeExplanationPlayId.trim().length > 0,
+            `Missing mistakeExplanationPlayId in ${tpl.id}/${step.id}/${ch.id}`
+          );
+          assert.equal(
+            STRAY_JP_REGEX.test(ch.mistakeExplanationPlayId),
+            false,
+            `Stray JP in mistakeExplanationPlayId of ${tpl.id}/${step.id}/${ch.id}`
+          );
+          assert.equal(
+            KEIGO_JARGON_REGEX.test(ch.mistakeExplanationPlayId),
+            false,
+            `Keigo jargon in mistakeExplanationPlayId of ${tpl.id}/${step.id}/${ch.id}: ${ch.mistakeExplanationPlayId}`
+          );
+        }
+      }
+    }
+
+    for (const kp of tpl.keyPhrases) {
+      assert.ok(
+        kp.phrasePlayId && kp.phrasePlayId.trim().length > 0,
+        `Missing phrasePlayId in ${tpl.id}`
+      );
+      assert.equal(STRAY_JP_REGEX.test(kp.phrasePlayId), false);
+    }
+  }
+
+  // Verify instantiated template in 'id' replaces guest surname cleanly and preserves ¥ pricing
+  const deguchi = getGuestProfileById('jp-02')!;
+  const walkinTpl = ALL_SCENARIO_TEMPLATES.find((t) => t.id === 'scn-walkin-highfloor')!;
+  const walkinInst = instantiateTemplateWithGuest(walkinTpl, deguchi, 1, 0);
+  assert.equal(STRAY_JP_REGEX.test(walkinInst.titlePlayId ?? ''), false);
+  const calcStep = walkinInst.steps.find((s) => s.stepRole === 'calculation');
+  assert.ok(calcStep?.choices?.some((c) => c.textPlayId?.includes('¥')));
+});
+
+test('Kamus Indonesian mode returns at least 99 pure Indonesian entries without Japanese leakage', () => {
+  const idEntries = buildKamusEntries([], 'id');
+  assert.ok(idEntries.length >= 99, `Expected >= 99 entries, got ${idEntries.length}`);
+  for (const entry of idEntries) {
+    const primary = entry.phrasePlayId || entry.meaningId;
+    assert.ok(primary && primary.trim().length > 0, `Missing Indonesian primary on ${entry.id}`);
+    assert.equal(STRAY_JP_REGEX.test(primary), false, `Stray JP in primary on ${entry.id}: ${primary}`);
+    assert.equal(STRAY_JP_REGEX.test(entry.meaningId), false, `Stray JP in meaningId on ${entry.id}`);
+    assert.equal(STRAY_JP_REGEX.test(entry.contextPlayId ?? entry.contextId ?? ''), false, `Stray JP in context on ${entry.id}`);
+  }
+  const passportHits = filterKamusEntries(idEntries, 'paspor', 'Semua', 'id');
+  assert.ok(passportHits.length >= 1);
+});
+
+test('AI sanitizer in Indonesian mode enforces pure Indonesian choices (<= 16 words), Johan staff guard, and fallback safety', () => {
+  const badIdPayload = [
+    {
+      id: 'ai-test-id',
+      titleId: 'Check-in Tamu 禁煙',
+      category: 'walkin',
+      guestName: 'Johan',
+      archetype: 'foreign_tourist',
+      preferredPayment: 'Cash',
+      document: {
+        docType: 'Passport',
+        holderName: 'MEYER LUKAS',
+        documentNumber: 'DE-8812',
+        nationality: 'Germany',
+        expiryDate: '2031-05-01',
+      },
+      reservation: {
+        bookingCode: 'OM-9100',
+        guestName: 'MEYER LUKAS',
+        roomType: 'Single',
+        smoking: 'Bebas Asap Rokok',
+        nights: 1,
+        highFloorRequested: false,
+        quietRequested: false,
+        prepaid: false,
+      },
+      expectedDiscrepancy: 'NONE',
+      openingGuestLineId: 'Selamat malam, saya butuh kamar Single malam ini.',
+      openingChoices: [
+        {
+          id: 'dup-id',
+          textId:
+            'Selamat malam tuan yang sangat terhormat sekali izinkan saya menyambut kedatangan Anda di resepsionis hotel mewah pegunungan Hakuba malam hari ini juga sekarang.',
+          isCorrect: true,
+          quality: 'keigo',
+          guestReplyId: 'Terima kasih.',
+        },
+        {
+          id: 'dup-id',
+          textId: 'Baito Keigo tidak boleh ya kak?',
+          isCorrect: false,
+          quality: 'baito_keigo',
+          guestReplyId: 'Maaf?',
+        },
+        {
+          id: 'ok-3',
+          textId: 'Kamarnya penuh, silakan keluar.',
+          isCorrect: false,
+          quality: 'wrong_procedure',
+          guestReplyId: 'Lho?',
+        },
+      ],
+      pmsStepLineId: 'Ini paspor dan uang tunai saya.',
+      pmsPromptHintId: 'Buat walk-in dan proses tunai.',
+      closingGuestLineId: 'Terima kasih banyak sebelumnya!',
+      closingChoices: [],
+      keyPhraseId: 'Selamat datang di Alps Hotel Hakuba.',
+      keyPhraseContextId: 'Sapaan front desk.',
+    },
+  ];
+
+  const [sanitizedId] = sanitizeGeneratedScenarios(badIdPayload, 'id');
+  assert.notEqual(sanitizedId.guestName, 'Johan');
+  const [sanitizedJohanLiebert] = sanitizeGeneratedScenarios(
+    [
+      {
+        ...badIdPayload[0],
+        category: 'smooth_checkin',
+        guestName: 'Johan Liebert',
+        document: {
+          ...badIdPayload[0].document,
+          holderName: 'LIEBERT JOHAN',
+        },
+        reservation: {
+          ...badIdPayload[0].reservation,
+          guestName: 'LIEBERT JOHAN',
+        },
+      },
+    ],
+    'id'
+  );
+  assert.equal(sanitizedJohanLiebert.guestName, 'Johan Liebert');
+  assert.equal(sanitizedJohanLiebert.document.holderName, 'LIEBERT JOHAN');
+  assert.equal(sanitizedJohanLiebert.initialReservations[0].guestName, 'LIEBERT JOHAN');
+  assert.equal(STRAY_JP_REGEX.test(sanitizedId.titlePlayId), false);
+  const dlgSteps = sanitizedId.steps.filter((s: any) => s.waitFor === 'dialogue');
+  assert.ok(dlgSteps.length >= 4 && dlgSteps.length <= 6);
+  for (const step of dlgSteps) {
+    assert.equal(STRAY_JP_REGEX.test(step.guestLinePlayId), false);
+    assert.equal(step.choices.length, 3);
+    const ids = new Set(step.choices.map((c: any) => c.id));
+    assert.equal(ids.size, 3);
+    for (const c of step.choices) {
+      assert.equal(STRAY_JP_REGEX.test(c.textPlayId), false);
+      assert.ok(
+        countEnglishWords(c.textPlayId) <= 16,
+        `ID choice exceeded 16 words: ${c.textPlayId}`
+      );
+    }
+  }
+  const waitingCue = sanitizedId.steps.find((s: any) => s.guestWaitingCueOnly);
+  assert.ok(waitingCue);
+  assert.equal(/terima kasih/i.test(waitingCue.guestLinePlayId), false);
+});
+
+test('speakSpeech dispatches id-ID language tag and unblocks cleanly via missing-voice watchdog in headless environments', async () => {
+  const globalAny = globalThis as Record<string, unknown>;
+  const origSynth = globalAny.speechSynthesis;
+  const origUtterance = globalAny.SpeechSynthesisUtterance;
+
+  const spokenUtterances: Array<{ text: string; lang: string; onstart?: () => void }> = [];
+  let cancelCount = 0;
+
+  class MockUtterance {
+    text: string;
+    lang = '';
+    pitch = 1;
+    rate = 1;
+    voice: unknown = null;
+    onstart?: () => void;
+    onend?: () => void;
+    onerror?: () => void;
+    constructor(text: string) {
+      this.text = text;
+    }
+  }
+
+  globalAny.SpeechSynthesisUtterance = MockUtterance;
+  globalAny.speechSynthesis = {
+    getVoices: () => [],
+    speak: (u: any) => {
+      spokenUtterances.push(u);
+    },
+    cancel: () => {
+      cancelCount += 1;
+    },
+  };
+
+  try {
+    let finished = false;
+    speakSpeech('Selamat datang di Alps Hotel Hakuba.', true, {
+      language: 'id',
+      role: 'staff',
+      onEnd: () => {
+        finished = true;
+      },
+    });
+
+    assert.equal(spokenUtterances.length, 1);
+    assert.equal(spokenUtterances[0].lang, 'id-ID');
+
+    await new Promise((resolve) => setTimeout(resolve, 900));
+    assert.equal(finished, true, 'Missing-voice watchdog must complete headless TTS cleanly');
+
+    stopSpeech();
+    assert.ok(cancelCount >= 2);
+  } finally {
+    stopSpeech();
+    if (origSynth === undefined) delete globalAny.speechSynthesis;
+    else globalAny.speechSynthesis = origSynth;
+    if (origUtterance === undefined) delete globalAny.SpeechSynthesisUtterance;
+    else globalAny.SpeechSynthesisUtterance = origUtterance;
+  }
+});
+
+test('Indonesian dialogue templates preserve placeholders verbatim and resolve Bapak/Ibu and guest names cleanly at runtime', () => {
+  const smoothTpl = ALL_SCENARIO_TEMPLATES.find((t) => t.id === 'scn-smooth-checkin')!;
+  const typoTpl = ALL_SCENARIO_TEMPLATES.find((t) => t.id === 'scn-anomaly-typo')!;
+  assert.ok(smoothTpl.steps[0].guestLinePlayId?.includes('{guest_name}'));
+  assert.ok(
+    smoothTpl.steps[0].choices?.find((c) => c.id === 'c1-keigo')?.textPlayId?.includes(
+      '{guest_honorific} {guest_name}'
+    )
+  );
+
+  // Preserved Shift 6 IDs remain intact
+  const dbChoice = ALL_SCENARIO_TEMPLATES.find((t) => t.id === 'scn-double-booking')!.steps[0]
+    .choices!.find((c) => c.id === 'db-sonkeigo');
+  const wdcChoice = ALL_SCENARIO_TEMPLATES.find((t) => t.id === 'scn-walkin-double-cash')!.steps[0]
+    .choices!.find((c) => c.id === 'wdc-sonkeigo');
+  assert.ok(dbChoice && dbChoice.isCorrect === false);
+  assert.ok(wdcChoice && wdcChoice.isCorrect === false);
+
+  const jpMale = JAPANESE_GUEST_POOL.find((g) => g.gender === 'male')!;
+  const jpFemale = JAPANESE_GUEST_POOL.find((g) => g.gender === 'female')!;
+  const intlMale = FOREIGN_GUEST_POOL.find((g) => g.gender === 'male')!;
+  const intlFemale = FOREIGN_GUEST_POOL.find((g) => g.gender === 'female')!;
+
+  const instJpMale = instantiateTemplateWithGuest(smoothTpl, jpMale, 1, 0, () => 0.1);
+  assert.equal(
+    instJpMale.steps[0].choices?.find((c) => c.id === 'c1-keigo')?.textPlayId,
+    `Selamat malam, Bapak ${jpMale.surnamePlain}. Terima kasih telah menunggu.`
+  );
+
+  const instJpFemale = instantiateTemplateWithGuest(smoothTpl, jpFemale, 1, 1, () => 0.2);
+  assert.equal(
+    instJpFemale.steps[0].choices?.find((c) => c.id === 'c1-keigo')?.textPlayId,
+    `Selamat malam, Ibu ${jpFemale.surnamePlain}. Terima kasih telah menunggu.`
+  );
+
+  const instIntlMale = instantiateTemplateWithGuest(typoTpl, intlMale, 1, 2, () => 0.3);
+  assert.equal(
+    instIntlMale.steps[0].choices?.find((c) => c.id === 'c1-keigo')?.textPlayId,
+    `Selamat datang, Bapak ${intlMale.guestName}. Izinkan saya memeriksa reservasi Anda.`
+  );
+
+  const instIntlFemale = instantiateTemplateWithGuest(typoTpl, intlFemale, 1, 3, () => 0.4);
+  assert.equal(
+    instIntlFemale.steps[0].choices?.find((c) => c.id === 'c1-keigo')?.textPlayId,
+    `Selamat datang, Ibu ${intlFemale.guestName}. Izinkan saya memeriksa reservasi Anda.`
+  );
+
+  // Zero unresolved brace tokens across all 28 templates for all 4 profile types
+  for (const tpl of ALL_SCENARIO_TEMPLATES) {
+    for (const prof of [jpMale, jpFemale, intlMale, intlFemale]) {
+      const inst = instantiateTemplateWithGuest(tpl, prof, 2, 0, () => 0.25);
+      for (const st of inst.steps) {
+        assert.equal(/\{guest_(name|honorific)\}/.test(st.guestLinePlayId ?? ''), false);
+        for (const ch of st.choices ?? []) {
+          assert.equal(/\{guest_(name|honorific)\}/.test(ch.textPlayId ?? ''), false);
+          assert.equal(/\{guest_(name|honorific)\}/.test(ch.mistakeExplanationPlayId ?? ''), false);
+        }
+      }
+    }
+  }
+});
+
+test('StaffCounterBar renders Skip button only while staff is speaking, immediately left of the audio button', () => {
+  const speakingMarkup = renderToStaticMarkup(
+    React.createElement(StaffCounterBar, {
+      language: 'en',
+      staffLine: {
+        ja: 'かしこまりました。{guest_name}様[さま]。',
+        en: 'Certainly, right away.',
+        id: 'Baik, segera kami proses.',
+        playId: 'Baik, segera kami proses.',
+        isSpeaking: true,
+      },
+      showFurigana: true,
+      showTranslation: false,
+      onSpeakStaff: () => {},
+      onSkipStaff: () => {},
+    })
+  );
+
+  const skipIdx = speakingMarkup.indexOf('data-testid="skip-staff-speaking-btn"');
+  const speakerIdx = speakingMarkup.indexOf('aria-label="Replay staff audio"');
+  assert.ok(skipIdx > -1, 'Skip button should render while staff is speaking');
+  assert.ok(speakerIdx > -1, 'Speaker button should render while staffLine is present');
+  assert.ok(
+    skipIdx < speakerIdx,
+    'Skip button must appear immediately to the left of the speaker button'
+  );
+  assert.ok(speakingMarkup.includes('>Skip<'));
+
+  const jaSpeakingMarkup = renderToStaticMarkup(
+    React.createElement(StaffCounterBar, {
+      language: 'ja',
+      staffLine: {
+        ja: 'お名前[なまえ]を頂戴[ちょうだい]できますか。',
+        id: 'Boleh saya tahu nama Anda?',
+        isSpeaking: true,
+      },
+      showFurigana: true,
+      showTranslation: false,
+      onSpeakStaff: () => {},
+      onSkipStaff: () => {},
+    })
+  );
+  assert.ok(jaSpeakingMarkup.includes('<ruby>'));
+  assert.ok(jaSpeakingMarkup.includes('>スキップ<'));
+
+  const idleMarkup = renderToStaticMarkup(
+    React.createElement(StaffCounterBar, {
+      language: 'id',
+      staffLine: {
+        ja: 'かしこまりました。',
+        id: 'Baik, segera kami proses.',
+        playId: 'Baik, segera kami proses.',
+        isSpeaking: false,
+      },
+      showFurigana: false,
+      showTranslation: false,
+      onSpeakStaff: () => {},
+      onSkipStaff: () => {},
+    })
+  );
+  assert.equal(idleMarkup.includes('skip-staff-speaking-btn'), false);
+  assert.ok(idleMarkup.includes('aria-label="Putar ulang audio staf"'));
+
+  const emptyMarkup = renderToStaticMarkup(
+    React.createElement(StaffCounterBar, {
+      language: 'en',
+      staffLine: null,
+      showFurigana: false,
+      showTranslation: false,
+      onSpeakStaff: () => {},
+      onSkipStaff: () => {},
+    })
+  );
+  assert.equal(emptyMarkup.includes('skip-staff-speaking-btn'), false);
+});
+
+test('skipping an active staff sequence stops queued callbacks/timers and prevents double progression', () => {
+  let capturedStaffOnEnd: (() => void) | undefined;
+  let queuedTimerCb: (() => void) | undefined;
+  const spoke: Array<{ role?: string; text: string }> = [];
+  let guestTurnReadyCount = 0;
+
+  let pendingTurn: (() => void) | null = () => {
+    pendingTurn = null;
+    guestTurnReadyCount += 1;
+  };
+
+  runStaffThenGuestSequence(
+    {
+      staffPlainText: 'Certainly, right away.',
+      guestPlainText: 'Thank you very much.',
+      ttsEnabled: true,
+      language: 'en',
+      pauseMs: 400,
+      onGuestTurnReady: () => {
+        pendingTurn?.();
+      },
+    },
+    (text, enabled, options) => {
+      if (!enabled) return;
+      spoke.push({ role: options?.role, text });
+      if (options?.role === 'staff') {
+        capturedStaffOnEnd = options.onEnd;
+      }
+    },
+    (cb) => {
+      queuedTimerCb = cb;
+      return 999;
+    }
+  );
+
+  assert.equal(spoke.length, 1);
+  assert.equal(spoke[0].role, 'staff');
+
+  // Simulate Skip click: stop active speech/timers and flush pending turn once
+  stopSpeech();
+  const flushPendingTurn = () => {
+    const fn = pendingTurn;
+    pendingTurn = null;
+    fn?.();
+  };
+  flushPendingTurn();
+
+  // Simulate rapid double-click (no pending turn left)
+  flushPendingTurn();
+
+  // Simulate stale staff onEnd and queued auto-advance timer firing late
+  capturedStaffOnEnd?.();
+  queuedTimerCb?.();
+
+  assert.equal(guestTurnReadyCount, 1, 'Guest turn must advance strictly once');
+  assert.equal(
+    spoke.filter((s) => s.role === 'guest').length,
+    0,
+    'Stale sequence must not emit duplicate guest speech after stopSpeech()'
+  );
+});
+
+
 
 

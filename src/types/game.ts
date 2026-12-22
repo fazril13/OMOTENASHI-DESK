@@ -1,6 +1,6 @@
 export type GameScreenState = 'title' | 'playing' | 'paused' | 'gameover';
 
-export type AppLanguage = 'ja' | 'en';
+export type AppLanguage = 'id' | 'en' | 'ja';
 
 export type ShiftMode = 'hybrid' | 'structured' | 'ai';
 
@@ -60,10 +60,12 @@ export interface ReservationRecord {
   roomPlanLabel?: string;
   roomPlanLabelJa?: string;
   roomPlanLabelEn?: string;
+  roomPlanLabelPlayId?: string;
   extras: BillingExtra[];
   note?: string;
   noteJa?: string;
   noteEn?: string;
+  notePlayId?: string;
   isDuplicateOf?: string;
 }
 
@@ -71,6 +73,7 @@ export interface BillingExtra {
   labelJa: string;
   labelEn?: string;
   labelId: string;
+  labelPlayId?: string;
   amount: number;
 }
 
@@ -83,11 +86,13 @@ export interface PresentedDocument {
   expiryDate: string; // YYYY-MM-DD
   isExpired?: boolean;
   missingReasonId?: string;
+  missingReasonPlayId?: string;
   missingReasonJa?: string;
   missingReasonEn?: string;
   notes?: string;
   notesJa?: string;
   notesEn?: string;
+  notesPlayId?: string;
 }
 
 export type PmsActionType =
@@ -143,6 +148,7 @@ export interface DialogueChoice {
   textJa: string; // Uses 漢字[かんじ] furigana markup
   textEn?: string;
   textId: string;
+  textPlayId?: string;
   isCorrect: boolean;
   quality: ChoiceQuality;
   reputationDelta: number;
@@ -150,12 +156,15 @@ export interface DialogueChoice {
   guestReplyJa?: string;
   guestReplyEn?: string;
   guestReplyId?: string;
+  guestReplyPlayId?: string;
   mistakeExplanationId?: string;
+  mistakeExplanationPlayId?: string;
   mistakeExplanationJa?: string;
   mistakeExplanationEn?: string;
   recommendedJa?: string;
   recommendedEn?: string;
   recommendedId?: string;
+  recommendedPlayId?: string;
 }
 
 export type ScenarioStepRole = 'opening' | 'calculation' | 'pms' | 'closing';
@@ -168,11 +177,13 @@ export interface ScenarioStep {
   guestLineJa: string;
   guestLineEn?: string;
   guestLineId: string;
+  guestLinePlayId?: string;
   expression: GuestExpression;
   handsOverDocument?: boolean;
   choices?: DialogueChoice[];
   requiredPmsActions?: PmsActionType[];
   pmsPromptHintId?: string;
+  pmsPromptHintPlayId?: string;
   pmsPromptHintJa?: string;
   pmsPromptHintEn?: string;
 }
@@ -181,7 +192,9 @@ export interface ScenarioPhrase {
   phraseJa: string;
   phraseEn?: string;
   phraseId: string;
+  phrasePlayId?: string;
   contextId: string;
+  contextPlayId?: string;
   contextJa?: string;
   contextEn?: string;
 }
@@ -192,6 +205,7 @@ export interface GuestScenario {
   titleJa: string;
   titleEn?: string;
   titleId: string;
+  titlePlayId?: string;
   category:
     | 'smooth_checkin'
     | 'anomaly_checkin'
@@ -209,6 +223,7 @@ export interface GuestScenario {
   preferredPayment: 'Cash' | 'Card';
   cashTendered?: number; // e.g., 20000 JPY when paying cash
   memoSummaryId?: string;
+  memoSummaryPlayId?: string;
   memoSummaryJa?: string;
   memoSummaryEn?: string;
   document: PresentedDocument;
@@ -238,9 +253,11 @@ export interface GuestScenario {
     roomPlanLabel?: string;
     roomPlanLabelJa?: string;
     roomPlanLabelEn?: string;
+    roomPlanLabelPlayId?: string;
     isDepositPreAuthOnly?: boolean;
     depositAmount?: number;
     lostItemDesc?: string;
+    lostItemDescPlayId?: string;
     paymentRequired: boolean;
     totalBill: number;
   };
@@ -254,11 +271,13 @@ export interface MistakeEntry {
   category: 'Bahasa / Keigo' | 'Bahasa / Hospitality' | 'SOP / PMS';
   playerAction: string;
   explanationId: string;
+  explanationPlayId?: string;
   explanationJa?: string;
   explanationEn?: string;
   recommendedJa?: string;
   recommendedEn?: string;
   recommendedId: string;
+  recommendedPlayId?: string;
   reputationPenalty: number;
 }
 
@@ -266,11 +285,13 @@ export interface FeedbackPopupData {
   id: string;
   category: 'Bahasa / Keigo' | 'Bahasa / Hospitality' | 'SOP / PMS';
   explanationId: string;
+  explanationPlayId?: string;
   explanationJa?: string;
   explanationEn?: string;
   recommendedJa?: string;
   recommendedEn?: string;
   recommendedId: string;
+  recommendedPlayId?: string;
   reputationPenalty: number;
 }
 
@@ -320,13 +341,16 @@ export interface KamusEntry {
   id: string;
   wordJa: string; // Supports 漢字[かんじ] furigana markup
   phraseEn?: string;
+  phrasePlayId?: string;
   readingKana: string;
   meaningJa?: string;
   meaningEn?: string;
   meaningId: string;
+  meaningPlayId?: string;
   category: KamusCategory;
   contextJa?: string;
   contextId: string;
+  contextPlayId?: string;
   contextEn?: string;
   source: 'scenario' | 'pms' | 'ai';
 }
@@ -335,6 +359,7 @@ export interface StaffLineDisplay {
   ja: string;
   en?: string;
   id: string;
+  playId?: string;
   isSpeaking?: boolean;
 }
 

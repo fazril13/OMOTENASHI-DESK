@@ -122,17 +122,17 @@ export function getVoiceParams(
 }
 
 function clearPendingSpeechTimers() {
-  if (typeof window === 'undefined') return;
+  if (typeof globalThis === 'undefined') return;
   if (activeSpeechFallbackTimer !== null) {
-    window.clearTimeout(activeSpeechFallbackTimer);
+    globalThis.clearTimeout(activeSpeechFallbackTimer);
     activeSpeechFallbackTimer = null;
   }
   if (activeSpeechStartWatchdog !== null) {
-    window.clearTimeout(activeSpeechStartWatchdog);
+    globalThis.clearTimeout(activeSpeechStartWatchdog);
     activeSpeechStartWatchdog = null;
   }
   if (activePauseTimer !== null) {
-    window.clearTimeout(activePauseTimer);
+    globalThis.clearTimeout(activePauseTimer);
     activePauseTimer = null;
   }
 }
@@ -146,9 +146,13 @@ export function stopSpeech() {
   stopGenerationId += 1;
   activeSequenceId += 1;
   clearPendingSpeechTimers();
-  if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+  const synth =
+    typeof globalThis !== 'undefined'
+      ? (globalThis as { speechSynthesis?: SpeechSynthesis }).speechSynthesis
+      : undefined;
+  if (synth && typeof synth.cancel === 'function') {
     try {
-      window.speechSynthesis.cancel();
+      synth.cancel();
     } catch {
       // ignore
     }
@@ -162,14 +166,24 @@ export function speakSpeech(
   enabled: boolean,
   options: SpeechProfileOptions = {}
 ) {
-  const { role = 'guest', archetype, language = 'ja', onEnd } = options;
+  const { role = 'guest', archetype, language = 'id', onEnd } = options;
 
   if (!enabled || !plainText.trim()) {
     onEnd?.();
     return;
   }
 
-  if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
+  const synth =
+    typeof globalThis !== 'undefined'
+      ? (globalThis as { speechSynthesis?: SpeechSynthesis }).speechSynthesis
+      : undefined;
+  const UtteranceCtor =
+    typeof globalThis !== 'undefined'
+      ? (globalThis as { SpeechSynthesisUtterance?: typeof SpeechSynthesisUtterance })
+          .SpeechSynthesisUtterance
+      : undefined;
+
+  if (!synth || !UtteranceCtor || typeof synth.speak !== 'function') {
     onEnd?.();
     return;
   }
@@ -179,16 +193,18 @@ export function speakSpeech(
   clearPendingSpeechTimers();
 
   try {
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(plainText);
-    utterance.lang = language === 'en' ? 'en-US' : 'ja-JP';
+    synth.cancel?.();
+    const utterance = new UtteranceCtor(plainText);
+    utterance.lang =
+      language === 'en' ? 'en-US' : language === 'id' ? 'id-ID' : 'ja-JP';
 
     const { pitch, rate } = getVoiceParams(role, archetype);
     utterance.pitch = pitch;
     utterance.rate = rate;
 
-    const voices = window.speechSynthesis.getVoices();
-    const targetPrefix = language === 'en' ? 'en' : 'ja';
+    const voices = typeof synth.getVoices === 'function' ? synth.getVoices() : [];
+    const targetPrefix =
+      language === 'en' ? 'en' : language === 'id' ? 'id' : 'ja';
     const matchingVoices = voices.filter((v) =>
       v.lang.toLowerCase().startsWith(targetPrefix)
     );
@@ -199,6 +215,13 @@ export function speakSpeech(
           return l.startsWith('en-us') || l.startsWith('en-gb');
         });
         const pool = preferredEn.length > 0 ? preferredEn : matchingVoices;
+        utterance.voice =
+          role === 'staff' ? pool[0] : pool[pool.length - 1];
+      } else if (language === 'id') {
+        const preferredId = matchingVoices.filter((v) =>
+          v.lang.toLowerCase().startsWith('id-id')
+        );
+        const pool = preferredId.length > 0 ? preferredId : matchingVoices;
         utterance.voice =
           role === 'staff' ? pool[0] : pool[pool.length - 1];
       } else {
@@ -221,30 +244,35 @@ export function speakSpeech(
     utterance.onstart = () => {
       hasStarted = true;
       if (activeSpeechStartWatchdog !== null) {
-        window.clearTimeout(activeSpeechStartWatchdog);
+        globalThis.clearTimeout(activeSpeechStartWatchdog);
         activeSpeechStartWatchdog = null;
       }
     };
     utterance.onend = finishOnce;
     utterance.onerror = finishOnce;
 
-    // If the browser/OS has no active speech engine (e.g. headless CI without voices)
-    // and onstart never fires quickly, unblock cleanly rather than stalling.
-    activeSpeechStartWatchdog = window.setTimeout(() => {
-      if (!hasStarted && !finished && currentGen === speechGenerationId) {
-        finishOnce();
-      }
-    }, matchingVoices.length > 0 ? 1800 : 750);
+    // If the browser/OS has no matching voice or no active speech engine,
+    // unblock cleanly via watchdog rather than throwing or stalling UI transitions.
+    activeSpeechStartWatchdog = Number(
+      globalThis.setTimeout(() => {
+        if (!hasStarted && !finished && currentGen === speechGenerationId) {
+          finishOnce();
+        }
+      }, matchingVoices.length > 0 ? 1800 : 750)
+    );
 
-    // Safety fallback timeout while speaking so follow-up speech never stalls
+    const msPerChar = language === 'en' ? 85 : language === 'id' ? 95 : 165;
     const estimatedMs = Math.min(
       12000,
-      Math.max(1800, plainText.length * (language === 'en' ? 85 : 165))
+      Math.max(1800, plainText.length * msPerChar)
     );
-    activeSpeechFallbackTimer = window.setTimeout(finishOnce, estimatedMs);
+    activeSpeechFallbackTimer = Number(
+      globalThis.setTimeout(finishOnce, estimatedMs)
+    );
 
-    window.speechSynthesis.speak(utterance);
+    synth.speak(utterance);
   } catch {
+    clearPendingSpeechTimers();
     onEnd?.();
   }
 }

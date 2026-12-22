@@ -4,6 +4,10 @@ import {
   generateStructuredShiftWithMemory,
 } from './data/scenarios';
 import { mergeHybridBonusScenario } from './data/scenarioRandomizer';
+import {
+  BackgroundOccupantProfiles,
+  selectBackgroundOccupants,
+} from './data/guestPool';
 import { buildKamusEntries } from './data/dictionary';
 import {
   createInitialRooms,
@@ -49,6 +53,7 @@ import {
   loadSavedLanguage,
   pickLocalizedPrimary,
   saveLanguagePreference,
+  t3,
 } from './utils/i18n';
 import { StartScreen } from './components/StartScreen';
 import { TopHud } from './components/TopHud';
@@ -65,14 +70,16 @@ import { KamusModal } from './components/KamusModal';
 const SHIFT_DURATION_SEC = 420; // 7 minutes per shift
 
 function buildInitialReservationsForScenario(
-  scenario: GuestScenario
+  scenario: GuestScenario,
+  backgroundOccupants: BackgroundOccupantProfiles
 ): ReservationRecord[] {
   // Include a couple realistic background hotel bookings plus the guest's own bookings
   const bgBookings: ReservationRecord[] = [
     {
       id: 'bg-1',
       bookingCode: 'OM-1001',
-      guestName: 'TAKAHASHI KENTA',
+      guestName: backgroundOccupants.room203.romajiFull,
+      guestNameRuby: backgroundOccupants.room203.guestNameRuby,
       roomType: 'Double',
       smoking: '禁煙',
       nights: 2,
@@ -83,13 +90,15 @@ function buildInitialReservationsForScenario(
       prepaid: true,
       extras: [],
       note: 'Tamu reguler (Sedang menginap)',
+      notePlayId: 'Tamu reguler (Sedang menginap)',
       noteJa: 'リピーター（滞在中）',
       noteEn: 'Returning Guest (Checked In)',
     },
     {
       id: 'bg-2',
       bookingCode: 'OM-1002',
-      guestName: 'YAMAMOTO HANAKO',
+      guestName: backgroundOccupants.room502.romajiFull,
+      guestNameRuby: backgroundOccupants.room502.guestNameRuby,
       roomType: 'Single',
       smoking: '禁煙',
       nights: 3,
@@ -100,6 +109,7 @@ function buildInitialReservationsForScenario(
       prepaid: true,
       extras: [],
       note: 'Korporat (Sedang menginap)',
+      notePlayId: 'Akun korporat (Sedang menginap)',
       noteJa: '法人契約（滞在中）',
       noteEn: 'Corporate Account (Checked In)',
     },
@@ -129,6 +139,7 @@ export default function App() {
   const [ttsEnabled, setTtsEnabled] = useState<boolean>(true);
   const [sfxEnabled, setSfxEnabled] = useState<boolean>(true);
   const effectiveShowFurigana = language === 'ja' && showFurigana;
+  const effectiveShowTranslation = language !== 'id' && showTranslation;
 
   // Active Shift State
   const [scenarios, setScenarios] = useState<GuestScenario[]>(
@@ -140,6 +151,7 @@ export default function App() {
     ja: string;
     en?: string;
     id: string;
+    playId?: string;
   } | null>(null);
   const [guestExpression, setGuestExpression] =
     useState<GuestExpression>('neutral');
@@ -160,6 +172,8 @@ export default function App() {
   );
 
   // Hotel PMS World State
+  const [backgroundOccupants, setBackgroundOccupants] =
+    useState<BackgroundOccupantProfiles>(() => selectBackgroundOccupants());
   const [rooms, setRooms] = useState<HotelRoom[]>(() => createInitialRooms());
   const [reservations, setReservations] = useState<ReservationRecord[]>([]);
   const [activeReservationId, setActiveReservationId] = useState<
@@ -196,6 +210,11 @@ export default function App() {
   const autostartCheckedRef = useRef(false);
   const dialogueSequenceEpochRef = useRef<number>(0);
   const pendingGuestTurnRef = useRef<(() => void) | null>(null);
+  const pendingGuestReplySpeechRef = useRef<{
+    plainText: string;
+    archetype: GuestScenario['archetype'];
+  } | null>(null);
+  const isSkippingStaffRef = useRef<boolean>(false);
 
   const currentScenario = scenarios[guestIdx] ?? scenarios[0];
   const currentStep = currentScenario?.steps[stepIdx] ?? currentScenario?.steps[0];
@@ -207,6 +226,7 @@ export default function App() {
 
   const cancelPendingDialogueSequence = useCallback((flushPending = false) => {
     dialogueSequenceEpochRef.current += 1;
+    pendingGuestReplySpeechRef.current = null;
     stopSpeech();
     if (flushPending && pendingGuestTurnRef.current) {
       const fn = pendingGuestTurnRef.current;
@@ -234,6 +254,7 @@ export default function App() {
     (nextLang: AppLanguage) => {
       cancelPendingDialogueSequence(false);
       stopSpeech();
+      setShowTranslation(false);
       setLanguage(nextLang);
       saveLanguagePreference(nextLang);
     },
@@ -241,9 +262,15 @@ export default function App() {
   );
 
   const prepareScenarioWorld = useCallback(
-    (scenario: GuestScenario, baseRooms: HotelRoom[]) => {
+    (
+      scenario: GuestScenario,
+      baseRooms: HotelRoom[],
+      bgOccupants: BackgroundOccupantProfiles = backgroundOccupants
+    ) => {
       dialogueSequenceEpochRef.current += 1;
       pendingGuestTurnRef.current = null;
+      pendingGuestReplySpeechRef.current = null;
+      isSkippingStaffRef.current = false;
       const nextRooms = baseRooms.map((rm) => {
         if (
           scenario.occupiedRoomSetup &&
@@ -258,7 +285,7 @@ export default function App() {
         return rm;
       });
       setRooms(nextRooms);
-      setReservations(buildInitialReservationsForScenario(scenario));
+      setReservations(buildInitialReservationsForScenario(scenario, bgOccupants));
       setActiveReservationId(scenario.activeReservationId);
       setCompletedPmsActions([]);
       setStepIdx(0);
@@ -269,7 +296,7 @@ export default function App() {
       setIsPmsOpen(false);
       setIsInspectOpen(false);
     },
-    []
+    [backgroundOccupants]
   );
 
   const beginShiftWithScenarios = useCallback(
@@ -280,7 +307,15 @@ export default function App() {
       overrideDurationSec?: number
     ) => {
       const shuffledScenarios = prepareShuffledScenarios(shiftScenarios);
-      const initialRooms = createInitialRooms();
+      const nextBgOccupants = selectBackgroundOccupants(
+        shuffledScenarios.map((s) => s.guestName)
+      );
+      setBackgroundOccupants(nextBgOccupants);
+      const initialRooms = createInitialRooms({
+        room203: nextBgOccupants.room203.romajiFull,
+        room304: nextBgOccupants.room304.romajiFull,
+        room502: nextBgOccupants.room502.romajiFull,
+      });
       const duration = overrideDurationSec ?? SHIFT_DURATION_SEC;
       setScenarios(shuffledScenarios);
       setShiftDay(targetDay);
@@ -299,7 +334,7 @@ export default function App() {
       setShowTranslation(false);
       setTimeRemainingSec(duration);
       timeRemainingSecRef.current = duration;
-      prepareScenarioWorld(shuffledScenarios[0], initialRooms);
+      prepareScenarioWorld(shuffledScenarios[0], initialRooms, nextBgOccupants);
       setScreen('playing');
       retroAudio.bell(sfxEnabled);
       if (
@@ -309,15 +344,16 @@ export default function App() {
       ) {
         const firstStep = shuffledScenarios[0].steps[0];
         const firstLinePlain =
-          language === 'en'
-            ? pickLocalizedPrimary(
-                'en',
+          language === 'ja'
+            ? stripFurigana(firstStep.guestLineJa)
+            : pickLocalizedPrimary(
+                language,
                 firstStep.guestLineJa,
                 firstStep.guestLineEn,
                 firstStep.guestLineId,
-                'Good evening.'
-              )
-            : stripFurigana(firstStep.guestLineJa);
+                language === 'id' ? 'Selamat malam.' : 'Good evening.',
+                firstStep.guestLinePlayId
+              );
         speakSpeech(firstLinePlain, true, {
           role: 'guest',
           archetype: shuffledScenarios[0].archetype,
@@ -371,7 +407,7 @@ export default function App() {
       let finalUsedGuestNames = base.nextUsedGuestNames;
 
       const controller = new AbortController();
-      const timeoutId = window.setTimeout(() => controller.abort(), 3500);
+      const timeoutId = window.setTimeout(() => controller.abort(), 26500);
 
       try {
         const res = await fetch('/api/generate-shift', {
@@ -396,7 +432,9 @@ export default function App() {
             const merged = mergeHybridBonusScenario(
               base.scenarios,
               data.scenarios,
-              resolvedDay
+              resolvedDay,
+              Math.random,
+              usedGuestNames
             );
             finalScenarios = merged.scenarios;
             if (merged.addedBonus) {
@@ -422,7 +460,10 @@ export default function App() {
       setUsedGuestNames(finalUsedGuestNames);
       setRecentTemplateIds(base.nextRecentTemplateIds);
       setRecentIssues((prev) =>
-        [...prev, ...finalScenarios.map((s) => s.titleId)].slice(-18)
+        [
+          ...prev,
+          ...finalScenarios.map((s) => s.titlePlayId || s.titleId),
+        ].slice(-18)
       );
       beginShiftWithScenarios(finalScenarios, resolvedDay, 'hybrid');
     },
@@ -524,11 +565,13 @@ export default function App() {
         id,
         category: entry.category,
         explanationId: entry.explanationId,
+        explanationPlayId: entry.explanationPlayId,
         explanationJa: entry.explanationJa,
         explanationEn: entry.explanationEn,
         recommendedJa: entry.recommendedJa,
         recommendedEn: entry.recommendedEn,
         recommendedId: entry.recommendedId,
+        recommendedPlayId: entry.recommendedPlayId,
         reputationPenalty: entry.reputationPenalty,
       });
     },
@@ -539,10 +582,13 @@ export default function App() {
     (currentRooms: HotelRoom[]) => {
       // Save learned phrases from completed guest
       setLearnedPhrases((prev) => {
-        const existing = new Set(prev.map((p) => p.phraseJa));
-        const additions = currentScenario.keyPhrases.filter(
-          (p) => !existing.has(p.phraseJa)
-        );
+        const phraseKey = (p: ScenarioPhrase) =>
+          p.phraseJa || p.phrasePlayId || p.phraseEn || p.phraseId || '';
+        const existing = new Set(prev.map(phraseKey).filter(Boolean));
+        const additions = currentScenario.keyPhrases.filter((p) => {
+          const k = phraseKey(p);
+          return k && !existing.has(k);
+        });
         return [...prev, ...additions];
       });
 
@@ -600,15 +646,16 @@ export default function App() {
       ) {
         const nextStep0 = nextScenario.steps[0];
         const nextPlain =
-          language === 'en'
-            ? pickLocalizedPrimary(
-                'en',
+          language === 'ja'
+            ? stripFurigana(nextStep0.guestLineJa)
+            : pickLocalizedPrimary(
+                language,
                 nextStep0.guestLineJa,
                 nextStep0.guestLineEn,
                 nextStep0.guestLineId,
-                'Good evening.'
-              )
-            : stripFurigana(nextStep0.guestLineJa);
+                language === 'id' ? 'Selamat malam.' : 'Good evening.',
+                nextStep0.guestLinePlayId
+              );
         speakSpeech(nextPlain, true, {
           role: 'guest',
           archetype: nextScenario.archetype,
@@ -641,6 +688,8 @@ export default function App() {
     (currentRooms: HotelRoom[]) => {
       dialogueSequenceEpochRef.current += 1;
       pendingGuestTurnRef.current = null;
+      pendingGuestReplySpeechRef.current = null;
+      isSkippingStaffRef.current = false;
       stopSpeech();
       setIsSequencingDialogue(false);
 
@@ -658,15 +707,16 @@ export default function App() {
         retroAudio.blip(sfxEnabled);
         if (ttsEnabled && !nextStep.guestWaitingCueOnly) {
           const stepPlain =
-            language === 'en'
-              ? pickLocalizedPrimary(
-                  'en',
+            language === 'ja'
+              ? stripFurigana(nextStep.guestLineJa)
+              : pickLocalizedPrimary(
+                  language,
                   nextStep.guestLineJa,
                   nextStep.guestLineEn,
                   nextStep.guestLineId,
-                  'Excuse me.'
-                )
-              : stripFurigana(nextStep.guestLineJa);
+                  language === 'id' ? 'Permisi.' : 'Excuse me.',
+                  nextStep.guestLinePlayId
+                );
           speakSpeech(stepPlain, true, {
             role: 'guest',
             archetype: currentScenario.archetype,
@@ -690,39 +740,63 @@ export default function App() {
   const handleSelectDialogueChoice = (choice: DialogueChoice) => {
     if (isSequencingDialogue) return;
 
-    const isEn = language === 'en';
-    const staffPlain = isEn
-      ? pickLocalizedPrimary('en', choice.textJa, choice.textEn, choice.textId, 'Certainly.')
-      : stripFurigana(choice.textJa);
-    const guestReplyPlain = isEn
-      ? choice.guestReplyEn
-        ? choice.guestReplyEn
-        : choice.guestReplyId
-          ? cleanEmbeddedJapaneseTerms(choice.guestReplyId, 'en')
-          : undefined
-      : choice.guestReplyJa
+    const isJa = language === 'ja';
+    const isId = language === 'id';
+    const staffPlain = isJa
+      ? stripFurigana(choice.textJa)
+      : pickLocalizedPrimary(
+          language,
+          choice.textJa,
+          choice.textEn,
+          choice.textId,
+          isId ? 'Baik.' : 'Certainly.',
+          choice.textPlayId
+        );
+    const guestReplyPlain = isJa
+      ? choice.guestReplyJa
         ? stripFurigana(choice.guestReplyJa)
-        : undefined;
+        : undefined
+      : pickLocalizedPrimary(
+          language,
+          choice.guestReplyJa,
+          choice.guestReplyEn,
+          choice.guestReplyId,
+          '',
+          choice.guestReplyPlayId
+        ) || undefined;
 
     dialogueSequenceEpochRef.current += 1;
     const sequenceEpoch = dialogueSequenceEpochRef.current;
+    isSkippingStaffRef.current = false;
+
+    const hasGuestReply = Boolean(
+      (choice.guestReplyJa || choice.guestReplyEn || choice.guestReplyPlayId) &&
+        (choice.guestReplyId || choice.guestReplyPlayId)
+    );
+    pendingGuestReplySpeechRef.current =
+      hasGuestReply && guestReplyPlain?.trim()
+        ? { plainText: guestReplyPlain, archetype: currentScenario.archetype }
+        : null;
 
     setKeigoTotal((t) => t + 1);
     setStaffLine({
       ja: choice.textJa,
       en: choice.textEn,
       id: choice.textId,
+      playId: choice.textPlayId,
       isSpeaking: true,
     });
     setIsSequencingDialogue(true);
 
     const commitGuestTurn = () => {
       pendingGuestTurnRef.current = null;
+      pendingGuestReplySpeechRef.current = null;
       setIsSequencingDialogue(false);
       setStaffLine({
         ja: choice.textJa,
         en: choice.textEn,
         id: choice.textId,
+        playId: choice.textPlayId,
         isSpeaking: false,
       });
       setGuestExpression(choice.reactionExpression);
@@ -735,7 +809,7 @@ export default function App() {
         );
       } else {
         recordMistake({
-          category: isEn ? 'Bahasa / Hospitality' : 'Bahasa / Keigo',
+          category: isJa ? 'Bahasa / Keigo' : 'Bahasa / Hospitality',
           playerAction: staffPlain,
           explanationJa:
             choice.mistakeExplanationJa ||
@@ -745,24 +819,41 @@ export default function App() {
             'Please choose a polite, clear, and SOP-compliant front-desk response.',
           explanationId:
             choice.mistakeExplanationId ||
-            (isEn
-              ? 'Pilihan respons kurang sesuai dengan standar hospitality hotel.'
-              : 'Pilihan respons kurang sesuai dengan standar Omotenashi hotel bisnis Jepang.'),
-          recommendedJa: isEn ? undefined : choice.recommendedJa,
+            (isJa
+              ? 'Pilihan respons kurang sesuai dengan standar Omotenashi hotel bisnis Jepang.'
+              : 'Pilihan respons kurang sesuai dengan standar hospitality hotel.'),
+          explanationPlayId:
+            choice.mistakeExplanationPlayId ||
+            'Pilihan respons kurang sesuai dengan standar etika pelayanan front desk hotel.',
+          recommendedJa: isJa ? choice.recommendedJa : undefined,
           recommendedEn: choice.recommendedEn,
-          recommendedId: isEn
-            ? cleanEmbeddedJapaneseTerms(choice.recommendedId, 'en') ||
-              'Gunakan ungkapan Bahasa Inggris perhotelan yang sopan.'
-            : choice.recommendedId || 'Gunakan ungkapan Keigo yang sopan.',
+          recommendedId: isJa
+            ? choice.recommendedId || 'Gunakan ungkapan Keigo yang sopan.'
+            : isId
+              ? choice.recommendedPlayId ||
+                cleanEmbeddedJapaneseTerms(choice.recommendedId, 'id') ||
+                'Gunakan ungkapan Bahasa Indonesia perhotelan yang sopan.'
+              : cleanEmbeddedJapaneseTerms(choice.recommendedId, 'en') ||
+                'Gunakan ungkapan Bahasa Inggris perhotelan yang sopan.',
+          recommendedPlayId:
+            choice.recommendedPlayId ||
+            cleanEmbeddedJapaneseTerms(choice.recommendedId, 'id') ||
+            'Gunakan ungkapan Bahasa Indonesia perhotelan yang sopan.',
           reputationPenalty: choice.reputationDelta,
         });
       }
 
-      if ((choice.guestReplyJa || choice.guestReplyEn) && choice.guestReplyId) {
+      if (
+        (choice.guestReplyJa ||
+          choice.guestReplyEn ||
+          choice.guestReplyPlayId) &&
+        (choice.guestReplyId || choice.guestReplyPlayId)
+      ) {
         setReactionReply({
           ja: choice.guestReplyJa || '',
           en: choice.guestReplyEn,
-          id: choice.guestReplyId,
+          id: choice.guestReplyId || choice.guestReplyPlayId || '',
+          playId: choice.guestReplyPlayId,
         });
       } else {
         advanceStep(rooms);
@@ -783,6 +874,50 @@ export default function App() {
       },
     });
   };
+
+  const handleSkipStaffSpeaking = useCallback(() => {
+    if (isSkippingStaffRef.current) return;
+    if (
+      !pendingGuestTurnRef.current &&
+      !staffLine?.isSpeaking &&
+      !isSequencingDialogue
+    ) {
+      return;
+    }
+
+    isSkippingStaffRef.current = true;
+    const pendingGuestReply = pendingGuestReplySpeechRef.current;
+    pendingGuestReplySpeechRef.current = null;
+    const hadPendingTurn = Boolean(pendingGuestTurnRef.current);
+
+    try {
+      if (hadPendingTurn) {
+        cancelPendingDialogueSequence(true);
+        if (ttsEnabled && pendingGuestReply?.plainText.trim()) {
+          speakSpeech(pendingGuestReply.plainText, true, {
+            role: 'guest',
+            archetype: pendingGuestReply.archetype,
+            language,
+          });
+        }
+      } else {
+        cancelPendingDialogueSequence(false);
+        setStaffLine((prev) =>
+          prev?.isSpeaking ? { ...prev, isSpeaking: false } : prev
+        );
+      }
+    } finally {
+      queueMicrotask(() => {
+        isSkippingStaffRef.current = false;
+      });
+    }
+  }, [
+    cancelPendingDialogueSequence,
+    isSequencingDialogue,
+    language,
+    staffLine?.isSpeaking,
+    ttsEnabled,
+  ]);
 
   const markPmsActionCompleted = (action: PmsActionType) => {
     setCompletedPmsActions((prev) => {
@@ -811,6 +946,7 @@ export default function App() {
               labelJa: 'デポジット（保証金[ほしょうきん]）',
               labelEn: 'Security Deposit',
               labelId: `Deposit Jaminan (${data.nights} malam, kembali saat check-out)`,
+              labelPlayId: `Deposit Jaminan (${data.nights} malam, kembali saat check-out)`,
               amount: currentScenario.pmsExpectations.depositAmount,
             },
           ]
@@ -828,12 +964,18 @@ export default function App() {
       prepaid: false,
       customNightRate: currentScenario.pmsExpectations.customNightRate,
       roomPlanLabel: currentScenario.pmsExpectations.roomPlanLabel,
+      roomPlanLabelPlayId: currentScenario.pmsExpectations.roomPlanLabelPlayId,
       roomPlanLabelJa: currentScenario.pmsExpectations.roomPlanLabelJa,
       roomPlanLabelEn: currentScenario.pmsExpectations.roomPlanLabelEn,
       extras: seedExtras,
       note: currentScenario.pmsExpectations.roomPlanLabel
         ? `Reservasi Baru · ${currentScenario.pmsExpectations.roomPlanLabel}`
         : 'Walk-in Baru',
+      notePlayId: currentScenario.pmsExpectations.roomPlanLabelPlayId
+        ? `Reservasi Baru · ${currentScenario.pmsExpectations.roomPlanLabelPlayId}`
+        : currentScenario.pmsExpectations.roomPlanLabel
+          ? `Reservasi Baru · ${cleanEmbeddedJapaneseTerms(currentScenario.pmsExpectations.roomPlanLabel, 'id')}`
+          : 'Walk-in Baru',
       noteJa: currentScenario.pmsExpectations.roomPlanLabelJa
         ? `新規予約 · ${currentScenario.pmsExpectations.roomPlanLabelJa}`
         : 'ウォークイン新規',
@@ -876,6 +1018,7 @@ export default function App() {
                 ...r,
                 guestName: currentScenario.document.holderName,
                 note: `${r.note || ''} (Nama dikoreksi sesuai paspor)`.trim(),
+                notePlayId: `${r.notePlayId || cleanEmbeddedJapaneseTerms(r.note, 'id') || ''} (Nama dikoreksi sesuai ID)`.trim(),
                 noteJa: `${r.noteJa || r.note || ''}（本人確認書類に合わせ氏名修正済）`.trim(),
                 noteEn: `${r.noteEn || cleanEmbeddedJapaneseTerms(r.note, 'en') || ''} (Name corrected to match ID)`.trim(),
               }
@@ -924,19 +1067,23 @@ export default function App() {
       setPmsTotal((t) => t + 1);
       recordMistake({
         category: 'SOP / PMS',
-        playerAction:
-          language === 'en'
-            ? `Mark room ${roomNumber} as Maintenance`
-            : `${roomNumber}号室を故障登録`,
+        playerAction: t3(
+          language,
+          `Tandai kamar ${roomNumber} sebagai Perbaikan`,
+          `Mark room ${roomNumber} as Maintenance`,
+          `${roomNumber}号室を故障登録`
+        ),
         explanationJa: `故障対象は${roomNumber}号室ではなく${expectedBroken}号室です。`,
         explanationEn: `The reported out-of-order room is ${expectedBroken}, not room ${roomNumber}.`,
         explanationId: `Kamar yang bermasalah adalah kamar ${expectedBroken}, bukan kamar ${roomNumber}.`,
+        explanationPlayId: `Kamar yang bermasalah adalah kamar ${expectedBroken}, bukan kamar ${roomNumber}.`,
         recommendedJa: `${expectedBroken}号室を選択して「故障」に設定してください。`,
         recommendedEn: `Select room ${expectedBroken} and mark it as Maintenance.`,
         recommendedId:
           language === 'en'
             ? `Klik kamar ${expectedBroken} lalu tandai Maintenance.`
-            : `Klik kamar ${expectedBroken} lalu tandai 故障 (Maintenance).`,
+            : `Klik kamar ${expectedBroken} lalu tandai Perbaikan (Maintenance).`,
+        recommendedPlayId: `Pilih kamar ${expectedBroken} lalu klik Tandai Perbaikan.`,
         reputationPenalty: -6,
       });
       return;
@@ -959,19 +1106,23 @@ export default function App() {
       setPmsTotal((t) => t + 1);
       recordMistake({
         category: 'SOP / PMS',
-        playerAction:
-          language === 'en'
-            ? `Reissue key for room ${roomNumber}`
-            : `${roomNumber}号室のキー再発行`,
+        playerAction: t3(
+          language,
+          `Terbitkan ulang kunci untuk kamar ${roomNumber}`,
+          `Reissue key for room ${roomNumber}`,
+          `${roomNumber}号室のキー再発行`
+        ),
         explanationJa: `お客様が宿泊中の客室は${roomNumber}号室ではなく${expectedRoom}号室です。`,
         explanationEn: `The guest's active room is ${expectedRoom}, not room ${roomNumber}.`,
         explanationId: `Kamar tamu yang sedang aktif adalah kamar ${expectedRoom}, bukan ${roomNumber}!`,
+        explanationPlayId: `Kamar tamu yang sedang aktif adalah kamar ${expectedRoom}, bukan kamar ${roomNumber}.`,
         recommendedJa: `${expectedRoom}号室を選択して「キー再発行」を実行してください。`,
         recommendedEn: `Select room ${expectedRoom} and click Reissue Key.`,
         recommendedId:
           language === 'en'
             ? `Pilih kamar ${expectedRoom} lalu klik Reissue Key (Terbitkan Ulang Kunci).`
-            : `Pilih kamar ${expectedRoom} lalu klik キー再発行 (Terbitkan Ulang Kunci).`,
+            : `Pilih kamar ${expectedRoom} lalu klik Terbitkan Ulang Kunci.`,
+        recommendedPlayId: `Pilih kamar ${expectedRoom} lalu klik Terbitkan Ulang Kunci.`,
         reputationPenalty: -7,
       });
       return;
@@ -986,19 +1137,23 @@ export default function App() {
       setPmsTotal((t) => t + 1);
       recordMistake({
         category: 'SOP / PMS',
-        playerAction:
-          language === 'en'
-            ? `Extend stay for room ${roomNumber}`
-            : `${roomNumber}号室の延泊処理`,
+        playerAction: t3(
+          language,
+          `Perpanjang menginap untuk kamar ${roomNumber}`,
+          `Extend stay for room ${roomNumber}`,
+          `${roomNumber}号室の延泊処理`
+        ),
         explanationJa: `お客様のご宿泊部屋は${roomNumber}号室ではなく${expectedRoom}号室です。`,
         explanationEn: `The guest is staying in room ${expectedRoom}, not room ${roomNumber}.`,
         explanationId: `Tamu menginap di kamar ${expectedRoom}, bukan kamar ${roomNumber}.`,
+        explanationPlayId: `Tamu menginap di kamar ${expectedRoom}, bukan kamar ${roomNumber}.`,
         recommendedJa: `該当予約または${expectedRoom}号室から「+1泊延長」を実行してください。`,
         recommendedEn: `Click Extend +1 Night on the active reservation or room ${expectedRoom}.`,
         recommendedId:
           language === 'en'
             ? `Klik Extend +1 Night pada reservasi aktif atau kamar ${expectedRoom}.`
-            : `Klik +1泊延長 pada reservasi aktif atau kamar ${expectedRoom}.`,
+            : `Klik Perpanjang +1 Malam pada reservasi aktif atau kamar ${expectedRoom}.`,
+        recommendedPlayId: `Klik Perpanjang +1 Malam pada reservasi aktif atau kamar ${expectedRoom}.`,
         reputationPenalty: -6,
       });
       return;
@@ -1023,10 +1178,12 @@ export default function App() {
                 labelJa: '延泊[えんぱく]追加[ついか]（1泊[はく]）',
                 labelEn: 'Stay Extension (+1 Night)',
                 labelId: 'Perpanjangan Menginap (+1 Malam)',
+                labelPlayId: 'Perpanjangan Menginap (+1 Malam)',
                 amount: extRate,
               },
             ],
             note: `${r.note || ''} · Diperpanjang +1 Malam`.trim(),
+            notePlayId: `${r.notePlayId || cleanEmbeddedJapaneseTerms(r.note, 'id') || ''} · Diperpanjang +1 Malam`.trim(),
             noteJa: `${r.noteJa || r.note || ''} · +1泊延泊済`.trim(),
             noteEn: `${r.noteEn || cleanEmbeddedJapaneseTerms(r.note, 'en') || ''} · Extended +1 Night`.trim(),
           };
@@ -1045,6 +1202,7 @@ export default function App() {
           ? {
               ...r,
               note: `${r.note || ''} · Bagasi dititipkan di Front Desk`.trim(),
+              notePlayId: `${r.notePlayId || cleanEmbeddedJapaneseTerms(r.note, 'id') || ''} · Bagasi dititipkan di Front Desk`.trim(),
               noteJa: `${r.noteJa || r.note || ''} · フロントにて手荷物お預かり済`.trim(),
               noteEn: `${r.noteEn || cleanEmbeddedJapaneseTerms(r.note, 'en') || ''} · Luggage stored at Front Desk`.trim(),
             }
@@ -1062,6 +1220,7 @@ export default function App() {
           ? {
               ...r,
               note: `${r.note || ''} · Barang tertinggal sudah diserahkan`.trim(),
+              notePlayId: `${r.notePlayId || cleanEmbeddedJapaneseTerms(r.note, 'id') || ''} · Barang tertinggal sudah diserahkan`.trim(),
               noteJa: `${r.noteJa || r.note || ''} · お忘れ物お渡し済`.trim(),
               noteEn: `${r.noteEn || cleanEmbeddedJapaneseTerms(r.note, 'en') || ''} · Lost item returned to guest`.trim(),
             }
@@ -1152,7 +1311,7 @@ export default function App() {
           isLoadingAi={isLoadingAi}
           loadingShiftDay={loadingShiftDay}
           aiNotice={aiNotice}
-          showTranslation={showTranslation}
+          showTranslation={effectiveShowTranslation}
           onToggleTranslation={() => setShowTranslation((v) => !v)}
           showFurigana={effectiveShowFurigana}
           onToggleFurigana={() => setShowFurigana((v) => !v)}
@@ -1173,7 +1332,7 @@ export default function App() {
             language={language}
             entries={kamusEntries}
             showFurigana={effectiveShowFurigana}
-            showTranslation={showTranslation}
+            showTranslation={effectiveShowTranslation}
             onToggleFurigana={() => setShowFurigana((v) => !v)}
             onSpeakWord={(plain) =>
               speakSpeech(plain, true, { role: 'staff', language })
@@ -1199,7 +1358,7 @@ export default function App() {
         guestsServed={guestsServed}
         totalGuests={scenarios.length}
         reputation={reputation}
-        showTranslation={showTranslation}
+        showTranslation={effectiveShowTranslation}
         onToggleTranslation={() => setShowTranslation((v) => !v)}
         showFurigana={effectiveShowFurigana}
         onToggleFurigana={() => setShowFurigana((v) => !v)}
@@ -1226,6 +1385,7 @@ export default function App() {
             scenarioTitleJa={currentScenario.titleJa}
             scenarioTitleEn={currentScenario.titleEn}
             scenarioTitleId={currentScenario.titleId}
+            scenarioTitlePlayId={currentScenario.titlePlayId}
             archetype={currentScenario.archetype}
             appearance={currentScenario.appearance}
             expression={guestExpression}
@@ -1235,7 +1395,7 @@ export default function App() {
             document={currentScenario.document}
             staffLine={staffLine}
             showFurigana={effectiveShowFurigana}
-            showTranslation={showTranslation}
+            showTranslation={effectiveShowTranslation}
             pmsActionNeeded={
               currentStep.waitFor === 'pms' &&
               completedPmsActions.length < requiredActions.length
@@ -1264,7 +1424,8 @@ export default function App() {
             language={language}
             staffLine={staffLine}
             showFurigana={effectiveShowFurigana}
-            showTranslation={showTranslation}
+            showTranslation={effectiveShowTranslation}
+            onSkipStaff={handleSkipStaffSpeaking}
             onSpeakStaff={(plain) => {
               if (isSequencingDialogue) {
                 cancelPendingDialogueSequence(true);
@@ -1281,7 +1442,7 @@ export default function App() {
             reactionReply={reactionReply}
             isSequencingDialogue={isSequencingDialogue}
             showFurigana={effectiveShowFurigana}
-            showTranslation={showTranslation}
+            showTranslation={effectiveShowTranslation}
             ttsEnabled={ttsEnabled}
             onSpeakGuest={(plain) => {
               if (isSequencingDialogue) {
@@ -1320,7 +1481,7 @@ export default function App() {
           language={language}
           document={currentScenario.document}
           showFurigana={effectiveShowFurigana}
-          showTranslation={showTranslation}
+          showTranslation={effectiveShowTranslation}
           onClose={() => setIsInspectOpen(false)}
         />
       )}
@@ -1335,7 +1496,7 @@ export default function App() {
           completedActions={completedPmsActions}
           requiredActions={requiredActions}
           showFurigana={effectiveShowFurigana}
-          showTranslation={showTranslation}
+          showTranslation={effectiveShowTranslation}
           onClose={() => setIsPmsOpen(false)}
           onSelectActiveReservation={(id) => setActiveReservationId(id)}
           onCreateWalkin={handleCreateWalkin}
@@ -1358,9 +1519,11 @@ export default function App() {
               explanationJa: info.explanationJa,
               explanationEn: info.explanationEn,
               explanationId: info.explanationId,
+              explanationPlayId: info.explanationPlayId,
               recommendedJa: info.recommendedJa,
               recommendedEn: info.recommendedEn,
               recommendedId: info.recommendedId,
+              recommendedPlayId: info.recommendedPlayId,
               reputationPenalty: info.penalty,
             });
           }}
@@ -1375,7 +1538,7 @@ export default function App() {
       {/* Top-Right Floating Stack: Always-Visible Task Memo + Correction Toast */}
       {screen === 'playing' && currentScenario && currentStep && (
         <div
-          className={`fixed right-2 sm:right-3 z-[70] flex flex-col items-end gap-2 pointer-events-auto max-w-[calc(100vw-1rem)] sm:max-w-[calc(100vw-1.5rem)] max-h-[calc(100vh-100px)] overflow-hidden ${
+          className={`fixed right-2 sm:right-3 z-[70] flex flex-col items-end gap-2 pointer-events-auto max-w-[calc(100vw-1rem)] sm:max-w-[calc(100vw-1.5rem)] max-h-[calc(100dvh-64px)] sm:max-h-[calc(100dvh-72px)] overflow-hidden ${
             isPmsOpen ? 'top-2 lg:top-[60px]' : 'top-[52px] sm:top-[60px]'
           }`}
         >
@@ -1387,7 +1550,7 @@ export default function App() {
             activeReservation={reservations.find((r) => r.id === activeReservationId)}
             completedPmsActions={completedPmsActions}
             isCollapsed={isMemoCollapsed}
-            showTranslation={showTranslation}
+            showTranslation={effectiveShowTranslation}
             onToggleCollapse={() => setIsMemoCollapsed((c) => !c)}
           />
 
@@ -1396,7 +1559,7 @@ export default function App() {
               language={language}
               feedback={feedbackPopup}
               showFurigana={effectiveShowFurigana}
-              showTranslation={showTranslation}
+              showTranslation={effectiveShowTranslation}
               onSpeakStaff={(plain) =>
                 speakSpeech(plain, true, { role: 'staff', language })
               }
@@ -1409,7 +1572,7 @@ export default function App() {
       {screen === 'paused' && (
         <PauseModal
           language={language}
-          showTranslation={showTranslation}
+          showTranslation={effectiveShowTranslation}
           onToggleTranslation={() => setShowTranslation((v) => !v)}
           showFurigana={effectiveShowFurigana}
           onToggleFurigana={() => setShowFurigana((v) => !v)}
@@ -1440,7 +1603,7 @@ export default function App() {
           language={language}
           entries={kamusEntries}
           showFurigana={effectiveShowFurigana}
-          showTranslation={showTranslation}
+          showTranslation={effectiveShowTranslation}
           onToggleFurigana={() => setShowFurigana((v) => !v)}
           onSpeakWord={(plain) =>
             speakSpeech(plain, true, { role: 'staff', language })
@@ -1458,7 +1621,7 @@ export default function App() {
           stats={shiftStats}
           totalDailyShifts={TOTAL_DAILY_SHIFTS}
           showFurigana={effectiveShowFurigana}
-          showTranslation={showTranslation}
+          showTranslation={effectiveShowTranslation}
           onRetryShift={() => handleStartShift(shiftDay)}
           onNextShift={() =>
             handleStartShift(Math.min(TOTAL_DAILY_SHIFTS, shiftDay + 1))

@@ -1,13 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
-  BookMarked,
   BookOpenCheck,
   Languages,
   Lock,
-  Play,
   RotateCcw,
-  Settings,
   ShieldCheck,
   Volume2,
   VolumeX,
@@ -20,11 +17,8 @@ import {
   TOTAL_DAILY_SHIFTS,
 } from '../types/game';
 import { isShiftUnlocked } from '../game/progress';
-import {
-  PmsMonitorPixelIcon,
-  ReceptionBellPixelIcon,
-  ReceptionistPixelSprite,
-} from './PixelSprites';
+import { ReceptionistPixelSprite } from './PixelSprites';
+import { t3 } from '../utils/i18n';
 
 interface StartScreenProps {
   language: AppLanguage;
@@ -79,7 +73,9 @@ export const StartScreen: React.FC<StartScreenProps> = ({
   onToggleSfx,
   onRingBell,
 }) => {
+  const isId = language === 'id';
   const isEn = language === 'en';
+  const isJa = language === 'ja';
   const [isDailyPathOpen, setIsDailyPathOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [settingsTitleTaps, setSettingsTitleTaps] = useState(0);
@@ -136,257 +132,399 @@ export const StartScreen: React.FC<StartScreenProps> = ({
     (_, i) => i + 1
   );
 
-  return (
-    <main className="min-h-screen w-full bg-[#150f0c] text-[#fef6e4] flex flex-col justify-between p-1.5 sm:p-3 md:p-6 lg:p-8 relative overflow-x-hidden">
-      {/* Warm Hakuba Mountain Lodge Ambient Frame */}
-      <div
-        className="absolute inset-0 pointer-events-none opacity-20"
-        style={{
-          backgroundImage:
-            'radial-gradient(#d97706 1px, transparent 1px), radial-gradient(#5c3e2c 1px, transparent 1px)',
-          backgroundSize: '28px 28px',
-          backgroundPosition: '0 0, 14px 14px',
-        }}
+  const lobbyBgUrl = '/assets/aistudio/Background_f1321810.png';
+  const lobbyUiUrl = '/assets/aistudio/Lobby_UI_c6872ee9.png';
+  const stageHostRef = useRef<HTMLDivElement | null>(null);
+  const [stageLayout, setStageLayout] = useState<{
+    isPortraitMobile: boolean;
+    coverLeft: number;
+    coverTop: number;
+    coverWidth: number;
+    coverHeight: number;
+  }>({
+    isPortraitMobile: false,
+    coverLeft: 0,
+    coverTop: 0,
+    coverWidth: 1672,
+    coverHeight: 941,
+  });
+
+  useEffect(() => {
+    const IMG_AR = 1672 / 941;
+    const update = () => {
+      const el = stageHostRef.current;
+      const cw = el ? el.clientWidth : window.innerWidth;
+      const ch = el ? el.clientHeight : window.innerHeight;
+      if (cw <= 0 || ch <= 0) return;
+
+      const isPortraitMobile = cw < 640 && ch > cw;
+      let coverWidth: number;
+      let coverHeight: number;
+      let coverLeft: number;
+      let coverTop: number;
+
+      if (cw / ch > IMG_AR) {
+        coverWidth = cw;
+        coverHeight = cw / IMG_AR;
+        coverLeft = 0;
+        coverTop = (ch - coverHeight) / 2;
+      } else {
+        coverHeight = ch;
+        coverWidth = ch * IMG_AR;
+        coverTop = 0;
+        coverLeft = (cw - coverWidth) / 2;
+      }
+
+      setStageLayout({
+        isPortraitMobile,
+        coverLeft,
+        coverTop,
+        coverWidth,
+        coverHeight,
+      });
+    };
+
+    update();
+    let observer: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== 'undefined' && stageHostRef.current) {
+      observer = new ResizeObserver(update);
+      observer.observe(stageHostRef.current);
+    }
+    window.addEventListener('resize', update);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('resize', update);
+    };
+  }, []);
+
+  const renderMenuCard = (className: string) => (
+    <section
+      aria-label={t3(language, 'Menu Utama Lobi', 'Lobby Main Menu', 'ロビーメインメニュー')}
+      className={`@container relative aspect-[1376/1664] shrink-0 select-none ${className}`}
+    >
+      <img
+        src={lobbyUiUrl}
+        alt={t3(
+          language,
+          'Menu ALPS HOTEL HAKUBA OMOTENASHI DESK',
+          'ALPS HOTEL HAKUBA OMOTENASHI DESK Menu',
+          'アルプスホテル白馬 おもてなしデスク メニュー'
+        )}
+        draggable={false}
+        className="block w-full h-full object-fill [image-rendering:pixelated] pointer-events-none drop-shadow-[0_14px_30px_rgba(0,0,0,0.68)]"
       />
 
-      <div className="relative z-10 max-w-6xl w-full mx-auto flex-1 flex flex-col justify-center">
-        <div className="grid grid-cols-[40%_minmax(0,1fr)] sm:grid-cols-[36%_minmax(0,1fr)] md:grid-cols-12 gap-2 sm:gap-3 md:gap-4 lg:gap-5 items-stretch">
-          {/* Left Column: Title Lockup + Vertical Menu Buttons */}
-          <section
-            aria-label={isEn ? 'Lobby Main Menu' : 'ロビーメインメニュー'}
-            className="md:col-span-4 min-w-0 pixel-panel bg-[#231914] p-2 sm:p-3.5 md:p-6 flex flex-col justify-between gap-2.5 sm:gap-4 md:gap-6"
-          >
-            <div className="min-w-0">
-              <div className="text-[7px] sm:text-[9px] md:text-[11px] font-bold tracking-wide md:tracking-widest text-amber-300/90 uppercase leading-tight break-words">
-                {isEn ? 'ALPS HOTEL HAKUBA' : 'アルプスホテル白馬'}
-              </div>
-              <h1 className="font-pixel-header text-[9px] sm:text-xs md:text-xl text-amber-300 tracking-tight sm:tracking-wide leading-snug md:leading-relaxed mt-1 md:mt-2 break-words">
-                {isEn ? 'OMOTENASHI DESK' : 'おもてなしデスク'}
-              </h1>
-              {showTranslation && (
-                <p className="mt-1 md:mt-2 pt-1 md:pt-2 border-t border-[#422f22] text-[8px] sm:text-[10px] md:text-xs text-amber-300/80 leading-snug md:leading-relaxed break-words">
-                  {isEn
-                    ? 'Simulasi resepsionis hotel di Hakuba: latih komunikasi perhotelan Bahasa Inggris yang sopan, verifikasi tamu, dan sistem komputer PMS.'
-                    : 'Simulasi resepsionis hotel di Hakuba: latih Keigo perhotelan Jepang, bacaan Furigana, dan sistem komputer PMS.'}
-                </p>
-              )}
-            </div>
+      {/* Screen-reader accessible heading matching the artwork header */}
+      <h1 className="sr-only">
+        {t3(
+          language,
+          'ALPS HOTEL HAKUBA - OMOTENASHI DESK',
+          'ALPS HOTEL HAKUBA - OMOTENASHI DESK',
+          'アルプスホテル白馬 - おもてなしデスク'
+        )}
+      </h1>
 
-            {/* Vertical Action Stack */}
-            <nav
-              aria-label={isEn ? 'Main Lobby Navigation' : 'メインロビー操作'}
-              className="flex flex-col gap-1.5 sm:gap-2.5 md:gap-3 min-w-0"
+      {/* Overlaid Interactive Buttons aligned exactly to Lobby_UI.png button frames */}
+      <nav
+        aria-label={t3(language, 'Navigasi Utama Lobi', 'Main Lobby Navigation', 'メインロビー操作')}
+        className="contents"
+      >
+        {/* 1. Play / Mulai Button */}
+        <button
+          type="button"
+          data-testid="lobby-btn-play"
+          onClick={() => setIsDailyPathOpen(true)}
+          className="group absolute left-[7.6%] right-[8.5%] top-[29.4%] h-[15.6%] cursor-pointer hover:bg-amber-200/10 active:bg-black/15 focus-visible:outline-2 focus-visible:outline-amber-200 transition-colors rounded-[2px]"
+        >
+          <div className="absolute inset-y-0 left-[22%] right-[14%] flex items-center justify-between gap-1 px-[1.5cqw] min-w-0">
+            <span
+              className={`truncate text-[#fff8e7] leading-none drop-shadow-[0_2px_0_rgba(124,45,18,0.95)] ${
+                isJa
+                  ? 'font-pixel-jp font-bold text-[clamp(13px,6.2cqw,30px)] tracking-wider'
+                  : 'font-pixel-header text-[clamp(9px,4.5cqw,22px)] tracking-wide'
+              }`}
             >
-              <button
-                type="button"
-                data-testid="lobby-btn-play"
-                onClick={() => setIsDailyPathOpen(true)}
-                className="pixel-btn bg-amber-600 hover:bg-amber-500 text-amber-50 px-1.5 py-2 sm:px-3 sm:py-2.5 md:px-5 md:py-3.5 flex flex-col items-start sm:flex-row sm:items-center sm:justify-between gap-0.5 sm:gap-2 md:gap-3 text-left min-w-0"
-              >
-                <span className="flex items-center gap-1 sm:gap-2 md:gap-3 font-pixel-header text-[7.5px] sm:text-[11px] md:text-[16px] leading-none whitespace-nowrap shrink-0">
-                  <Play className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 md:w-4 md:h-4 fill-current shrink-0" />
-                  <span>{isEn ? 'Play' : 'スタート'}</span>
-                </span>
-                <span className="text-[7px] sm:text-[9px] md:text-[11px] leading-none pl-3.5 sm:pl-0 text-amber-100/85 whitespace-nowrap tabular-nums">
-                  {isEn ? `Shift ${frontierShift}` : `第${frontierShift}日シフト`}
-                </span>
-              </button>
+              {t3(language, 'Mulai', 'Play', 'スタート')}
+            </span>
+            <span className="shrink-0 bg-[#7c2d12]/85 border border-amber-200/75 text-amber-100 px-[1.8cqw] py-[0.9cqw] rounded-[2px] text-[clamp(7px,2.4cqw,12px)] font-bold leading-none tabular-nums whitespace-nowrap shadow-[1px_1px_0_rgba(20,10,4,0.8)]">
+              {t3(
+                language,
+                `Shift ${frontierShift}`,
+                `Shift ${frontierShift}`,
+                `第${frontierShift}日`
+              )}
+            </span>
+          </div>
+        </button>
 
-              <button
-                type="button"
-                data-testid="lobby-btn-kamus"
-                onClick={onOpenKamus}
-                className="pixel-btn bg-[#2d211a] hover:bg-[#3d2d23] text-amber-100 px-1.5 py-2 sm:px-3 sm:py-2.5 md:px-5 md:py-3.5 flex items-center justify-between gap-1 sm:gap-2 md:gap-3 text-left border-2 border-[#6b4b35] min-w-0"
-              >
-                <span className="flex items-center gap-1 sm:gap-2 md:gap-3 font-pixel-header text-[7.5px] sm:text-[11px] md:text-[16px] leading-none whitespace-nowrap shrink-0">
-                  <BookMarked className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 md:w-4 md:h-4 text-emerald-300 shrink-0" />
-                  <span>{isEn ? 'Phrasebook' : '辞典'}</span>
-                </span>
-              </button>
+        {/* 2. Phrasebook / Kamus Perhotelan Button */}
+        <button
+          type="button"
+          data-testid="lobby-btn-kamus"
+          onClick={onOpenKamus}
+          className="group absolute left-[7.6%] right-[8.5%] top-[48.3%] h-[14.2%] cursor-pointer hover:bg-amber-200/10 active:bg-black/20 focus-visible:outline-2 focus-visible:outline-amber-300 transition-colors rounded-[2px]"
+        >
+          <div className="absolute inset-y-0 left-[24%] right-[4%] flex items-center px-[1.5cqw] min-w-0">
+            <span
+              className={`truncate text-[#fde8c8] group-hover:text-amber-200 leading-none drop-shadow-[0_2px_0_rgba(20,11,6,0.95)] ${
+                isJa
+                  ? 'font-pixel-jp font-bold text-[clamp(12px,5.8cqw,28px)] tracking-wider'
+                  : isId
+                    ? 'font-pixel-header text-[clamp(7px,3.1cqw,16px)] tracking-tight'
+                    : 'font-pixel-header text-[clamp(8px,4.1cqw,20px)] tracking-wide'
+              }`}
+            >
+              {t3(language, 'Kamus Perhotelan', 'Phrasebook', '辞典')}
+            </span>
+          </div>
+        </button>
 
-              <button
-                type="button"
-                data-testid="lobby-btn-setting"
-                onClick={handleOpenSettings}
-                className="pixel-btn bg-[#241b16] hover:bg-[#33261f] text-amber-100 px-1.5 py-2 sm:px-3 sm:py-2.5 md:px-5 md:py-3.5 flex items-center justify-between gap-1 sm:gap-2 md:gap-3 text-left border-2 border-[#5a3f2d] min-w-0"
-              >
-                <span className="flex items-center gap-1 sm:gap-2 md:gap-3 font-pixel-header text-[7.5px] sm:text-[11px] md:text-[16px] leading-none whitespace-nowrap shrink-0">
-                  <Settings className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 md:w-4 md:h-4 text-amber-300 shrink-0" />
-                  <span>{isEn ? 'Settings' : '設定'}</span>
-                </span>
-              </button>
-            </nav>
+        {/* 3. Settings / Pengaturan Button */}
+        <button
+          type="button"
+          data-testid="lobby-btn-setting"
+          onClick={handleOpenSettings}
+          className="group absolute left-[7.6%] right-[8.5%] top-[65.6%] h-[14.6%] cursor-pointer hover:bg-amber-200/10 active:bg-black/20 focus-visible:outline-2 focus-visible:outline-amber-300 transition-colors rounded-[2px]"
+        >
+          <div className="absolute inset-y-0 left-[24%] right-[4%] flex items-center px-[1.5cqw] min-w-0">
+            <span
+              className={`truncate text-[#fde8c8] group-hover:text-amber-200 leading-none drop-shadow-[0_2px_0_rgba(20,11,6,0.95)] ${
+                isJa
+                  ? 'font-pixel-jp font-bold text-[clamp(12px,5.8cqw,28px)] tracking-wider'
+                  : isId
+                    ? 'font-pixel-header text-[clamp(8px,3.7cqw,18px)] tracking-wide'
+                    : 'font-pixel-header text-[clamp(8px,4.1cqw,20px)] tracking-wide'
+              }`}
+            >
+              {t3(language, 'Pengaturan', 'Settings', '設定')}
+            </span>
+          </div>
+        </button>
+      </nav>
 
+      {/* Bottom Footer Bar inside Lobby_UI.png (ID | EN | JA + Shift progress) */}
+      <div className="absolute left-[6.5%] right-[6.5%] top-[88.2%] bottom-[2.5%] flex items-center justify-between gap-1.5 min-w-0">
+        <div
+          role="group"
+          aria-label={t3(language, 'Pengalih Bahasa Lobi', 'Lobby Language Switcher', 'ロビー言語切替')}
+          className="flex items-center bg-[#18100c] border border-[#7c563a] rounded-[2px] overflow-hidden shrink-0"
+        >
+          <button
+            type="button"
+            data-testid="lobby-lang-toggle-id"
+            aria-pressed={language === 'id'}
+            onClick={() => onChangeLanguage('id')}
+            className={`px-[1.4cqw] py-[0.8cqw] text-[clamp(6.5px,2.1cqw,11px)] font-bold leading-none transition-colors ${
+              language === 'id'
+                ? 'bg-amber-600 text-amber-50'
+                : 'text-amber-200/70 hover:text-amber-100'
+            }`}
+          >
+            ID
+          </button>
+          <button
+            type="button"
+            data-testid="lobby-lang-toggle-en"
+            aria-pressed={language === 'en'}
+            onClick={() => onChangeLanguage('en')}
+            className={`px-[1.4cqw] py-[0.8cqw] text-[clamp(6.5px,2.1cqw,11px)] font-bold leading-none transition-colors ${
+              language === 'en'
+                ? 'bg-amber-600 text-amber-50'
+                : 'text-amber-200/70 hover:text-amber-100'
+            }`}
+          >
+            EN
+          </button>
+          <button
+            type="button"
+            data-testid="lobby-lang-toggle-ja"
+            aria-pressed={language === 'ja'}
+            onClick={() => onChangeLanguage('ja')}
+            className={`px-[1.4cqw] py-[0.8cqw] text-[clamp(6.5px,2.1cqw,11px)] font-bold leading-none transition-colors ${
+              language === 'ja'
+                ? 'bg-amber-600 text-amber-50'
+                : 'text-amber-200/70 hover:text-amber-100'
+            }`}
+          >
+            JA
+          </button>
+        </div>
+
+        <div className="flex flex-col items-end justify-center min-w-0 leading-tight">
+          <span className="text-[clamp(7px,2.5cqw,13px)] font-bold text-amber-200/90 tabular-nums truncate">
+            {t3(
+              language,
+              `Shift: ${completedCount}/${TOTAL_DAILY_SHIFTS}`,
+              `Shifts: ${completedCount}/${TOTAL_DAILY_SHIFTS}`,
+              `完了シフト：${completedCount}/${TOTAL_DAILY_SHIFTS}`
+            )}
+          </span>
+          {!isId && showTranslation && (
+            <span className="text-[clamp(6px,1.9cqw,10px)] text-amber-300/75 leading-none truncate">
+              {isEn ? 'ID Trans ON' : '翻訳表示オン'}
+            </span>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+
+  const renderSceneLayers = () => (
+    <>
+      {/* Layer 1: Background.png exact frame (zero extra crop distortion) */}
+      <img
+        src={lobbyBgUrl}
+        alt={t3(
+          language,
+          'Lobi resepsionis kayu Alps Hotel Hakuba yang hangat dengan pemandangan pegunungan bersalju',
+          'Alps Hotel Hakuba cozy wooden reception lobby with snowy mountain window view',
+          '雪山を望むアルプスホテル白馬のフロントロビー'
+        )}
+        draggable={false}
+        className="absolute inset-0 w-full h-full object-fill [image-rendering:pixelated] pointer-events-none"
+      />
+
+      {/* Layer 2: Johan Front Office Avatar (strictly Front Office staff) */}
+      <div className="absolute inset-x-0 top-0 bottom-[32.0%] overflow-hidden pointer-events-none z-10">
+        <div className="absolute bottom-[-3px] left-[69.0%] -translate-x-1/2 h-[53.4%] aspect-[1296/1616] animate-pixel-bob flex items-end justify-center">
+          <ReceptionistPixelSprite className="w-full h-full drop-shadow-[0_4px_8px_rgba(0,0,0,0.5)]" />
+        </div>
+      </div>
+
+      {/* Layer 2.5: Exact Counter Monitor Cutout so Johan stands authentically behind the desk monitor */}
+      <img
+        src={lobbyBgUrl}
+        alt=""
+        aria-hidden="true"
+        draggable={false}
+        style={{
+          clipPath: 'polygon(59.7% 60.2%, 67.1% 60.2%, 68.1% 67.9%, 60.8% 67.9%)',
+        }}
+        className="absolute inset-0 w-full h-full object-fill [image-rendering:pixelated] pointer-events-none z-[15]"
+      />
+
+      {/* Layer 3: Localized Pixel Speech Bubble to the RIGHT of Johan */}
+      <div className="absolute left-[74.6%] top-[44.8%] w-[18.2%] z-20 pointer-events-none">
+        <div className="relative bg-[#fef6e4] border-2 border-[#4a2e19] shadow-[2px_3px_0_rgba(13,9,7,0.85)] px-[0.7cqw] py-[0.55cqw] rounded-[4px]">
+          <p
+            data-testid="lobby-welcome-bubble"
+            className={`text-[#26160c] font-bold leading-snug text-center break-words ${
+              isJa
+                ? 'text-[clamp(8px,1.08cqw,19px)]'
+                : 'text-[clamp(6.5px,0.96cqw,17px)]'
+            }`}
+          >
+            {t3(
+              language,
+              'Selamat datang di Alps Hotel Hakuba!',
+              'Welcome to Alps Hotel Hakuba!',
+              'アルプスホテル白馬へようこそ！'
+            )}
+          </p>
+          {/* Crisp pixel speech tail pointing LEFT toward Front Office staff */}
+          <span
+            aria-hidden="true"
+            className="absolute -left-[6px] top-[42%] -translate-y-1/2 w-[clamp(7px,0.75cqw,12px)] h-[clamp(7px,0.75cqw,12px)] bg-[#fef6e4] border-l-2 border-b-2 border-[#4a2e19] rotate-45"
+          />
+        </div>
+      </div>
+
+      {/* Interactive Desk Bell Hotspot aligned with the brass bell on the counter */}
+      <button
+        type="button"
+        onClick={onRingBell}
+        aria-label={t3(language, 'Bunyikan Bel Resepsionis', 'Ring Front Desk Bell', '呼び鈴を鳴らす')}
+        title={t3(language, 'Bunyikan Bel', 'Ring Bell', 'ベルを鳴らす')}
+        className="absolute left-[54.8%] top-[60.5%] w-[5.2%] h-[8.5%] z-20 cursor-pointer rounded-full hover:bg-amber-300/20 focus-visible:outline-2 focus-visible:outline-amber-300 transition-colors"
+      />
+    </>
+  );
+
+  return (
+    <main
+      ref={stageHostRef}
+      className="relative h-dvh w-screen bg-[#150f0c] text-[#fef6e4] overflow-hidden select-none"
+    >
+      {stageLayout.isPortraitMobile ? (
+        /* Mobile Portrait: Full-bleed blurred/warm backdrop + crisp top reception stage + tappable Lobby_UI card below */
+        <div className="relative h-full w-full flex flex-col min-h-0 overflow-y-auto no-scrollbar">
+          <img
+            src={lobbyBgUrl}
+            alt=""
+            aria-hidden="true"
+            draggable={false}
+            className="fixed inset-0 w-full h-full object-cover object-center [image-rendering:pixelated] brightness-50 blur-[1px] pointer-events-none"
+          />
+
+          <div className="relative z-10 flex-1 min-h-0 flex flex-col items-center justify-center gap-3 p-2.5 pb-4">
             {aiNotice && (
-              <div className="bg-amber-950/90 border-2 border-amber-500 px-2 py-1.5 md:px-3 md:py-2 text-[9px] md:text-xs text-amber-200 break-words">
+              <div className="w-full max-w-[340px] bg-amber-950/95 border-2 border-amber-500 px-3 py-1.5 text-[10px] text-amber-200 text-center shadow-lg shrink-0">
                 {aiNotice}
               </div>
             )}
 
-            <div className="pt-1.5 sm:pt-2.5 md:pt-3 border-t border-[#422f22] text-[7px] sm:text-[9px] md:text-[11px] leading-tight text-amber-200/70 flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-0.5 sm:gap-x-2">
-              <span className="break-words">
-                {isEn
-                  ? showTranslation
-                    ? 'Language: English · ID Trans ON'
-                    : 'Language: English'
-                  : showTranslation
-                    ? '言語：日本語 · 翻訳表示オン'
-                    : '言語：日本語'}
-              </span>
-              <span className="tabular-nums whitespace-nowrap">
-                {isEn
-                  ? `Shifts: ${completedCount}/${TOTAL_DAILY_SHIFTS}`
-                  : `完了シフト：${completedCount}/${TOTAL_DAILY_SHIFTS}`}
-              </span>
-            </div>
-          </section>
+            <section
+              aria-label={t3(
+                language,
+                'Area Resepsionis ALPS HOTEL HAKUBA',
+                'ALPS HOTEL HAKUBA Front Desk Scene',
+                'アルプスホテル白馬 フロントロビー'
+              )}
+              className="@container relative w-full max-w-[440px] aspect-[1672/941] shrink-0 overflow-hidden shadow-[0_10px_24px_rgba(0,0,0,0.65)] border-2 border-[#4a2e19] bg-[#160f0c]"
+            >
+              {renderSceneLayers()}
+            </section>
 
-          {/* Right Side: Detailed Pixel-Art Front Desk Scene */}
-          <section
-            aria-label={isEn ? 'ALPS HOTEL HAKUBA Front Desk Scene' : 'アルプスホテル白馬 フロントロビー'}
-            className="md:col-span-8 min-w-0 pixel-panel bg-gradient-to-b from-[#251b18] via-[#342319] to-[#231710] flex flex-col justify-between overflow-hidden min-h-[210px] sm:min-h-[300px] md:min-h-[500px] relative"
-          >
-            {/* Upper Interior Wall */}
-            <div className="relative flex-1 p-2 sm:p-4 md:p-6 flex flex-col justify-between min-w-0">
-              <div className="absolute inset-0 pointer-events-none">
-                <div className="absolute inset-x-0 bottom-0 h-[36%] bg-[#2d1d14] border-t-4 border-[#1b110c]" />
-                <div className="absolute left-[22%] top-2 w-16 h-16 md:w-28 md:h-28 bg-amber-400/12 blur-xl rounded-full" />
-                <div className="absolute right-[22%] top-2 w-16 h-16 md:w-28 md:h-28 bg-amber-400/12 blur-xl rounded-full" />
-              </div>
-
-              {/* Top Signboard Banner */}
-              <div className="relative z-10 flex items-start justify-between gap-1 sm:gap-2 md:gap-3 flex-nowrap min-w-0">
-                <div className="flex items-center gap-1 sm:gap-2 md:gap-3 shrink-0">
-                  <div className="grid grid-cols-4 gap-0.5 sm:gap-1 bg-[#1d120d] border md:border-2 border-[#5c3e2c] p-0.5 sm:p-1 md:p-1.5">
-                    {Array.from({ length: 12 }).map((_, i) => (
-                      <div
-                        key={i}
-                        className="w-1 h-1.5 sm:w-1.5 sm:h-2 md:w-2 md:h-3 bg-amber-500/85 border border-amber-900"
-                      />
-                    ))}
-                  </div>
-                  <div className="flex items-center justify-center w-7 h-5 sm:w-11 sm:h-9 md:w-14 md:h-11 bg-[#f5ebd6] border-2 md:border-4 border-[#5c3e2c] text-[#1c1917] font-pixel-header text-[5px] sm:text-[8px] md:text-[9px] leading-none tabular-nums">
-                    21:00
-                  </div>
-                </div>
-
-                <div className="bg-[#16263a] border md:border-2 border-[#d4a359] px-1 py-0.5 sm:px-2.5 sm:py-1.5 md:px-4 md:py-2 text-center shadow-[2px_2px_0_#0b111b] md:shadow-[3px_3px_0_#0b111b] min-w-0">
-                  <div className="font-pixel-header text-[5px] sm:text-[9px] md:text-xs text-amber-200 tracking-normal sm:tracking-wider md:tracking-widest leading-tight sm:whitespace-nowrap">
-                    {isEn ? 'ALPS HOTEL HAKUBA' : 'アルプスホテル白馬'}
-                  </div>
-                  <div className="text-[5px] sm:text-[8px] md:text-[11px] text-amber-100/80 mt-0.5 leading-tight sm:whitespace-nowrap">
-                    {isEn ? 'FRONT DESK · RECEPTION' : 'フロント受付 · ロビー'}
-                  </div>
-                </div>
-              </div>
-
-              {/* Center Interior Backdrop */}
-              <div className="relative z-10 flex-1 flex items-end justify-center gap-2 sm:gap-5 md:gap-10 pt-1.5 sm:pt-3 md:pt-4 min-w-0">
-                <div className="block mb-1 sm:mb-2 md:mb-4 bg-[#0f172a] border-2 md:border-4 border-[#5c3e2c] shadow-[2px_2px_0_#0d0907] md:shadow-[4px_4px_0_#0d0907] p-0.5 md:p-1 shrink-0">
-                  <svg
-                    viewBox="0 0 96 64"
-                    className="w-14 h-10 sm:w-28 sm:h-20 md:w-40 md:h-28"
-                    shapeRendering="crispEdges"
-                    aria-label={isEn ? 'Hakuba Mountain Window View' : '白馬連峰を望む窓'}
-                  >
-                    <rect x="0" y="0" width="96" height="64" fill="#0f213d" />
-                    <rect x="0" y="24" width="96" height="20" fill="#1b365d" />
-                    <rect x="14" y="8" width="2" height="2" fill="#fef3c7" />
-                    <rect x="34" y="13" width="1" height="1" fill="#fde68a" />
-                    <rect x="78" y="9" width="6" height="6" fill="#fef3c7" />
-                    <rect x="64" y="15" width="2" height="2" fill="#fde68a" />
-                    <polygon points="4,52 28,18 52,52" fill="#334155" />
-                    <polygon points="22,27 28,18 34,27 30,26 28,29 25,26" fill="#f8fafc" />
-                    <polygon points="36,52 64,14 92,52" fill="#475569" />
-                    <polygon points="56,25 64,14 72,25 68,24 64,28 60,24" fill="#f8fafc" />
-                    <rect x="10" y="44" width="4" height="12" fill="#0f3d2e" />
-                    <rect x="8" y="48" width="8" height="8" fill="#14532d" />
-                    <rect x="82" y="42" width="4" height="14" fill="#0f3d2e" />
-                    <rect x="79" y="47" width="10" height="9" fill="#14532d" />
-                    <rect x="47" y="0" width="2" height="64" fill="#5c3e2c" />
-                    <rect x="0" y="34" width="96" height="2" fill="#5c3e2c" />
-                  </svg>
-                </div>
-
-                {/* Welcoming Pixel Receptionist behind counter */}
-                <div className="flex flex-col items-center shrink-0 -mb-3 sm:-mb-5 md:-mb-7">
-                  <div className="relative z-10 -mb-1 sm:-mb-2 md:-mb-3 bg-[#1b130f]/95 border border-[#7c583c] px-1.5 sm:px-2 md:px-2.5 py-0.5 text-[7px] sm:text-[9px] md:text-[11px] text-amber-200 whitespace-nowrap leading-none">
-                    {isEn ? 'Welcome!' : 'いらっしゃいませ！'}
-                  </div>
-                  <div className="animate-pixel-bob">
-                    <ReceptionistPixelSprite className="w-[74px] h-[92px] sm:w-[122px] sm:h-[152px] md:w-[186px] md:h-[232px] drop-shadow-[0_4px_8px_rgba(0,0,0,0.45)] md:drop-shadow-[0_6px_12px_rgba(0,0,0,0.5)]" />
-                  </div>
-                </div>
-
-                {/* Right Interior Pine Plant */}
-                <div className="hidden md:flex flex-col items-center mb-3 shrink-0">
-                  <svg
-                    viewBox="0 0 28 36"
-                    className="w-16 h-20"
-                    shapeRendering="crispEdges"
-                    aria-hidden="true"
-                  >
-                    <rect x="10" y="24" width="8" height="10" fill="#7c2d12" />
-                    <rect x="9" y="23" width="10" height="2" fill="#9a3412" />
-                    <rect x="13" y="14" width="2" height="10" fill="#451a03" />
-                    <rect x="8" y="11" width="12" height="5" fill="#15803d" />
-                    <rect x="10" y="6" width="8" height="6" fill="#16a34a" />
-                    <rect x="6" y="15" width="7" height="4" fill="#166534" />
-                    <rect x="15" y="14" width="7" height="4" fill="#166534" />
-                  </svg>
-                </div>
-              </div>
-            </div>
-
-            {/* Foreground Wooden Reception Counter */}
-            <div className="relative z-20 w-full bg-[#6d452c] border-t-4 border-[#9c6946] shadow-[inset_0_-6px_0_#462a19] px-1.5 py-1.5 sm:px-3.5 sm:py-2.5 md:px-6 md:py-3 flex items-end justify-between gap-1.5 sm:gap-3 md:gap-4 min-w-0">
-              <div className="flex items-end gap-1.5 sm:gap-3 md:gap-4 min-w-0">
-                <button
-                  type="button"
-                  onClick={onRingBell}
-                  aria-label={isEn ? 'Ring Front Desk Bell' : '呼び鈴を鳴らす'}
-                  className="group flex flex-col items-center gap-0.5 md:gap-1 focus-visible:outline-2 focus-visible:outline-amber-300 shrink-0"
-                >
-                  <ReceptionBellPixelIcon className="w-6 h-5 sm:w-8 sm:h-7 md:w-10 md:h-8 group-hover:-translate-y-0.5 transition-transform" />
-                  <span className="text-[6.5px] sm:text-[9px] md:text-[10px] leading-none bg-[#241610]/90 text-amber-200 px-1 md:px-1.5 py-0.5 border border-[#4a3525]">
-                    {isEn ? 'Bell' : 'ベル'}
-                  </span>
-                </button>
-
-                <div className="bg-[#3b2516] border-2 border-[#7c5338] px-2 py-1 md:px-3 md:py-1.5 text-[9px] md:text-xs text-amber-100 hidden sm:block min-w-0">
-                  <div className="text-[8px] md:text-[10px] text-amber-300 font-bold truncate">
-                    {isEn ? 'FRONT DESK · RECEPTION' : 'フロント・レセプション'}
-                  </div>
-                  <div className="text-amber-100/85 truncate">
-                    {isEn
-                      ? 'Ready to welcome Hakuba leisure & business guests'
-                      : '観光・ビジネスのお客様をお迎えしています'}
-                  </div>
-                </div>
-              </div>
-
-              <div className="bg-[#1c2633] border md:border-2 border-[#475569] px-1.5 py-1 sm:px-2.5 sm:py-1.5 md:px-3 md:py-1.5 flex items-center gap-1 sm:gap-2 md:gap-2.5 shrink-0">
-                <PmsMonitorPixelIcon activeAlert={false} className="w-5 h-4 sm:w-8 sm:h-7 md:w-10 md:h-9 shrink-0" />
-                <div className="text-left">
-                  <div className="font-pixel-header text-[6px] sm:text-[8px] md:text-[9px] leading-tight text-emerald-300 whitespace-nowrap">
-                    {isEn ? 'ALPS PMS' : 'アルプス PMS'}
-                  </div>
-                  <div className="text-[7px] sm:text-[9px] md:text-[11px] leading-tight text-slate-300 whitespace-nowrap">
-                    {isEn ? 'Standby · Ready' : '待機中 · 準備完了'}
-                  </div>
-                </div>
-              </div>
-            </div>
-          </section>
+            {renderMenuCard('w-full max-w-[320px]')}
+          </div>
         </div>
-      </div>
+      ) : (
+        /* Desktop / Tablet / Mobile Landscape: Full-bleed 100% Background + Overlapping Left Menu Card (Reference framing) */
+        <div className="relative h-full w-full overflow-hidden">
+          {/* Exact cover-computed full-bleed stage (zero outer black bars, pixel-locked Johan/monitor/bubble!) */}
+          <section
+            aria-label={t3(
+              language,
+              'Area Resepsionis ALPS HOTEL HAKUBA',
+              'ALPS HOTEL HAKUBA Front Desk Scene',
+              'アルプスホテル白馬 フロントロビー'
+            )}
+            style={{
+              left: `${stageLayout.coverLeft}px`,
+              top: `${stageLayout.coverTop}px`,
+              width: `${stageLayout.coverWidth}px`,
+              height: `${stageLayout.coverHeight}px`,
+            }}
+            className="@container absolute overflow-hidden bg-[#160f0c]"
+          >
+            {renderSceneLayers()}
+          </section>
+
+          {/* Overlapping Left Navigation Panel (flush/cleanly inset on left, deep shadow, Reference proportions) */}
+          <div className="absolute left-[clamp(14px,3.2vw,60px)] top-1/2 -translate-y-1/2 z-30 flex flex-col items-start gap-2 pointer-events-none">
+            {aiNotice && (
+              <div className="pointer-events-auto w-[min(32.3vw,560px,calc(82dvh*1376/1664))] bg-amber-950/95 border-2 border-amber-500 px-2.5 py-1 text-[10px] sm:text-xs text-amber-200 text-center shadow-lg">
+                {aiNotice}
+              </div>
+            )}
+            {renderMenuCard(
+              'pointer-events-auto w-[min(32.3vw,560px,calc(82dvh*1376/1664))]'
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Unified 12-Shift Daily Path Modal (4x3 Grid) */}
       {isDailyPathOpen && (
         <div
           role="dialog"
           aria-modal="true"
-          aria-label={isEn ? '12-Shift Daily Path' : '12日間フロント研修パス'}
+          aria-label={t3(
+            language,
+            'Daftar Shift Harian (1–12)',
+            '12-Shift Daily Path',
+            '12日間フロント研修パス'
+          )}
           data-testid="daily-path-modal"
           className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-2 sm:p-4 overflow-hidden"
         >
@@ -394,14 +532,22 @@ export const StartScreen: React.FC<StartScreenProps> = ({
             <div className="shrink-0 flex items-start justify-between gap-2 md:gap-3 pb-1.5 sm:pb-2 md:pb-3 border-b border-[#4a3525]">
               <div className="min-w-0">
                 <div className="text-[8px] sm:text-[10px] md:text-[11px] text-amber-300 font-bold uppercase tracking-wide md:tracking-wider leading-none">
-                  {isEn
-                    ? 'ALPS HOTEL HAKUBA · DAILY SHIFTS'
-                    : 'アルプスホテル白馬 · 日別シフト'}
+                  {t3(
+                    language,
+                    'ALPS HOTEL HAKUBA · SHIFT HARIAN',
+                    'ALPS HOTEL HAKUBA · DAILY SHIFTS',
+                    'アルプスホテル白馬 · 日別シフト'
+                  )}
                 </div>
                 <h2 className="font-pixel-header text-[10px] sm:text-xs md:text-base text-[#fef6e4] leading-tight mt-0.5 md:mt-1 break-words">
-                  {isEn ? 'Select Shift (1–12)' : 'シフトを選択（1〜12）'}
+                  {t3(
+                    language,
+                    'Pilih Shift (1–12)',
+                    'Select Shift (1–12)',
+                    'シフトを選択（1〜12）'
+                  )}
                 </h2>
-                {showTranslation && (
+                {!isId && showTranslation && (
                   <p className="text-[9px] md:text-[11px] text-amber-200/80 mt-0.5 md:mt-1 leading-snug">
                     Pilih shift harian (1–12). Selesaikan shift untuk membuka hari berikutnya.
                   </p>
@@ -409,15 +555,23 @@ export const StartScreen: React.FC<StartScreenProps> = ({
               </div>
               <div className="flex items-center gap-1.5 sm:gap-2 md:gap-3 shrink-0">
                 <span className="text-[9px] sm:text-[10px] md:text-xs text-amber-200/80 tabular-nums whitespace-nowrap">
-                  {isEn
-                    ? `${completedCount}/${TOTAL_DAILY_SHIFTS} Cleared`
-                    : `${completedCount}/${TOTAL_DAILY_SHIFTS} 完了`}
+                  {t3(
+                    language,
+                    `${completedCount}/${TOTAL_DAILY_SHIFTS} Selesai`,
+                    `${completedCount}/${TOTAL_DAILY_SHIFTS} Cleared`,
+                    `${completedCount}/${TOTAL_DAILY_SHIFTS} 完了`
+                  )}
                 </span>
                 <button
                   type="button"
                   disabled={isLoadingAi}
                   onClick={() => setIsDailyPathOpen(false)}
-                  aria-label={isEn ? 'Close Daily Path' : 'シフト選択を閉じる'}
+                  aria-label={t3(
+                    language,
+                    'Tutup Pilihan Shift',
+                    'Close Daily Path',
+                    'シフト選択を閉じる'
+                  )}
                   className="pixel-btn bg-[#33241c] disabled:opacity-50 text-amber-200 p-1 md:p-1.5 shrink-0"
                 >
                   <X className="w-3.5 h-3.5 md:w-4 md:h-4" />
@@ -428,7 +582,7 @@ export const StartScreen: React.FC<StartScreenProps> = ({
             {/* 4x3 Grid of Numeric Shift Cards */}
             <div
               role="grid"
-              aria-label={isEn ? 'Shifts 1 to 12' : 'シフト1〜12'}
+              aria-label={t3(language, 'Shift 1 sampai 12', 'Shifts 1 to 12', 'シフト1〜12')}
               className="grid grid-cols-4 gap-1.5 sm:gap-2 md:gap-3 p-0.5 overflow-y-auto no-scrollbar md:overflow-visible min-h-0"
             >
               {shiftNumbers.map((num) => {
@@ -450,15 +604,24 @@ export const StartScreen: React.FC<StartScreenProps> = ({
                     aria-label={
                       unlocked
                         ? grade
-                          ? isEn
-                            ? `Shift ${num}, Grade ${grade}`
-                            : `シフト${num}、評価${grade}`
-                          : isEn
-                            ? `Start Shift ${num}`
-                            : `シフト${num}を開始`
-                        : isEn
-                          ? `Shift ${num} Locked`
-                          : `シフト${num}（ロック中）`
+                          ? t3(
+                              language,
+                              `Shift ${num}, Peringkat ${grade}`,
+                              `Shift ${num}, Grade ${grade}`,
+                              `シフト${num}、評価${grade}`
+                            )
+                          : t3(
+                              language,
+                              `Mulai Shift ${num}`,
+                              `Start Shift ${num}`,
+                              `シフト${num}を開始`
+                            )
+                        : t3(
+                            language,
+                            `Shift ${num} Terkunci`,
+                            `Shift ${num} Locked`,
+                            `シフト${num}（ロック中）`
+                          )
                     }
                     onClick={() => {
                       if (!unlocked || isLoadingAi) return;
@@ -510,9 +673,12 @@ export const StartScreen: React.FC<StartScreenProps> = ({
 
             {isLoadingAi && (
               <div className="shrink-0 bg-[#1a130f] border border-amber-500/60 px-2.5 py-1.5 md:px-3 md:py-2 text-[10px] md:text-xs text-amber-200 text-center">
-                {isEn
-                  ? `Preparing Shift ${loadingShiftDay ?? frontierShift}...`
-                  : `第${loadingShiftDay ?? frontierShift}日シフトを準備中...`}
+                {t3(
+                  language,
+                  `Mempersiapkan Shift ${loadingShiftDay ?? frontierShift}...`,
+                  `Preparing Shift ${loadingShiftDay ?? frontierShift}...`,
+                  `第${loadingShiftDay ?? frontierShift}日シフトを準備中...`
+                )}
               </div>
             )}
 
@@ -531,12 +697,12 @@ export const StartScreen: React.FC<StartScreenProps> = ({
                 className="pixel-btn bg-[#2d211a] disabled:opacity-50 text-amber-200 px-2.5 py-1.5 md:px-4 md:py-2.5 text-[10px] md:text-xs flex items-center gap-1 md:gap-2"
               >
                 <ArrowLeft className="w-3 h-3 md:w-4 md:h-4" />
-                <span>{isEn ? 'Back' : '戻る'}</span>
+                <span>{t3(language, 'Kembali', 'Back', '戻る')}</span>
               </button>
 
               {dailyProgress.debugUnlockAll && (
                 <span className="text-[9px] md:text-[11px] text-sky-300 tabular-nums">
-                  {isEn ? 'All Shifts Unlocked' : '全シフト解放中'}
+                  {t3(language, 'Semua Shift Terbuka', 'All Shifts Unlocked', '全シフト解放中')}
                 </span>
               )}
             </div>
@@ -549,7 +715,7 @@ export const StartScreen: React.FC<StartScreenProps> = ({
         <div
           role="dialog"
           aria-modal="true"
-          aria-label={isEn ? 'Game Settings' : '設定'}
+          aria-label={t3(language, 'Pengaturan', 'Game Settings', '設定')}
           data-testid="settings-modal"
           className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-2 sm:p-4 overflow-hidden"
         >
@@ -560,12 +726,12 @@ export const StartScreen: React.FC<StartScreenProps> = ({
                 onClick={handleTitleTap}
                 className="font-pixel-header text-xs sm:text-sm text-amber-300 select-none cursor-default"
               >
-                {isEn ? 'Settings' : '設定'}
+                {t3(language, 'Pengaturan', 'Settings', '設定')}
               </h2>
               <button
                 type="button"
                 onClick={handleCloseSettings}
-                aria-label={isEn ? 'Close Settings' : '設定を閉じる'}
+                aria-label={t3(language, 'Tutup Pengaturan', 'Close Settings', '設定を閉じる')}
                 className="pixel-btn bg-[#33241c] text-amber-200 p-1 sm:p-1.5 shrink-0"
               >
                 <X className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -577,29 +743,29 @@ export const StartScreen: React.FC<StartScreenProps> = ({
                 <div className="flex items-center justify-between gap-2 text-amber-200 font-bold">
                   <span className="flex items-center gap-1.5">
                     <Languages className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-300 shrink-0" />
-                    <span>{isEn ? 'Training Language' : '研修言語'}</span>
+                    <span>{t3(language, 'Bahasa Pelatihan', 'Training Language', '研修言語')}</span>
                   </span>
                   <span className="text-[10px] font-normal text-amber-200/70">
-                    {isEn ? 'English' : '日本語'}
+                    {t3(language, 'Bahasa Indonesia', 'English', '日本語')}
                   </span>
                 </div>
                 <div
                   role="group"
-                  aria-label={isEn ? 'Language Selector' : '言語切替'}
-                  className="grid grid-cols-2 gap-1.5 sm:gap-2"
+                  aria-label={t3(language, 'Pemilih Bahasa', 'Language Selector', '言語切替')}
+                  className="grid grid-cols-3 gap-1.5 sm:gap-2"
                 >
                   <button
                     type="button"
-                    data-testid="lang-toggle-ja"
-                    aria-pressed={language === 'ja'}
-                    onClick={() => onChangeLanguage('ja')}
+                    data-testid="lang-toggle-id"
+                    aria-pressed={language === 'id'}
+                    onClick={() => onChangeLanguage('id')}
                     className={`pixel-btn px-2 py-1.5 sm:px-3 sm:py-1.5 text-[10px] sm:text-xs font-bold ${
-                      language === 'ja'
-                        ? 'bg-amber-700 text-amber-50 border-amber-400'
+                      language === 'id'
+                        ? 'bg-emerald-700 text-emerald-50 border-emerald-400'
                         : 'bg-[#2a1f18] text-amber-200/75'
                     }`}
                   >
-                    {isEn ? 'Japanese' : '日本語'}
+                    {t3(language, 'Indonesia', 'Indonesian', 'インドネシア語')}
                   </button>
                   <button
                     type="button"
@@ -612,36 +778,51 @@ export const StartScreen: React.FC<StartScreenProps> = ({
                         : 'bg-[#2a1f18] text-amber-200/75'
                     }`}
                   >
-                    {isEn ? 'English' : '英語'}
+                    {t3(language, 'Inggris', 'English', '英語')}
+                  </button>
+                  <button
+                    type="button"
+                    data-testid="lang-toggle-ja"
+                    aria-pressed={language === 'ja'}
+                    onClick={() => onChangeLanguage('ja')}
+                    className={`pixel-btn px-2 py-1.5 sm:px-3 sm:py-1.5 text-[10px] sm:text-xs font-bold ${
+                      language === 'ja'
+                        ? 'bg-amber-700 text-amber-50 border-amber-400'
+                        : 'bg-[#2a1f18] text-amber-200/75'
+                    }`}
+                  >
+                    {t3(language, 'Jepang', 'Japanese', '日本語')}
                   </button>
                 </div>
               </div>
 
-              {/* Symmetric 2x2 Toggle Grid Across All Devices */}
+              {/* Symmetric Toggle Grid Across All Devices */}
               <div className="grid grid-cols-2 gap-1.5 sm:gap-2">
-                <button
-                  type="button"
-                  data-testid="settings-toggle-translation"
-                  onClick={onToggleTranslation}
-                  aria-pressed={showTranslation}
-                  className={`w-full pixel-btn px-2 py-1.5 sm:px-3 sm:py-2 flex items-center justify-between gap-1.5 min-w-0 ${
-                    showTranslation
-                      ? 'bg-amber-700 text-amber-50'
-                      : 'bg-[#1a130f] text-amber-200/75'
-                  }`}
-                >
-                  <span className="flex items-center gap-1 sm:gap-1.5 min-w-0">
-                    <Languages className="w-3.5 h-3.5 shrink-0" />
-                    <span className="truncate">
-                      {isEn ? 'ID Trans' : 'インドネシア語訳'}
+                {!isId && (
+                  <button
+                    type="button"
+                    data-testid="settings-toggle-translation"
+                    onClick={onToggleTranslation}
+                    aria-pressed={showTranslation}
+                    className={`w-full pixel-btn px-2 py-1.5 sm:px-3 sm:py-2 flex items-center justify-between gap-1.5 min-w-0 ${
+                      showTranslation
+                        ? 'bg-amber-700 text-amber-50'
+                        : 'bg-[#1a130f] text-amber-200/75'
+                    }`}
+                  >
+                    <span className="flex items-center gap-1 sm:gap-1.5 min-w-0">
+                      <Languages className="w-3.5 h-3.5 shrink-0" />
+                      <span className="truncate">
+                        {isEn ? 'ID Trans' : 'インドネシア語訳'}
+                      </span>
                     </span>
-                  </span>
-                  <span className="font-bold shrink-0">
-                    {isEn ? (showTranslation ? 'ON' : 'OFF') : showTranslation ? 'オン' : 'オフ'}
-                  </span>
-                </button>
+                    <span className="font-bold shrink-0">
+                      {isEn ? (showTranslation ? 'ON' : 'OFF') : showTranslation ? 'オン' : 'オフ'}
+                    </span>
+                  </button>
+                )}
 
-                {!isEn && (
+                {isJa && (
                   <button
                     type="button"
                     onClick={onToggleFurigana}
@@ -673,11 +854,16 @@ export const StartScreen: React.FC<StartScreenProps> = ({
                   <span className="flex items-center gap-1 sm:gap-1.5 min-w-0">
                     <Volume2 className="w-3.5 h-3.5 shrink-0" />
                     <span className="truncate">
-                      {isEn ? 'Voice Narration' : '音声'}
+                      {t3(language, 'Narasi Suara', 'Voice Narration', '音声')}
                     </span>
                   </span>
                   <span className="font-bold shrink-0">
-                    {isEn ? (ttsEnabled ? 'ON' : 'OFF') : ttsEnabled ? 'オン' : 'オフ'}
+                    {t3(
+                      language,
+                      ttsEnabled ? 'NYALA' : 'MATI',
+                      ttsEnabled ? 'ON' : 'OFF',
+                      ttsEnabled ? 'オン' : 'オフ'
+                    )}
                   </span>
                 </button>
 
@@ -697,10 +883,17 @@ export const StartScreen: React.FC<StartScreenProps> = ({
                     ) : (
                       <VolumeX className="w-3.5 h-3.5 shrink-0" />
                     )}
-                    <span className="truncate">{isEn ? 'Sound Effects' : '効果音'}</span>
+                    <span className="truncate">
+                      {t3(language, 'Efek Suara', 'Sound Effects', '効果音')}
+                    </span>
                   </span>
                   <span className="font-bold shrink-0">
-                    {isEn ? (sfxEnabled ? 'ON' : 'OFF') : sfxEnabled ? 'オン' : 'オフ'}
+                    {t3(
+                      language,
+                      sfxEnabled ? 'NYALA' : 'MATI',
+                      sfxEnabled ? 'ON' : 'OFF',
+                      sfxEnabled ? 'オン' : 'オフ'
+                    )}
                   </span>
                 </button>
 
@@ -723,7 +916,9 @@ export const StartScreen: React.FC<StartScreenProps> = ({
                   >
                     <span className="flex items-center gap-1.5 min-w-0">
                       <RotateCcw className="w-3.5 h-3.5 shrink-0" />
-                      <span className="truncate">{isEn ? 'Reset Progress' : '進捗をリセット'}</span>
+                      <span className="truncate">
+                        {t3(language, 'Reset Progres', 'Reset Progress', '進捗をリセット')}
+                      </span>
                     </span>
                     <span className="text-[10px] opacity-80 tabular-nums shrink-0">
                       {`${completedCount}/${TOTAL_DAILY_SHIFTS}`}
@@ -735,9 +930,12 @@ export const StartScreen: React.FC<StartScreenProps> = ({
                     className="bg-[#291414] border-2 border-red-600 p-2 space-y-1.5"
                   >
                     <p className="text-[10px] sm:text-xs text-red-100 leading-snug">
-                      {isEn
-                        ? 'Reset all unlocked shifts and saved ranks back to Shift 1?'
-                        : '解放済みシフトと保存された評価ランクを第1日シフトに初期化しますか？'}
+                      {t3(
+                        language,
+                        'Reset seluruh shift yang terbuka dan peringkat tersimpan kembali ke Shift 1?',
+                        'Reset all unlocked shifts and saved ranks back to Shift 1?',
+                        '解放済みシフトと保存された評価ランクを第1日シフトに初期化しますか？'
+                      )}
                     </p>
                     <div className="grid grid-cols-2 gap-1.5">
                       <button
@@ -746,7 +944,7 @@ export const StartScreen: React.FC<StartScreenProps> = ({
                         onClick={() => setIsResetConfirmOpen(false)}
                         className="pixel-btn bg-[#2a1f18] text-amber-100 py-1.5 text-[10px] sm:text-xs"
                       >
-                        {isEn ? 'Cancel' : 'キャンセル'}
+                        {t3(language, 'Batal', 'Cancel', 'キャンセル')}
                       </button>
                       <button
                         type="button"
@@ -756,14 +954,17 @@ export const StartScreen: React.FC<StartScreenProps> = ({
                           setIsResetConfirmOpen(false);
                           setIsDebugRevealed(false);
                           setResetNotice(
-                            isEn
-                              ? 'Progress reset to Shift 1.'
-                              : '進捗を第1日シフトにリセットしました。'
+                            t3(
+                              language,
+                              'Progres direset ke Shift 1.',
+                              'Progress reset to Shift 1.',
+                              '進捗を第1日シフトにリセットしました。'
+                            )
                           );
                         }}
                         className="pixel-btn bg-red-700 hover:bg-red-600 text-red-50 py-1.5 text-[10px] sm:text-xs font-bold"
                       >
-                        {isEn ? 'Confirm Reset' : 'リセット確定'}
+                        {t3(language, 'Konfirmasi Reset', 'Confirm Reset', 'リセット確定')}
                       </button>
                     </div>
                   </div>
@@ -792,19 +993,21 @@ export const StartScreen: React.FC<StartScreenProps> = ({
                   <span className="flex items-center gap-1.5 min-w-0">
                     <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
                     <span className="truncate">
-                      {isEn
-                        ? 'Debug: Unlock All (1–12)'
-                        : 'デバッグ：全シフト解放（1〜12）'}
+                      {t3(
+                        language,
+                        'Debug: Buka Semua (1–12)',
+                        'Debug: Unlock All (1–12)',
+                        'デバッグ：全シフト解放（1〜12）'
+                      )}
                     </span>
                   </span>
                   <span className="font-bold shrink-0">
-                    {isEn
-                      ? dailyProgress.debugUnlockAll
-                        ? 'ON'
-                        : 'OFF'
-                      : dailyProgress.debugUnlockAll
-                        ? 'オン'
-                        : 'オフ'}
+                    {t3(
+                      language,
+                      dailyProgress.debugUnlockAll ? 'NYALA' : 'MATI',
+                      dailyProgress.debugUnlockAll ? 'ON' : 'OFF',
+                      dailyProgress.debugUnlockAll ? 'オン' : 'オフ'
+                    )}
                   </span>
                 </button>
               )}
@@ -816,7 +1019,7 @@ export const StartScreen: React.FC<StartScreenProps> = ({
                 onClick={handleCloseSettings}
                 className="pixel-btn bg-amber-600 text-amber-50 px-3.5 py-1.5 sm:px-4 sm:py-1.5 text-[10px] sm:text-xs font-bold"
               >
-                {isEn ? 'Save & Close' : '保存して閉じる'}
+                {t3(language, 'Simpan & Tutup', 'Save & Close', '保存して閉じる')}
               </button>
             </div>
           </div>

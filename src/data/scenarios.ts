@@ -7,6 +7,7 @@ import {
   ShiftGenerationResult,
 } from './scenarioRandomizer';
 import { attachEnglishTranslations } from './scenarioEnglish';
+import { attachIndonesianPlayableContent } from './scenarioIndonesian';
 import { attachJapaneseCompanionData } from './scenarioJapanese';
 
 export const STRUCTURED_SCENARIOS: GuestScenario[] = [
@@ -15,14 +16,14 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
     titleJa: '通常[つうじょう]チェックイン',
     titleId: 'Check-in Standar (Tamu Bisnis)',
     category: 'smooth_checkin',
-    guestName: '田中 健二 (Tanaka Kenji)',
-    guestNameRuby: '田中[たなか] 健二[けんじ]',
+    guestName: '{guest_name}',
+    guestNameRuby: '{guest_name}',
     archetype: 'salaryman',
     preferredPayment: 'Card',
     document: {
       docType: 'DriverLicense',
-      holderName: 'TANAKA KENJI',
-      holderNameRuby: '田中[たなか] 健二[けんじ]',
+      holderName: '{guest_name}',
+      holderNameRuby: '{guest_name}',
       documentNumber: 'JP-4402-9811',
       nationality: 'Japan',
       expiryDate: '2029-08-15',
@@ -32,8 +33,8 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
       {
         id: 'res-tanaka',
         bookingCode: 'OM-1042',
-        guestName: 'TANAKA KENJI',
-        guestNameRuby: '田中[たなか] 健二[けんじ]',
+        guestName: '{guest_name}',
+        guestNameRuby: '{guest_name}',
         roomType: 'Single',
         smoking: '禁煙',
         nights: 1,
@@ -61,17 +62,17 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
         waitFor: 'dialogue',
         stepRole: 'opening',
         guestLineJa:
-          'こんばんは。本日[ほんじつ]チェックインをお願[ねが]いしたい田中[たなか]です。',
+          'こんばんは。本日[ほんじつ]チェックインをお願[ねが]いしたい{guest_name}です。',
         guestLineId:
-          'Selamat malam. Saya Tanaka, ingin melakukan check-in hari ini.',
+          'Selamat malam. Saya {guest_name}, ingin melakukan check-in hari ini.',
         expression: 'neutral',
         choices: [
           {
             id: 'c1-keigo',
             textJa:
-              'いらっしゃいませ、田中様[たなかさま]。お待[ま]たせいたしました。',
+              'いらっしゃいませ、{guest_name}様[さま]。お待[ま]たせいたしました。',
             textId:
-              'Selamat datang, Tuan Tanaka. Mohon maaf telah menunggu.',
+              'Selamat datang, {guest_honorific} {guest_name}. Mohon maaf telah menunggu.',
             isCorrect: true,
             quality: 'keigo',
             reputationDelta: 1,
@@ -82,9 +83,9 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
           {
             id: 'c1-baito',
             textJa:
-              'いらっしゃいませ。田中様[たなかさま]の方[ほう]、ご予約[よやく]でよろしかったでしょうか。',
+              'いらっしゃいませ。{guest_name}様[さま]のご予約[よやく]でよろしかったでしょうか。',
             textId:
-              'Selamat datang. Untuk pihak Tuan Tanaka, apakah sudah ada reservasi tadi?',
+              'Selamat datang. Untuk pihak {guest_honorific} {guest_name}, apakah sudah ada reservasi tadi?',
             isCorrect: false,
             quality: 'baito_keigo',
             reputationDelta: -8,
@@ -92,18 +93,18 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
             guestReplyJa: 'あ、はい…予約[よやく]しています。',
             guestReplyId: 'Oh, ya... saya sudah reservasi.',
             mistakeExplanationId:
-              '[Baito Keigo] Pola "〜の方 (no hou)" untuk merujuk tamu dan bentuk lampau "〜よろしかったでしょうか" adalah kebiasaan bahasa part-time yang tidak profesional di hotel resmi. Gunakan "田中様" dan "よろしいでしょうか".',
+              '[Baito Keigo] Pola "〜の方 (no hou)" untuk merujuk tamu dan bentuk lampau "〜よろしかったでしょうか" adalah kebiasaan bahasa part-time yang tidak profesional di hotel resmi. Gunakan "{guest_name}様" dan "よろしいでしょうか".',
             recommendedJa:
-              'いらっしゃいませ、田中様[たなかさま]。お待[ま]たせいたしました。',
+              'いらっしゃいませ、{guest_name}様[さま]。お待[ま]たせいたしました。',
             recommendedId:
-              'Selamat datang, Tuan Tanaka. Mohon maaf telah menunggu.',
+              'Selamat datang, {guest_honorific} {guest_name}. Mohon maaf telah menunggu.',
           },
           {
             id: 'c1-sonkeigo-mix',
             textJa:
-              'いらっしゃいませ。田中様[たなかさま]、私[わたくし]がお伺[うかが]いになられます。',
+              'いらっしゃいませ。{guest_name}様[さま]、ただいま私[わたくし]がお伺[うかが]いになられます。',
             textId:
-              'Selamat datang, Tuan Tanaka. Saya sendiri akan melayani dengan bentuk hormat untuk diri sendiri.',
+              'Selamat datang, {guest_honorific} {guest_name}. Saya sendiri akan melayani dengan bentuk hormat untuk diri sendiri.',
             isCorrect: false,
             quality: 'sonkeigo_kenjougo',
             reputationDelta: -9,
@@ -113,9 +114,9 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
             mistakeExplanationId:
               '[Salah Sonkeigo vs Kenjougo] "お伺い" (Kenjougo) tidak boleh digabung dengan "〜になられます" (Sonkeigo) untuk tindakan staf sendiri.',
             recommendedJa:
-              'いらっしゃいませ、田中様[たなかさま]。ご予約[よやく]を確認[かくにん]いたします。',
+              'いらっしゃいませ、{guest_name}様[さま]。お待[ま]たせいたしました。',
             recommendedId:
-              'Selamat datang, Tuan Tanaka. Saya akan memeriksa reservasi Anda.',
+              'Selamat datang, {guest_honorific} {guest_name}. Saya akan memeriksa reservasi Anda.',
           },
         ],
       },
@@ -131,7 +132,7 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
           {
             id: 'c1b-keigo',
             textJa:
-              '恐[おそ]れ入[い]りますが、身分証明書[みぶんしょうめいしょ]をご提示[ていじ]いただけますか。',
+              '恐[おそ]れ入[い]りますが、身分証明書[みぶんしょうめいしょ]をご提示[ていじ]いただけますでしょうか。',
             textId:
               'Mohon izin, bolehkah Anda menunjukkan kartu identitas?',
             isCorrect: true,
@@ -142,23 +143,23 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
             guestReplyId: 'Ya, ini kartunya. Mohon bantuannya.',
           },
           {
-            id: 'c1b-baito',
+            id: 'c1b-sop-context',
             textJa:
-              '確認[かくにん]のため、身分証[みぶんしょう]の方[ほう]をお見[み]せいただけますか。',
+              'ご予約[よやく]番号[ばんごう]は控[ひか]えておりますので、お名前[なまえ]だけで結構[けっこう]です。',
             textId:
               'Untuk pengecekan, boleh lihat bagian kartu identitasnya?',
             isCorrect: false,
-            quality: 'baito_keigo',
-            reputationDelta: -8,
+            quality: 'wrong_procedure',
+            reputationDelta: -10,
             reactionExpression: 'confused',
-            guestReplyJa: 'あ、はい…こちらが身分証[みぶんしょう]です。',
-            guestReplyId: 'Oh, ya... ini kartu identitas saya.',
+            guestReplyJa: 'あ、はい…確認[かくにん]のための身分証[みぶんしょう]はいりませんか？',
+            guestReplyId: 'Oh... apakah tidak perlu melihat kartu identitas saya?',
             mistakeExplanationId:
-              '[Baito Keigo] Menambahkan "〜の方 (no hou)" pada kata benda seperti "身分証の方" kurang tepat. Cukup katakan "身分証明書をご提示いただけますでしょうか".',
+              '[Pelanggaran SOP Verifikasi ID] Saat check-in, staf wajib meminta dan mencocokkan kartu identitas tamu.',
             recommendedJa:
-              '恐[おそ]れ入[い]りますが、身分証明書[みぶんしょうめいしょ]をご提示[ていじ]いただけますか。',
+              '恐[おそ]れ入[い]りますが、身分証明書[みぶんしょうめいしょ]をご提示[ていじ]いただけますでしょうか。',
             recommendedId:
-              'Mohon izin, bolehkah Anda menunjukkan kartu identitas?',
+              'Mohon maaf, bolehkah saya melihat kartu identitas Anda untuk verifikasi?',
           },
           {
             id: 'c1b-sonkeigo-mix',
@@ -175,7 +176,7 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
             mistakeExplanationId:
               '[Salah Sonkeigo vs Kenjougo] "拝見 (haiken)" adalah Kenjougo yang tidak boleh digabung dengan pasif hormat "〜されます". Gunakan "拝見いたします".',
             recommendedJa:
-              '恐[おそ]れ入[い]りますが、身分証明書[みぶんしょうめいしょ]を拝見[はいけん]いたします。',
+              '恐[おそ]れ入[い]りますが、身分証明書[みぶんしょうめいしょ]をご提示[ていじ]いただけますでしょうか。',
             recommendedId:
               'Mohon izin, saya akan memeriksa kartu identitas Anda.',
           },
@@ -195,7 +196,7 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
           {
             id: 'c2-calc-keigo',
             textJa:
-              '禁煙[きんえん]シングル1泊[ぱく]でございますね。料金[りょうきん]は9,800円[えん]でございます。',
+              '禁煙[きんえん]シングル1泊[ぱく]でございますね。ご料金[りょうきん]は9,800円[えん]でございます。',
             textId:
               'Single Non-Smoking 1 malam ya. Biaya menginap Anda ¥9,800.',
             isCorrect: true,
@@ -208,7 +209,7 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
           {
             id: 'c2-calc-math',
             textJa:
-              '禁煙[きんえん]シングル1泊[ぱく]で、料金[りょうきん]は14,800円[えん]でございます。',
+              '禁煙[きんえん]シングル1泊[ぱく]で、ご料金[りょうきん]は14,800円[えん]でございます。',
             textId:
               'Single Non-Smoking 1 malam, biayanya adalah ¥14,800.',
             isCorrect: false,
@@ -222,14 +223,14 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
             mistakeExplanationId:
               '[Salah Hitung Tarif] Tarif kamar Single adalah ¥9,800/malam, sedangkan ¥14,800 adalah tarif kamar Double! Selalu periksa tipe kamar di PMS.',
             recommendedJa:
-              'ご宿泊[しゅくはく]料金[りょうきん]は1泊[ぱく]9,800円[えん]でございます。',
+              '禁煙[きんえん]シングル1泊[ぱく]でございますね。ご料金[りょうきん]は9,800円[えん]でございます。',
             recommendedId:
               'Biaya menginap untuk 1 malam adalah ¥9,800.',
           },
           {
             id: 'c2-calc-baito',
             textJa:
-              'シングルの方[ほう]、1泊[ぱく]9,800円[えん]になりますがよろしかったでしょうか。',
+              'シングル1泊[ぱく]で9,800円[えん]になりますが、こちらでよろしかったでしょうか。',
             textId:
               'Bagian Single-nya menjadi ¥9,800 untuk 1 malam, apakah sudah oke tadi?',
             isCorrect: false,
@@ -241,7 +242,7 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
             mistakeExplanationId:
               '[Baito Keigo] Menggunakan "〜の方", "〜になります", dan "〜よろしかったでしょうか" saat menjelaskan tagihan terdengar tidak terlatih.',
             recommendedJa:
-              'ご宿泊[しゅくはく]料金[りょうきん]は9,800円[えん]でございます。',
+              '禁煙[きんえん]シングル1泊[ぱく]でございますね。ご料金[りょうきん]は9,800円[えん]でございます。',
             recommendedId: 'Biaya menginap Anda adalah ¥9,800.',
           },
         ],
@@ -266,21 +267,6 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
             guestReplyId: 'Mohon proses dengan kartu kredit.',
           },
           {
-            id: 'c2b-baito',
-            textJa: 'お支払[しはら]いはカードの方[ほう]になさいますでしょうか。',
-            textId: 'Apakah pembayarannya pakai bagian kartu?',
-            isCorrect: false,
-            quality: 'baito_keigo',
-            reputationDelta: -8,
-            reactionExpression: 'confused',
-            guestReplyJa: 'はあ…クレジットカードでお願[ねが]いします。',
-            guestReplyId: 'Ya... pakai kartu kredit saja.',
-            mistakeExplanationId:
-              '[Baito Keigo] Hindari menambahkan "〜の方" pada "カード" dan menebak metode bayar tanpa menanyakan pilihan tamu.',
-            recommendedJa: 'お支払[しはら]い方法[ほうほう]はいかがいたしましょうか。',
-            recommendedId: 'Bagaimana metode pembayaran yang Anda pilih?',
-          },
-          {
             id: 'c2b-sop',
             textJa:
               '現金[げんきん]のみでございます。先[さき]にお支払[しはら]いいただけますか。',
@@ -299,6 +285,21 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
             recommendedJa: 'お支払[しはら]い方法[ほうほう]はいかがいたしましょうか。',
             recommendedId: 'Bagaimana metode pembayaran yang Anda pilih?',
           },
+          {
+            id: 'c2b-assumption',
+            textJa: 'カード決済[けっさい]でよろしいですね。端末[たんまつ]にお通[とお]しします。',
+            textId: 'Apakah pembayarannya pakai bagian kartu?',
+            isCorrect: false,
+            quality: 'wrong_procedure',
+            reputationDelta: -8,
+            reactionExpression: 'confused',
+            guestReplyJa: 'あ、まあ…カードでも構[かま]いませんが、先[さき]に聞[き]いてほしかったです。',
+            guestReplyId: 'Oh... kartu boleh saja, tapi seharusnya ditanya dulu.',
+            mistakeExplanationId:
+              '[Kurang Konfirmasi] Jangan berasumsi soal metode pembayaran; tanyakan pilihan tamu terlebih dahulu.',
+            recommendedJa: 'お支払[しはら]い方法[ほうほう]はいかがいたしましょうか。',
+            recommendedId: 'Metode pembayaran apa yang ingin Anda gunakan hari ini?',
+          },
         ],
       },
       {
@@ -306,7 +307,7 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
         waitFor: 'pms',
         stepRole: 'pms',
         guestLineJa:
-          'クレジットカードでお願[ねが]いします。手続[てつづ]きをよろしくお願[ねが]いいたします。',
+          'クレジットカードでお願[ねが]いします。手続[てつづき]きをよろしくお願[ねが]いいたします。',
         guestLineId:
           'Mohon proses dengan kartu kredit. Tolong bantuannya untuk prosedurnya.',
         expression: 'neutral',
@@ -334,7 +335,7 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
           {
             id: 'c3-keigo',
             textJa:
-              '領収書[りょうしゅうしょ]とルームキーをお渡[わた]しいたします。部屋番号[へやばんごう]はこちらです。',
+              '領収書[りょうしゅうしょ]とルームキーをお渡[わた]しいたします。お部屋[へや]番号[ばんごう]はキーケースをご確認[かくにん]ください。',
             textId:
               'Ini struk dan kunci kamar Anda. Nomor kamar tertera di sini.',
             isCorrect: true,
@@ -348,7 +349,7 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
           {
             id: 'c3-sop-privacy',
             textJa:
-              '301号室[ごうしつ]のルームキーでございます。3階[かい]へどうぞ。',
+              '301号室[ごうしつ]のルームキーでございます。3階[がい]へどうぞ。',
             textId: 'Ini kunci kamar 301. Silakan ke lantai 3.',
             isCorrect: false,
             quality: 'wrong_procedure',
@@ -361,12 +362,12 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
             mistakeExplanationId:
               '[Pelanggaran SOP Privasi Hotel] Resepsionis hotel Jepang DILARANG menyebut nomor kamar dengan suara keras di lobi demi keamanan tamu. Tunjuk nomor di sampul kunci secara diam-diam.',
             recommendedJa:
-              'こちらがルームキーでございます。お部屋番号[へやばんごう]はこちらに記載[きさい]しております。',
+              '領収書[りょうしゅうしょ]とルームキーをお渡[わた]しいたします。お部屋[へや]番号[ばんごう]はキーケースをご確認[かくにん]ください。',
             recommendedId:
               'Ini kunci kamar Anda. Nomor kamar tertera di kartu ini.',
           },
           {
-            id: 'c3-sonkeigo-mix',
+            id: 'c3-direction',
             textJa: '領収書[りょうしゅうしょ]とルームキーをお預[あず]かりいたします。',
             textId: 'Saya titipkan/menerima struk dan kunci Anda (terbalik).',
             isCorrect: false,
@@ -374,13 +375,13 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
             reputationDelta: -9,
             reactionExpression: 'confused',
             guestReplyJa:
-              'え？鍵[かぎ]は私[わたし]が受[う]け取[と]るんですよね…エレベーターはどちらですか？',
+              'えっ？鍵[かぎ]と領収書[りょうしゅうしょ]は私[わたし]にくださるんですよね…？',
             guestReplyId:
-              'Eh? Kuncinya saya yang terima kan... Di mana liftnya?',
+              'Lho? Bukannya Anda yang menyerahkan struk dan kunci kepada saya?',
             mistakeExplanationId:
-              '[Salah Kenjougo] "お預かりいたします" berarti menerima dari tamu, padahal staf sedang menyerahkan ke tamu ("お渡しいたします").',
-            recommendedJa: '領収書[りょうしゅうしょ]とルームキーをお渡[わた]しいたします。',
-            recommendedId: 'Berikut saya serahkan struk dan kunci kamar Anda.',
+              '[Arah Terbalik] Anda sedang menyerahkan struk dan kunci kepada tamu, bukan menerimanya.',
+            recommendedJa: '領収書[りょうしゅうしょ]とルームキーをお渡[わた]しいたします。お部屋[へや]番号[ばんごう]はキーケースをご確認[かくにん]ください。',
+            recommendedId: 'Ini struk dan kunci kamar Anda. Nomor kamar tertera di sampul kunci.',
           },
         ],
       },
@@ -406,20 +407,20 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
             guestReplyId: 'Terima kasih banyak! Pelayanannya sangat ramah dan membantu.',
           },
           {
-            id: 'c3b-baito',
+            id: 'c3b-time-sop',
             textJa:
-              'エレベーターの方[ほう]はあちらになります。ごゆっくりどうぞ。',
+              'エレベーターは左手[ひだりて]にございます。朝食[ちょうしょく]はもう終了[しゅうりょう]しております。',
             textId: 'Bagian lift-nya menjadi di sebelah sana. Silakan santai.',
             isCorrect: false,
-            quality: 'baito_keigo',
+            quality: 'wrong_procedure',
             reputationDelta: -8,
             reactionExpression: 'confused',
-            guestReplyJa: 'はあ、わかりました。ありがとうございます。',
-            guestReplyId: 'Oh, baiklah. Terima kasih.',
+            guestReplyJa: 'そうですか…今[いま]の質問[しつもん]はエレベーターだけだったのですが。',
+            guestReplyId: 'Oh begitu... saya tadi hanya bertanya lokasi lift saja.',
             mistakeExplanationId:
-              '[Baito Keigo] "〜の方" dan "〜になります" kurang tepat untuk menunjukkan lokasi fasilitas. Gunakan "左手にごさいます".',
-            recommendedJa: 'エレベーターは左手[ひだりて]にございます。',
-            recommendedId: 'Lift berada di sebelah kiri.',
+              '[Konteks Kurang Tepat] Jawab pertanyaan lift dengan jelas tanpa info tambahan yang tidak relevan saat check-in.',
+            recommendedJa: 'エレベーターは左手[ひだりて]にございます。ごゆっくりお寛[くつろ]ぎくださいませ。',
+            recommendedId: 'Lift berada di sebelah kiri. Silakan beristirahat dengan nyaman.',
           },
           {
             id: 'c3b-sonkeigo-mix',
@@ -435,7 +436,7 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
             guestReplyId: 'Oh, di sebelah kiri ya. Terima kasih.',
             mistakeExplanationId:
               '[Salah Kenjougo] "参ります" berarti datang/pergi dan tidak digunakan untuk lokasi fasilitas tetap. Gunakan "ございます".',
-            recommendedJa: 'エレベーターは左手[ひだりて]にございます。',
+            recommendedJa: 'エレベーターは左手[ひだりて]にございます。ごゆっくりお寛[くつろ]ぎくださいませ。',
             recommendedId: 'Lift berada di sebelah kiri.',
           },
         ],
@@ -460,22 +461,22 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
     titleJa: '予約名[よやくめい]の不一致[ふいっち]・重複[じゅうふく]',
     titleId: 'Anomali Reservasi (Salah Eja & Double Booking)',
     category: 'anomaly_checkin',
-    guestName: 'Emily Carter',
+    guestName: '{guest_name}',
     archetype: 'foreign_tourist',
     preferredPayment: 'Card',
     document: {
       docType: 'Passport',
-      holderName: 'CARTER EMILY',
+      holderName: '{guest_name}',
       documentNumber: 'US-88201944',
       nationality: 'United States',
       expiryDate: '2030-04-20',
-      notes: 'Paspor asli valid · Nama keluarga: CARTER',
+      notes: 'Paspor asli valid · Cocokkan ejaan nama',
     },
     initialReservations: [
       {
         id: 'res-emily-1',
         bookingCode: 'OM-2088',
-        guestName: 'CATER EMILY',
+        guestName: '{guest_name}',
         roomType: 'Double',
         smoking: '禁煙',
         nights: 2,
@@ -489,7 +490,7 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
       {
         id: 'res-emily-dup',
         bookingCode: 'OM-2089',
-        guestName: 'CATER EMILY',
+        guestName: '{guest_name}',
         roomType: 'Double',
         smoking: '禁煙',
         nights: 2,
@@ -519,18 +520,18 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
         waitFor: 'dialogue',
         stepRole: 'opening',
         guestLineJa:
-          'すみません、エミリー・カーターです。禁煙[きんえん]のダブルルームを2泊[はく]で予約[よやく]しました。',
+          'すみません、{guest_name}です。禁煙[きんえん]のダブルルームを2泊[はく]で予約[よやく]しました。',
         guestLineId:
-          'Permisi, saya Emily Carter. Saya memesan kamar Double Non-Smoking untuk 2 malam.',
+          'Permisi, saya {guest_name}. Saya memesan kamar Double Non-Smoking untuk 2 malam.',
         expression: 'neutral',
         handsOverDocument: true,
         choices: [
           {
             id: 'c1-keigo',
             textJa:
-              'いらっしゃいませ、カーター様[さま]。ただいまご予約[よやく]をお調[しら]べいたします。',
+              'いらっしゃいませ、{guest_name}様[さま]。ただいまご予約[よやく]をお調[しら]べいたします。',
             textId:
-              'Selamat datang, Nona Carter. Saya akan segera memeriksa reservasi Anda.',
+              'Selamat datang, {guest_honorific} {guest_name}. Saya akan segera memeriksa reservasi Anda.',
             isCorrect: true,
             quality: 'keigo',
             reputationDelta: 3,
@@ -539,23 +540,23 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
             guestReplyId: 'Baik, terima kasih banyak.',
           },
           {
-            id: 'c1-baito',
+            id: 'c1-sop-context',
             textJa:
-              'いらっしゃいませ。カーター様[さま]の方[ほう]、ご予約[よやく]でお間違[まちが]いないですか。',
+              'いらっしゃいませ。本日[ほんじつ]はチェックアウトのお手続[てつづき]きでございますね。',
             textId:
-              'Selamat datang. Untuk pihak Nona Carter, reservasinya sudah benar ya?',
+              'Selamat datang. Untuk pihak {guest_honorific} {guest_name}, reservasinya sudah benar ya?',
             isCorrect: false,
-            quality: 'baito_keigo',
-            reputationDelta: -8,
+            quality: 'wrong_procedure',
+            reputationDelta: -10,
             reactionExpression: 'confused',
-            guestReplyJa: 'はい、予約[よやく]しています。確認[かくにん]をお願[ねが]いします。',
-            guestReplyId: 'Ya, saya sudah memesan. Tolong dicek ya.',
+            guestReplyJa: 'いいえ、チェックインで予約[よやく]を入[い]れてきたのですが…',
+            guestReplyId: 'Bukan, saya baru datang untuk check-in reservasi saya...',
             mistakeExplanationId:
-              '[Baito Keigo] Hindari menambahkan "〜の方 (no hou)" pada nama tamu; cukup sebutkan "カーター様".',
+              '[Salah Konteks] Tamu datang untuk check-in, bukan check-out. Cek status tamu di PMS sebelum menyapa.',
             recommendedJa:
-              'いらっしゃいませ、カーター様[さま]。ただいまご予約[よやく]を確認[かくにん]いたします。',
+              'いらっしゃいませ、{guest_name}様[さま]。ただいまご予約[よやく]をお調[しら]べいたします。',
             recommendedId:
-              'Selamat datang, Nona Carter. Saya akan segera memeriksa reservasi Anda.',
+              'Selamat datang, {guest_honorific} {guest_name}. Izinkan saya memeriksa reservasi Anda.',
           },
           {
             id: 'c1-sonkeigo-mix',
@@ -568,13 +569,13 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
             reputationDelta: -9,
             reactionExpression: 'confused',
             guestReplyJa: 'えっ？名前[なまえ]はエミリー・カーターです。',
-            guestReplyId: 'Eh? Nama saya Emily Carter.',
+            guestReplyId: 'Eh? Nama saya {guest_name}.',
             mistakeExplanationId:
               '[Salah Sonkeigo vs Kenjougo] "申しました" adalah Kenjougo yang hanya dipakai untuk diri sendiri/staf, bukan tamu. Gunakan "おっしゃいました".',
             recommendedJa:
-              'カーター様[さま]でございますね。ただいまご予約[よやく]を確認[かくにん]いたします。',
+              'いらっしゃいませ、{guest_name}様[さま]。ただいまご予約[よやく]をお調[しら]べいたします。',
             recommendedId:
-              'Dengan Nona Carter ya. Saya akan segera memeriksa reservasi Anda.',
+              'Dengan {guest_honorific} {guest_name} ya. Saya akan segera memeriksa reservasi Anda.',
           },
         ],
       },
@@ -600,27 +601,27 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
             guestReplyId: 'Ya, ini paspor saya.',
           },
           {
-            id: 'c1b-baito',
+            id: 'c1b-time-baito',
             textJa:
-              'パスポートの方[ほう]をお預[あず]かりしてもよろしかったでしょうか。',
+              'パスポートをお預[あず]かりしましたでしょうか。',
             textId:
               'Bolehkah saya meminjam bagian paspornya tadi?',
             isCorrect: false,
             quality: 'baito_keigo',
             reputationDelta: -8,
             reactionExpression: 'confused',
-            guestReplyJa: 'はい…少[すこ]し言葉[ことば]が気[き]になりましたが、どうぞ。',
-            guestReplyId: 'Ya... bahasanya agak janggal tapi silakan.',
+            guestReplyJa: 'いえ、まだ出[だ]していません。こちらがパスポートです。',
+            guestReplyId: 'Belum, saya belum memberikannya. Ini paspor saya.',
             mistakeExplanationId:
-              '[Baito Keigo] Hindari menambahkan "の方 (no hou)" pada benda ("パスポートの方") dan bentuk lampau "よろしかったでしょうか".',
+              '[Salah Bentuk Waktu] Hindari kata lampau \'tadi\' saat baru meminta paspor tamu sekarang.',
             recommendedJa:
               '恐[おそ]れ入[い]りますが、パスポートをご提示[ていじ]いただけますでしょうか。',
-            recommendedId: 'Mohon izin, bolehkah Anda menunjukkan paspor Anda?',
+            recommendedId: 'Mohon maaf, bolehkah saya melihat paspor Anda untuk verifikasi?',
           },
           {
             id: 'c1b-sonkeigo-mix',
             textJa:
-              'ただいま私[わたくし]がパスポートを拝見[はいけん]されますので、お渡[わた]しください。',
+              'ただいま私[わたくし]がパスポートを拝見[はいけん]なされますので、お渡[わた]しください。',
             textId:
               'Sekarang saya sendiri akan melihat (bentuk hormat untuk diri sendiri) paspor Anda.',
             isCorrect: false,
@@ -632,7 +633,7 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
             mistakeExplanationId:
               '[Salah Sonkeigo vs Kenjougo] "拝見" adalah Kenjougo yang tidak boleh digabung dengan "〜されます". Gunakan "拝見いたします".',
             recommendedJa:
-              '恐れ入りますが、パスポートを拝見[はいけん]いたします。',
+              '恐[おそ]れ入[い]りますが、パスポートをご提示[ていじ]いただけますでしょうか。',
             recommendedId: 'Mohon izin, saya akan memeriksa paspor Anda.',
           },
         ],
@@ -668,7 +669,7 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
           {
             id: 'c3-keigo',
             textJa:
-              'お名前[なまえ]の綴[つづ]りと重複[じゅうふく]予約[よやく]を修正[しゅうせい]いたしました。',
+              'お名前[なまえ]の綴[つづ]りと重複予約[じゅうふくよやく]を修正[しゅうせい]いたしました。申[もう]し訳[わけ]ございません。',
             textId:
               'Kami telah memperbaiki ejaan nama dan membatalkan reservasi ganda Anda.',
             isCorrect: true,
@@ -677,25 +678,6 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
             reactionExpression: 'happy',
             guestReplyJa: 'よかったです。二重[にじゅう]に請求[せいきゅう]されませんか？',
             guestReplyId: 'Syukurlah. Jadi tidak ada penagihan ganda kan?',
-          },
-          {
-            id: 'c3-baito',
-            textJa:
-              'お待[ま]たせしてすみません。重複[じゅうふく]の方[ほう]はキャンセルになりました。',
-            textId:
-              'Maaf menunggu. Bagian duplikatnya sudah jadi batal.',
-            isCorrect: false,
-            quality: 'baito_keigo',
-            reputationDelta: -8,
-            reactionExpression: 'confused',
-            guestReplyJa: 'ええと…二重[にじゅう]請求[せいきゅう]はありませんよね？',
-            guestReplyId: 'Umm... tidak ada penagihan ganda kan?',
-            mistakeExplanationId:
-              '[Baito Keigo] "〜の方" dan "すみません" kurang formal untuk tamu hotel; gunakan "申し訳ございません" dan "キャンセルいたしました".',
-            recommendedJa:
-              'ご心配[しんぱい]をおかけし申[もう]し訳[わけ]ございません。重複[じゅうふく]予約[よやく]を修正[しゅうせい]いたしました。',
-            recommendedId:
-              'Mohon maaf telah membuat Anda khawatir. Reservasi ganda telah kami perbaiki.',
           },
           {
             id: 'c3-sop-error',
@@ -712,9 +694,28 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
             mistakeExplanationId:
               '[Pelanggaran SOP Omotenashi] Menyalahkan pihak OTA dan menolak membantu tamu yang berada di front desk melanggar prinsip Omotenashi.',
             recommendedJa:
-              'ご心配[しんぱい]をおかけし申[もう]し訳[わけ]ございません。システムを修正[しゅうせい]いたしました。',
+              'お名前[なまえ]の綴[つづ]りと重複予約[じゅうふくよやく]を修正[しゅうせい]いたしました。申[もう]し訳[わけ]ございません。',
             recommendedId:
               'Mohon maaf telah membuat Anda khawatir. Sistem telah kami perbaiki.',
+          },
+          {
+            id: 'c3-baito',
+            textJa:
+              'お待[ま]たせしてすみません。重複分[ちょうふくぶん]はキャンセルになりました。',
+            textId:
+              'Maaf menunggu. Bagian duplikatnya sudah jadi batal.',
+            isCorrect: false,
+            quality: 'baito_keigo',
+            reputationDelta: -8,
+            reactionExpression: 'confused',
+            guestReplyJa: 'ええと…二重[にじゅう]請求[せいきゅう]はありませんよね？',
+            guestReplyId: 'Umm... tidak ada penagihan ganda kan?',
+            mistakeExplanationId:
+              '[Baito Keigo] "〜の方" dan "すみません" kurang formal untuk tamu hotel; gunakan "申し訳ございません" dan "キャンセルいたしました".',
+            recommendedJa:
+              'お名前[なまえ]の綴[つづ]りと重複予約[じゅうふくよやく]を修正[しゅうせい]いたしました。申[もう]し訳[わけ]ございません。',
+            recommendedId:
+              'Mohon maaf telah membuat Anda khawatir. Reservasi ganda telah kami perbaiki.',
           },
         ],
       },
@@ -722,14 +723,14 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
         id: 'step-close-2',
         waitFor: 'dialogue',
         stepRole: 'closing',
-        guestLineJa: '二重[にじゅう]請求[せいきゅう]の心配[しんぱい]はありませんか？',
+        guestLineJa: '二重請求[にじゅうせいきゅう]の心配[しんぱい]はありませんか？',
         guestLineId: 'Apakah tidak ada risiko tertagih dua kali?',
         expression: 'confused',
         choices: [
           {
             id: 'c3b-keigo',
             textJa:
-              '二重[にじゅう]請求[せいきゅう]はございません。パスポートとルームキーをお渡[わた]しいたします。',
+              '二重請求[にじゅうせいきゅう]はございません。パスポートとルームキーをお返[かえ]しいたします。',
             textId:
               'Tidak ada penagihan ganda. Berikut paspor dan kunci kamar Anda.',
             isCorrect: true,
@@ -744,7 +745,7 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
           {
             id: 'c3b-baito',
             textJa:
-              '請求[せいきゅう]の方[ほう]は二重[にじゅう]になりません。こちらパスポートと鍵[かぎ]です。',
+              '請求[せいきゅう]は二重[にじゅう]になりません。こちらパスポートと鍵[かぎ]です。',
             textId:
               'Bagian tagihannya tidak menjadi ganda. Ini paspor dan kuncinya.',
             isCorrect: false,
@@ -756,14 +757,14 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
             mistakeExplanationId:
               '[Baito Keigo] "請求の方" dan "二重になりません" terkesan kasual; gunakan "二重請求はございません".',
             recommendedJa:
-              '二重[にじゅう]請求[せいきゅう]はございません。パスポートとルームキーをお渡[わた]しいたします。',
+              '二重請求[にじゅうせいきゅう]はございません。パスポートとルームキーをお返[かえ]しいたします。',
             recommendedId:
               'Tidak ada penagihan ganda. Berikut paspor dan kunci kamar Anda.',
           },
           {
-            id: 'c3b-sonkeigo-mix',
+            id: 'c3b-direction',
             textJa:
-              '二重[にじゅう]請求[せいきゅう]はございません。パスポートをお預[あず]かりいたします。',
+              '二重請求[にじゅうせいきゅう]はございません。パスポートをお預[あず]かりいたします。',
             textId:
               'Tidak ada penagihan ganda. Saya terima/pinjam paspor Anda (arah terbalik).',
             isCorrect: false,
@@ -771,12 +772,12 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
             reputationDelta: -9,
             reactionExpression: 'confused',
             guestReplyJa: 'え？パスポートは返[かえ]してくださいね…ありがとう。',
-            guestReplyId: 'Eh? Paspornya dikembalikan ke saya kan... terima kasih.',
+            guestReplyId: 'Lho? Bukannya paspor saya harus dikembalikan kepada saya?',
             mistakeExplanationId:
-              '[Salah Kenjougo] Saat mengembalikan paspor kepada tamu gunakan "お返しいたします" atau "お渡しいたします", bukan "お預かりいたします".',
+              '[Arah Terbalik] Gunakan ungkapan mengembalikan saat menyerahkan kembali paspor tamu.',
             recommendedJa:
-              'パスポートとルームキーをお渡[わた]しいたします。',
-            recommendedId: 'Berikut paspor dan kunci kamar Anda.',
+              '二重請求[にじゅうせいきゅう]はございません。パスポートとルームキーをお返[かえ]しいたします。',
+            recommendedId: 'Tidak ada penagihan ganda. Ini paspor dan kunci kamar Anda.',
           },
         ],
       },
@@ -799,15 +800,15 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
     titleJa: 'ウォークイン・高層階[こうそうかい]希望[きぼう]',
     titleId: 'Tamu Walk-in (Request Lantai Tinggi & Cash)',
     category: 'walkin',
-    guestName: '高橋 美咲 (Takahashi Misaki)',
-    guestNameRuby: '高橋[たかはし] 美咲[みさき]',
+    guestName: '{guest_name}',
+    guestNameRuby: '{guest_name}',
     archetype: 'business_woman',
     preferredPayment: 'Cash',
     cashTendered: 20000,
     document: {
       docType: 'DriverLicense',
-      holderName: 'TAKAHASHI MISAKI',
-      holderNameRuby: '高橋[たかはし] 美咲[みさき]',
+      holderName: '{guest_name}',
+      holderNameRuby: '{guest_name}',
       documentNumber: 'JP-7710-3325',
       nationality: 'Japan',
       expiryDate: '2028-11-30',
@@ -849,25 +850,6 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
             guestReplyId: 'Mohon bantuannya. Bisa didaftarkan baru sekarang?',
           },
           {
-            id: 'c1-baito',
-            textJa:
-              'はい、大丈夫[だいじょうぶ]です。高層階[こうそうかい]の方[ほう]をお探[さが]しいたしますね。',
-            textId:
-              'Ya, tidak masalah. Saya carikan bagian lantai tingginya ya.',
-            isCorrect: false,
-            quality: 'baito_keigo',
-            reputationDelta: -8,
-            reactionExpression: 'confused',
-            guestReplyJa: 'えっと…空室[くうしつ]はありましたか？',
-            guestReplyId: 'Umm... apakah kamarnya tersedia?',
-            mistakeExplanationId:
-              '[Baito Keigo] "大丈夫です" dan "〜の方 (no hou)" tidak disarankan untuk respons formal. Gunakan "かしこまりました".',
-            recommendedJa:
-              'かしこまりました。ただいま空室状況[くうしつじょうきょう]を確認[かくにん]いたします。',
-            recommendedId:
-              'Baik, dimengerti. Saya akan segera memeriksa ketersediaan kamar.',
-          },
-          {
             id: 'c1-sop-error',
             textJa:
               '先[さき]に19,600円[えん]を頂戴[ちょうだい]できますか。部屋[へや]は後[あと]で確認[かくにん]します。',
@@ -884,9 +866,28 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
             mistakeExplanationId:
               '[Pelanggaran SOP Walk-in] Jangan menagih pembayaran sebelum memeriksa ketersediaan kamar di PMS, membuat data Walk-in, dan memverifikasi identitas tamu!',
             recommendedJa:
-              'ただいま空室状況[くうしつじょうきょう]を確認[かくにん]いたしまして、新規[しんき]でご予約[よやく]を登録[とうろく]いたします。',
+              'かしこまりました。ただいま高層階[こうそうかい]の空室状況[くうしつじょうきょう]を確認[かくにん]いたします。',
             recommendedId:
               'Saya akan memeriksa ketersediaan kamar dan mendaftarkan reservasi baru Anda.',
+          },
+          {
+            id: 'c1-baito',
+            textJa:
+              'はい、大丈夫[だいじょうぶ]です。高層階[こうそうかい]をお探[さが]しいたしますね。',
+            textId:
+              'Ya, tidak masalah. Saya carikan bagian lantai tingginya ya.',
+            isCorrect: false,
+            quality: 'baito_keigo',
+            reputationDelta: -8,
+            reactionExpression: 'confused',
+            guestReplyJa: 'えっと…空室[くうしつ]はありましたか？',
+            guestReplyId: 'Umm... apakah kamarnya tersedia?',
+            mistakeExplanationId:
+              '[Baito Keigo] "大丈夫です" dan "〜の方 (no hou)" tidak disarankan untuk respons formal. Gunakan "かしこまりました".',
+            recommendedJa:
+              'かしこまりました。ただいま高層階[こうそうかい]の空室状況[くうしつじょうきょう]を確認[かくにん]いたします。',
+            recommendedId:
+              'Baik, dimengerti. Saya akan segera memeriksa ketersediaan kamar.',
           },
         ],
       },
@@ -901,7 +902,7 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
           {
             id: 'c1b-keigo',
             textJa:
-              '新規[しんき]登録[とうろく]のため、ご本人確認書類[ほんにんかくにんしょるい]をお預[あず]かりできますでしょうか。',
+              '新規登録[しんきとうろく]のため、ご本人[ほんにん]確認書類[かくにんしょるい]をお預[あず]かりできますでしょうか。',
             textId:
               'Untuk pendaftaran baru, bolehkah saya meminjam kartu identitas Anda?',
             isCorrect: true,
@@ -912,26 +913,26 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
             guestReplyId: 'Ya, ini SIM saya. Mohon bantuannya.',
           },
           {
-            id: 'c1b-baito',
+            id: 'c1b-sop-context',
             textJa:
-              '登録[とうろく]するので、免許証[めんきょしょう]の方[ほう]をお見[み]せいただけますか。',
+              '常連様[じょうれんさま]ですので、確認[かくにん]はチェックアウト時[じ]で結構[けっこう]です。',
             textId: 'Karena mau didaftarkan, boleh lihat bagian SIM-nya?',
             isCorrect: false,
-            quality: 'baito_keigo',
-            reputationDelta: -8,
+            quality: 'wrong_procedure',
+            reputationDelta: -10,
             reactionExpression: 'confused',
-            guestReplyJa: 'はい、こちらが免許証[めんきょしょう]です。',
-            guestReplyId: 'Ya, ini SIM saya.',
+            guestReplyJa: 'えっ、今[いま]の登録[とうろく]に身分証[みぶんしょう]はいらないのですか？こちらです。',
+            guestReplyId: 'Lho, tidak perlu identitas saat pendaftaran sekarang? Ini kartu saya.',
             mistakeExplanationId:
-              '[Baito Keigo] Hindari menambahkan "〜の方" pada benda ("免許証の方"). Gunakan "お預かりできますでしょうか".',
+              '[Pelanggaran SOP Identitas] Verifikasi identitas wajib dilakukan saat pendaftaran awal, bukan ditunda saat check-out.',
             recommendedJa:
-              'ご本人確認書類[ほんにんかくにんしょるい]をお預[あず]かりできますでしょうか。',
-            recommendedId: 'Bolehkah saya meminjam kartu identitas Anda?',
+              '新規登録[しんきとうろく]のため、ご本人[ほんにん]確認書類[かくにんしょるい]をお預[あず]かりできますでしょうか。',
+            recommendedId: 'Bolehkah saya meminjam kartu identitas Anda untuk pendaftaran tamu baru?',
           },
           {
             id: 'c1b-sonkeigo-mix',
             textJa:
-              '新規[しんき]登録[とうろく]のため、私[わたくし]が免許証[めんきょしょう]を拝見[はいけん]されます。',
+              '新規登録[しんきとうろく]のため、私[わたくし]が免許証[めんきょしょう]を拝見[はいけん]されます。',
             textId:
               'Untuk pendaftaran, saya sendiri akan melihat (bentuk hormat) SIM Anda.',
             isCorrect: false,
@@ -943,7 +944,7 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
             mistakeExplanationId:
               '[Salah Sonkeigo vs Kenjougo] "拝見" tidak bisa digabung dengan "〜されます". Gunakan "拝見いたします".',
             recommendedJa:
-              '恐[おそ]れ入[い]りますが、免許証[めんきょしょう]を拝見[はいけん]いたします。',
+              '新規登録[しんきとうろく]のため、ご本人[ほんにん]確認書類[かくにんしょるい]をお預[あず]かりできますでしょうか。',
             recommendedId: 'Mohon izin, saya akan memeriksa SIM Anda.',
           },
         ],
@@ -989,14 +990,14 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
             mistakeExplanationId:
               '[Salah Hitung Tagihan] 2 malam × ¥9,800 = ¥19,600, bukan ¥18,600! Pastikan hitungan akurat sebelum mengonfirmasi ke tamu.',
             recommendedJa:
-              '1泊[ぱく]9,800円[えん]でございますので、2泊[はく]で合計[ごうけい]19,600円[えん]でございます。',
+              '高層階[こうそうかい]の禁煙[きんえん]シングルは2泊[はく]で合計[ごうけい]19,600円[えん]でございます。',
             recommendedId:
               'Tarifnya ¥9,800 per malam, jadi total 2 malam adalah ¥19,600.',
           },
           {
             id: 'c2-calc-baito',
             textJa:
-              '高層階[こうそうかい]の方[ほう]、2泊[はく]で19,600円[えん]になりますがよろしいですか。',
+              '高層階[こうそうかい]は2泊[はく]で19,600円[えん]になりますが、お決[き]まりでしょうか。',
             textId:
               'Bagian lantai tingginya jadi ¥19,600 untuk 2 malam, oke ya?',
             isCorrect: false,
@@ -1008,7 +1009,7 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
             mistakeExplanationId:
               '[Baito Keigo] "〜の方" dan "〜になります" tidak cocok untuk penawaran harga di hotel resmi.',
             recommendedJa:
-              '2泊[はく]で合計[ごうけい]19,600円[えん]でございます。いかがいたしましょうか。',
+              '高層階[こうそうかい]の禁煙[きんえん]シングルは2泊[はく]で合計[ごうけい]19,600円[えん]でございます。',
             recommendedId:
               'Total untuk 2 malam adalah ¥19,600. Apakah Anda berkenan?',
           },
@@ -1018,7 +1019,7 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
         id: 'step-calc-2',
         waitFor: 'dialogue',
         stepRole: 'calculation',
-        guestLineJa: 'この金額[きんがく]で手続[てつづ]きをお願[ねが]いできますか？',
+        guestLineJa: 'この金額[きんがく]で手続[てつづき]きをお願[ねが]いできますか？',
         guestLineId: 'Bisakah saya lanjutkan dengan tarif tersebut?',
         expression: 'neutral',
         choices: [
@@ -1034,21 +1035,6 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
             guestReplyId: 'Boleh saya bayar tunai dengan uang ¥20,000?',
           },
           {
-            id: 'c2b-baito',
-            textJa: 'お支払[しはら]いは現金[げんきん]の方[ほう]でよろしかったでしょうか。',
-            textId: 'Apakah bayarnya pakai bagian uang tunai tadi?',
-            isCorrect: false,
-            quality: 'baito_keigo',
-            reputationDelta: -8,
-            reactionExpression: 'confused',
-            guestReplyJa: 'はい、現金[げんきん]2万円[まんえん]お願[ねが]いします。',
-            guestReplyId: 'Ya, ini uang tunai ¥20,000.',
-            mistakeExplanationId:
-              '[Baito Keigo] "現金の方" dan "よろしかったでしょうか" tidak profesional.',
-            recommendedJa: 'お支払[しはら]い方法[ほうほう]はいかがいたしましょうか。',
-            recommendedId: 'Bagaimana metode pembayaran yang Anda inginkan?',
-          },
-          {
             id: 'c2b-sop',
             textJa: '当館[とうかん]はカード決済[けっさい]のみとなっております。',
             textId: 'Hotel kami hanya menerima pembayaran kartu saja.',
@@ -1061,6 +1047,21 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
             guestReplyId: 'Eh, uang tunai juga bisa kan? Saya bayar ¥20,000.',
             mistakeExplanationId:
               '[Pelanggaran SOP Kasir] Hotel menerima pembayaran Tunai maupun Kartu. Jangan menolak pembayaran tunai tamu.',
+            recommendedJa: 'お支払[しはら]い方法[ほうほう]はいかがいたしましょうか。',
+            recommendedId: 'Bagaimana metode pembayaran yang Anda inginkan?',
+          },
+          {
+            id: 'c2b-time-baito',
+            textJa: 'お支払[しはら]いは現金[げんきん]でよろしかったでしょうか。',
+            textId: 'Apakah bayarnya pakai bagian uang tunai tadi?',
+            isCorrect: false,
+            quality: 'baito_keigo',
+            reputationDelta: -8,
+            reactionExpression: 'confused',
+            guestReplyJa: 'はい、現金[げんきん]2万円[まんえん]で払[はら]います。',
+            guestReplyId: 'Ya, saya akan membayar ¥20,000 tunai.',
+            mistakeExplanationId:
+              '[Salah Bentuk Waktu] Hindari bentuk lampau \'tadi\' saat mengonfirmasi pembayaran yang sedang berlangsung.',
             recommendedJa: 'お支払[しはら]い方法[ほうほう]はいかがいたしましょうか。',
             recommendedId: 'Bagaimana metode pembayaran yang Anda inginkan?',
           },
@@ -1133,7 +1134,7 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
               'Berikut uang kembalian ¥400, struk, dan kunci kamar Anda.',
           },
           {
-            id: 'c3-sonkeigo-mix',
+            id: 'c3-direction',
             textJa:
               '400円[えん]のお釣[つ]りと領収書[りょうしゅうしょ]をお受[う]け取[と]りいたします。',
             textId:
@@ -1143,15 +1144,15 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
             reputationDelta: -9,
             reactionExpression: 'confused',
             guestReplyJa:
-              'えっ？お釣[つ]りは私[わたし]にくださるんですよね…？ありがとう。',
+              'えっ？お釣[つ]りは私[わたし]にくださるんですよね…？',
             guestReplyId:
-              'Eh? Kembaliannya diberikan ke saya kan...? Terima kasih.',
+              'Lho? Bukannya kembaliannya diserahkan kepada saya?',
             mistakeExplanationId:
-              '[Salah Kenjougo Arah Tindakan] "お受け取りいたします" berarti Anda yang menerima dari tamu, padahal Anda menyerahkan ke tamu ("お渡しいたします").',
+              '[Arah Terbalik] Uang kembalian dan struk diserahkan kepada tamu, bukan diterima oleh staf.',
             recommendedJa:
               '400円[えん]のお釣[つ]りと領収書[りょうしゅうしょ]、ルームキーをお渡[わた]しいたします。',
             recommendedId:
-              'Berikut uang kembalian ¥400, struk, dan kunci kamar Anda.',
+              'Ini kembalian ¥400, struk pembayaran, dan kunci kamar Anda.',
           },
         ],
       },
@@ -1175,14 +1176,14 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
     titleJa: '身分証[みぶんしょう]忘[わす]れ対応[たいおう]',
     titleId: 'Tamu Lupa Membawa Identitas / Paspor',
     category: 'forgot_id',
-    guestName: '佐藤 宏 (Sato Hiroshi)',
-    guestNameRuby: '佐藤[さとう] 宏[ひろし]',
+    guestName: '{guest_name}',
+    guestNameRuby: '{guest_name}',
     archetype: 'elderly_traveler',
     preferredPayment: 'Card',
     document: {
       docType: 'None',
-      holderName: 'SATO HIROSHI',
-      holderNameRuby: '佐藤[さとう] 宏[ひろし]',
+      holderName: '{guest_name}',
+      holderNameRuby: '{guest_name}',
       documentNumber: 'TIDAK ADA',
       nationality: 'Japan',
       expiryDate: '-',
@@ -1193,8 +1194,8 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
       {
         id: 'res-sato',
         bookingCode: 'OM-3105',
-        guestName: 'SATO HIROSHI',
-        guestNameRuby: '佐藤[さとう] 宏[ひろし]',
+        guestName: '{guest_name}',
+        guestNameRuby: '{guest_name}',
         roomType: 'Single',
         smoking: '禁煙',
         nights: 1,
@@ -1223,43 +1224,24 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
         waitFor: 'dialogue',
         stepRole: 'opening',
         guestLineJa:
-          'あのう、佐藤[さとう]と申[もう]します。予約[よやく]しているのですが、うっかり身分証明書[みぶんしょうめいしょ]を家[いえ]に忘[わす]れてしまいまして…。',
+          'あのう、{guest_name}と申[もう]します。予約[よやく]しているのですが、うっかり身分証明書[みぶんしょうめいしょ]を家[いえ]に忘[わす]れてしまいまして…。',
         guestLineId:
-          'Permisi, nama saya Sato. Saya sudah punya reservasi, tapi saya lupa membawa kartu identitas dari rumah...',
+          'Permisi, nama saya {guest_name}. Saya sudah punya reservasi, tapi saya lupa membawa kartu identitas dari rumah...',
         expression: 'confused',
         handsOverDocument: true,
         choices: [
           {
             id: 'c1-keigo',
             textJa:
-              '佐藤様[さとうさま]、ご足労[そくろう]ありがとうございます。記録[きろく]の上[うえ]、代替確認[だいたいかくにん]をいたします。',
+              '{guest_name}様[さま]、ご足労[そくろう]をおかけいたしました。記録[きろく]の上[うえ]、代替確認[だいたいかくにん]をいたします。',
             textId:
-              'Tuan Sato, terima kasih sudah datang. Setelah mencatat di sistem, saya akan lakukan verifikasi alternatif.',
+              '{guest_honorific} {guest_name}, terima kasih sudah datang. Setelah mencatat di sistem, saya akan lakukan verifikasi alternatif.',
             isCorrect: true,
             quality: 'keigo',
             reputationDelta: 2,
             reactionExpression: 'happy',
             guestReplyJa: 'ああ、助[たす]かります！何[なに]をお伝[つた]えすればいいですか？',
             guestReplyId: 'Oh, syukurlah! Apa yang perlu saya beri tahukan?',
-          },
-          {
-            id: 'c1-sonkeigo-mix',
-            textJa:
-              '佐藤様[さとうさま]、恐縮[きょうしゅく]ですが私[わたくし]が代替確認[だいたいかくにん]をなさいます。',
-            textId:
-              'Tuan Sato, mohon maaf, saya sendiri melakukan (bentuk Sonkeigo) verifikasi alternatif.',
-            isCorrect: false,
-            quality: 'sonkeigo_kenjougo',
-            reputationDelta: -9,
-            reactionExpression: 'confused',
-            guestReplyJa: 'あの…何[なに]をお伝[つた]えすればよろしいでしょうか。',
-            guestReplyId: 'Anu... apa yang perlu saya sampaikan ya?',
-            mistakeExplanationId:
-              '[Salah Sonkeigo vs Kenjougo] "なさいます" hanya untuk tamu, bukan staf ("私が"). Gunakan "確認いたします".',
-            recommendedJa:
-              '記録[きろく]の上[うえ]、代替確認[だいたいかくにん]をいたします。',
-            recommendedId:
-              'Setelah mencatat di sistem, saya akan lakukan verifikasi alternatif.',
           },
           {
             id: 'c1-sop-error',
@@ -1278,9 +1260,28 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
             mistakeExplanationId:
               '[Pelanggaran SOP Keamanan] Meski tamu domestik Jepang, saat tamu lupa ID wajib mencatat ketiadaan ID di PMS (NO_ID) dan memverifikasi telepon serta alamat.',
             recommendedJa:
-              'システムに記録[きろく]の上[うえ]、お電話番号[でんわばんごう]とご住所[じゅうしょ]をお伺[うかが]いいたします。',
+              '{guest_name}様[さま]、ご足労[そくろう]をおかけいたしました。記録[きろく]の上[うえ]、代替確認[だいたいかくにん]をいたします。',
             recommendedId:
               'Setelah mencatat di sistem, saya perlu menanyakan telepon dan alamat Anda.',
+          },
+          {
+            id: 'c1-sonkeigo-mix',
+            textJa:
+              '{guest_name}様[さま]、恐縮[きょうしゅく]ですが私[わたくし]が代替確認[だいたいかくにん]をなさいます。',
+            textId:
+              '{guest_honorific} {guest_name}, mohon maaf, saya sendiri melakukan (bentuk Sonkeigo) verifikasi alternatif.',
+            isCorrect: false,
+            quality: 'sonkeigo_kenjougo',
+            reputationDelta: -9,
+            reactionExpression: 'confused',
+            guestReplyJa: 'あの…何[なに]をお伝[つた]えすればよろしいでしょうか。',
+            guestReplyId: 'Anu... apa yang perlu saya sampaikan ya?',
+            mistakeExplanationId:
+              '[Salah Sonkeigo vs Kenjougo] "なさいます" hanya untuk tamu, bukan staf ("私が"). Gunakan "確認いたします".',
+            recommendedJa:
+              '{guest_name}様[さま]、ご足労[そくろう]をおかけいたしました。記録[きろく]の上[うえ]、代替確認[だいたいかくにん]をいたします。',
+            recommendedId:
+              'Setelah mencatat di sistem, saya akan lakukan verifikasi alternatif.',
           },
         ],
       },
@@ -1295,7 +1296,7 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
           {
             id: 'c1b-keigo',
             textJa:
-              '恐[おそ]れ入[い]りますが、お電話番号[でんわばんごう]とご住所[じゅうしょ]をお伺[うかが]いできますか。',
+              '恐[おそ]れ入[い]りますが、お電話[でんわ]番号[ばんごう]とご住所[じゅうしょ]をお伺[うかが]いできますでしょうか。',
             textId:
               'Mohon maaf, bolehkah saya menanyakan nomor telepon dan alamat Anda?',
             isCorrect: true,
@@ -1310,7 +1311,7 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
           {
             id: 'c1b-sonkeigo-mix',
             textJa:
-              'お電話番号[でんわばんごう]を私[わたくし]がご記入[きにゅう]なさいますのでお知[し]らせください。',
+              'お電話[でんわ]番号[ばんごう]を私[わたくし]がご記入[きにゅう]なさいますのでお知[し]らせください。',
             textId:
               'Saya sendiri akan menuliskan (memakai Sonkeigo untuk diri sendiri) telepon Anda.',
             isCorrect: false,
@@ -1322,26 +1323,26 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
             mistakeExplanationId:
               '[Salah Sonkeigo vs Kenjougo] "ご記入なさいます" tidak boleh dipakai untuk diri sendiri ("私が"). Gunakan "記録いたします" atau "お伺いいたします".',
             recommendedJa:
-              'お電話番号[でんわばんごう]とご住所[じゅうしょ]をお伺[うかが]いしてもよろしいでしょうか。',
+              '恐[おそ]れ入[い]りますが、お電話[でんわ]番号[ばんごう]とご住所[じゅうしょ]をお伺[うかが]いできますでしょうか。',
             recommendedId: 'Bolehkah saya menanyakan nomor telepon dan alamat Anda?',
           },
           {
-            id: 'c1b-baito',
+            id: 'c1b-sop-context',
             textJa:
-              'お電話番号[でんわばんごう]とご住所[じゅうしょ]の方[ほう]をお聞[き]きしてもよろしかったですか。',
+              'お名前[なまえ]だけで結構[けっこう]ですので、連絡先[れんらくさき]は不要[ふよう]です。',
             textId:
               'Bolehkah saya tanya bagian nomor telepon dan alamatnya tadi?',
             isCorrect: false,
-            quality: 'baito_keigo',
-            reputationDelta: -8,
+            quality: 'wrong_procedure',
+            reputationDelta: -10,
             reactionExpression: 'confused',
-            guestReplyJa: 'はい、03-5555-0192です。静[しず]かな部屋[へや]をお願[ねが]いします。',
-            guestReplyId: 'Ya, 03-5555-0192. Tolong kamar yang tenang ya.',
+            guestReplyJa: 'あ、はい…番号[ばんごう]は03-5555-0192ですが、控[ひか]えなくていいですか？',
+            guestReplyId: 'Oh... nomor saya 03-5555-0192, tidak perlu dicatat?',
             mistakeExplanationId:
-              '[Baito Keigo] "〜の方" dan bentuk lampau "よろしかったですか" kurang formal. Gunakan "お伺いできますか".',
+              '[Pelanggaran SOP] Verifikasi alternatif wajib mencatat nomor telepon dan alamat tempat tinggal tamu.',
             recommendedJa:
-              'お電話番号[でんわばんごう]とご住所[じゅうしょ]をお伺[うかが]いできますか。',
-            recommendedId: 'Bolehkah saya menanyakan nomor telepon dan alamat Anda?',
+              '恐[おそ]れ入[い]りますが、お電話[でんわ]番号[ばんごう]とご住所[じゅうしょ]をお伺[うかが]いできますでしょうか。',
+            recommendedId: 'Mohon maaf, bolehkah saya menanyakan nomor telepon dan alamat Anda?',
           },
         ],
       },
@@ -1372,7 +1373,7 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
           {
             id: 'c3-keigo',
             textJa:
-              'ご本人確認[ほんにんかくにん]が完了[かんりょう]いたしました。静[しず]かなお部屋[へや]をご用意[ようい]いたしました。',
+              'ご本人[ほんにん]確認[かくにん]が完了[かんりょう]いたしました。静[しず]かなお部屋[へや]をご用意[ようい]いたしました。',
             textId:
               'Verifikasi identitas selesai. Kami telah menyiapkan kamar yang tenang.',
             isCorrect: true,
@@ -1383,27 +1384,27 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
             guestReplyId: 'Wah, itu melegakan sekali!',
           },
           {
-            id: 'c3-baito',
+            id: 'c3-sop-context',
             textJa:
-              '確認[かくにん]の方[ほう]は大丈夫[だいじょうぶ]です。静[しず]かなお部屋[へや]の方[ほう]になります。',
+              '確認[かくにん]は完了[かんりょう]しておりますが、お支払[しはら]いはまだお済[す]みでございません。',
             textId:
               'Bagian konfirmasinya aman kok. Ini menjadi kamar yang tenang.',
             isCorrect: false,
-            quality: 'baito_keigo',
-            reputationDelta: -8,
+            quality: 'wrong_procedure',
+            reputationDelta: -10,
             reactionExpression: 'confused',
-            guestReplyJa: 'はあ…鍵[かぎ]をいただけますか？',
-            guestReplyId: 'Ya... boleh saya terima kuncinya?',
+            guestReplyJa: 'えっ、予約[よやく]サイトで事前決済[じぜんけっさい]したはずなのですが…',
+            guestReplyId: 'Lho, saya seharusnya sudah bayar lunas lewat situs pemesanan...',
             mistakeExplanationId:
-              '[Baito Keigo] "〜の方" berkali-kali dan "〜になります" kurang baku. Gunakan "ご用意いたしました".',
+              '[Salah Cek Status] Periksa status pembayaran di PMS sebelum menyampaikan bahwa tagihan belum lunas.',
             recommendedJa:
-              '静[しず]かなお部屋[へや]をご用意[ようい]いたしました。',
-            recommendedId: 'Kami telah menyiapkan kamar yang tenang.',
+              'ご本人[ほんにん]確認[かくにん]が完了[かんりょう]いたしました。静[しず]かなお部屋[へや]をご用意[ようい]いたしました。',
+            recommendedId: 'Verifikasi alternatif selesai. Pembayaran sudah lunas dan kamar tenang Anda sudah siap.',
           },
           {
             id: 'c3-sonkeigo-mix',
             textJa:
-              '私[わたくし]が静[しず]かなお部屋[へや]をご案内[あんない]されますので、お休[やす]みください。',
+              '私[わたくし]が静[しず]かなお部屋[へや]をご案内[あんない]なされますので、お休[やす]みください。',
             textId:
               'Saya sendiri akan membimbing (bentuk hormat) ke kamar tenang, silakan istirahat.',
             isCorrect: false,
@@ -1415,7 +1416,7 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
             mistakeExplanationId:
               '[Salah Sonkeigo vs Kenjougo] "ご案内されます" adalah bentuk hormat untuk tindakan orang lain, bukan staf sendiri. Gunakan "ご案内いたします".',
             recommendedJa:
-              '静[しず]かなお部屋[へや]をご用意[ようい]いたしました。',
+              'ご本人[ほんにん]確認[かくにん]が完了[かんりょう]いたしました。静[しず]かなお部屋[へや]をご用意[ようい]いたしました。',
             recommendedId: 'Kami telah menyiapkan kamar yang tenang.',
           },
         ],
@@ -1445,7 +1446,7 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
           },
           {
             id: 'c3b-baito',
-            textJa: 'こちらカギの方[ほう]になります。ごゆっくりどうぞ。',
+            textJa: 'こちらカギになります。ごゆっくりどうぞ。',
             textId: 'Ini menjadi bagian kuncinya. Silakan santai.',
             isCorrect: false,
             quality: 'baito_keigo',
@@ -1455,11 +1456,11 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
             guestReplyId: 'Ya... kuncinya saya terima. Terima kasih.',
             mistakeExplanationId:
               '[Baito Keigo] "カギの方になります" terlalu kasual; gunakan "ルームキーをお渡しいたします".',
-            recommendedJa: 'ルームキーをお渡[わた]しいたします。ごゆっくりお休[やす]みくださいませ。',
+            recommendedJa: 'ルームキーをお渡[わた]しいたします。どうぞごゆっくりお休[やす]みくださいませ。',
             recommendedId: 'Ini kunci kamar Anda. Silakan beristirahat dengan nyaman.',
           },
           {
-            id: 'c3b-sonkeigo-mix',
+            id: 'c3b-direction',
             textJa: 'お部屋[へや]のキーをお預[あず]かりいたします。お休[やす]みくださいませ。',
             textId: 'Saya menerima kunci kamar Anda (arah terbalik). Silakan istirahat.',
             isCorrect: false,
@@ -1467,11 +1468,11 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
             reputationDelta: -9,
             reactionExpression: 'confused',
             guestReplyJa: 'えっ…鍵[かぎ]は私[わたし]が持[も]つんですよね？ありがとう。',
-            guestReplyId: 'Eh... kuncinya saya yang bawa kan? Terima kasih.',
+            guestReplyId: 'Eh... bukannya saya yang memegang kunci kamarnya?',
             mistakeExplanationId:
-              '[Salah Kenjougo] Menyerahkan kunci ke tamu harus memakai "お渡しいたします", bukan "お預かりいたします".',
-            recommendedJa: 'ルームキーをお渡[わた]しいたします。',
-            recommendedId: 'Berikut kunci kamar Anda.',
+              '[Arah Terbalik] Gunakan ungkapan menyerahkan kunci saat check-in, bukan menerima.',
+            recommendedJa: 'ルームキーをお渡[わた]しいたします。どうぞごゆっくりお休[やす]みくださいませ。',
+            recommendedId: 'Ini kunci kamar Anda. Selamat beristirahat dengan tenang.',
           },
         ],
       },
@@ -1495,14 +1496,14 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
     titleJa: 'クレーム対応[たいおう]・空調故障[くうちょうこしょう]',
     titleId: 'Penanganan Komplain (AC Kamar Rusak)',
     category: 'complaint',
-    guestName: '鈴木 一郎 (Suzuki Ichiro)',
-    guestNameRuby: '鈴木[すずき] 一郎[いちろう]',
+    guestName: '{guest_name}',
+    guestNameRuby: '{guest_name}',
     archetype: 'salaryman',
     preferredPayment: 'Card',
     document: {
       docType: 'ReservationSlip',
-      holderName: 'SUZUKI ICHIRO',
-      holderNameRuby: '鈴木[すずき] 一郎[いちろう]',
+      holderName: '{guest_name}',
+      holderNameRuby: '{guest_name}',
       documentNumber: 'ROOM-401',
       nationality: 'Japan',
       expiryDate: '-',
@@ -1512,8 +1513,8 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
       {
         id: 'res-suzuki',
         bookingCode: 'OM-4001',
-        guestName: 'SUZUKI ICHIRO',
-        guestNameRuby: '鈴木[すずき] 一郎[いちろう]',
+        guestName: '{guest_name}',
+        guestNameRuby: '{guest_name}',
         roomType: 'Single',
         smoking: '禁煙',
         nights: 2,
@@ -1529,7 +1530,7 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
     activeReservationId: 'res-suzuki',
     occupiedRoomSetup: {
       roomNumber: '401',
-      occupantName: 'SUZUKI ICHIRO',
+      occupantName: '{guest_name}',
       type: 'Single',
       smoking: '禁煙',
     },
@@ -1549,42 +1550,23 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
         waitFor: 'dialogue',
         stepRole: 'opening',
         guestLineJa:
-          'ちょっとすみません！401号室[ごうしつ]の鈴木[すずき]ですが、部屋[へや]のエアコンが全然[ぜんぜん]効[き]かなくて暑[あつ]いんです。別[べつ]の禁煙[きんえん]シングルに替[か]えてもらえますか？',
+          'ちょっとすみません！401号室[ごうしつ]の{guest_name}ですが、部屋[へや]のエアコンが全然効[ぜんぜんき]かなくて暑[あつ]いんです。別[べつ]の禁煙[きんえん]シングルに替[か]えてもらえますか？',
         guestLineId:
-          'Permisi! Saya Suzuki dari kamar 401. AC di kamar sama sekali tidak berfungsi dan panas sekali. Bisakah saya pindah ke kamar Single Non-Smoking lain?',
+          'Permisi! Saya {guest_name} dari kamar 401. AC di kamar sama sekali tidak berfungsi dan panas sekali. Bisakah saya pindah ke kamar Single Non-Smoking lain?',
         expression: 'angry',
         choices: [
           {
             id: 'c1-keigo',
             textJa:
-              '大変[たいへん]申[もう]し訳[わけ]ございません、鈴木様[すずきさま]。ご不便[ふべん]をおかけいたしました。',
+              '大変[たいへん]申[もう]し訳[わけ]ございません、{guest_name}様[さま]。ご不便[ふべん]をおかけいたしました。',
             textId:
-              'Kami mohon maaf sebesar-besarnya, Tuan Suzuki, atas ketidaknyamanan ini.',
+              'Kami mohon maaf sebesar-besarnya, {guest_honorific} {guest_name}, atas ketidaknyamanan ini.',
             isCorrect: true,
             quality: 'keigo',
             reputationDelta: 3,
             reactionExpression: 'neutral',
             guestReplyJa: 'そうですか…それで、部屋[へや]は替[か]えられますか？',
             guestReplyId: 'Begitu ya... lalu apakah kamarnya bisa dipindah?',
-          },
-          {
-            id: 'c1-sonkeigo-mix',
-            textJa:
-              '大変[たいへん]申[もう]し訳[わけ]ございません。私[わたくし]がお部屋[へや]をお決[き]めになります。',
-            textId:
-              'Mohon maaf sebesar-besarnya. Saya sendiri akan menentukan (bentuk Sonkeigo) kamar Anda.',
-            isCorrect: false,
-            quality: 'sonkeigo_kenjougo',
-            reputationDelta: -9,
-            reactionExpression: 'confused',
-            guestReplyJa: 'はい…それで、別[べつ]の部屋[へや]はありますか？',
-            guestReplyId: 'Ya... lalu apakah ada kamar penggantinya?',
-            mistakeExplanationId:
-              '[Salah Sonkeigo vs Kenjougo] "お決めになる" adalah Sonkeigo yang hanya boleh untuk keputusan tamu, bukan tindakan staf ("私が"). Gunakan "ご用意いたします".',
-            recommendedJa:
-              '大変[たいへん]申[もう]し訳[わけ]ございません。ご不便[ふべん]をおかけいたしました。',
-            recommendedId:
-              'Kami mohon maaf sebesar-besarnya atas ketidaknyamanan ini.',
           },
           {
             id: 'c1-sop-skip-apology',
@@ -1601,9 +1583,28 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
             mistakeExplanationId:
               '[Pelanggaran SOP Komplain] Meskipun bahasanya sopan, langsung memproses tanpa meminta maaf terlebih dahulu membuat tamu yang marah merasa diabaikan!',
             recommendedJa:
-              '大変[たいへん]申[もう]し訳[わけ]ございません。ご不便[ふべん]をおかけいたしました。',
+              '大変[たいへん]申[もう]し訳[わけ]ございません、{guest_name}様[さま]。ご不便[ふべん]をおかけいたしました。',
             recommendedId:
               'Mohon maaf sebesar-besarnya atas ketidaknyamanan ini.',
+          },
+          {
+            id: 'c1-sonkeigo-mix',
+            textJa:
+              '大変[たいへん]申[もう]し訳[わけ]ございません。私[わたくし]がお部屋[へや]をお決[き]めになります。',
+            textId:
+              'Mohon maaf sebesar-besarnya. Saya sendiri akan menentukan (bentuk Sonkeigo) kamar Anda.',
+            isCorrect: false,
+            quality: 'sonkeigo_kenjougo',
+            reputationDelta: -9,
+            reactionExpression: 'confused',
+            guestReplyJa: 'はい…それで、別[べつ]の部屋[へや]はありますか？',
+            guestReplyId: 'Ya... lalu apakah ada kamar penggantinya?',
+            mistakeExplanationId:
+              '[Salah Sonkeigo vs Kenjougo] "お決めになる" adalah Sonkeigo yang hanya boleh untuk keputusan tamu, bukan tindakan staf ("私が"). Gunakan "ご用意いたします".',
+            recommendedJa:
+              '大変[たいへん]申[もう]し訳[わけ]ございません、{guest_name}様[さま]。ご不便[ふべん]をおかけいたしました。',
+            recommendedId:
+              'Kami mohon maaf sebesar-besarnya atas ketidaknyamanan ini.',
           },
         ],
       },
@@ -1629,25 +1630,6 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
             guestReplyId: 'Kalau begitu tolong segera siapkan kamar barunya.',
           },
           {
-            id: 'c1b-baito',
-            textJa:
-              '別[べつ]の禁煙[きんえん]の方[ほう]へお部屋[へや]を替[か]えますので、少々[しょうしょう]お待[ま]ちください。',
-            textId:
-              'Saya ganti ke bagian Non-Smoking lain ya, tunggu sebentar.',
-            isCorrect: false,
-            quality: 'baito_keigo',
-            reputationDelta: -8,
-            reactionExpression: 'confused',
-            guestReplyJa: 'はい、早[はや]くお願[ねが]いしますね。',
-            guestReplyId: 'Ya, tolong cepat sedikit ya.',
-            mistakeExplanationId:
-              '[Baito Keigo] "禁煙の方" dan "部屋を替えます" terdengar kurang sopan saat menangani komplain; gunakan "ご移動の手配をいたします".',
-            recommendedJa:
-              'すぐにご同等[どうとう]の禁煙[きんえん]シングルへご移動[いどう]の手配[てはい]をいたします。',
-            recommendedId:
-              'Saya akan segera mengatur perpindahan ke Single Non-Smoking yang setara.',
-          },
-          {
             id: 'c1b-sop-error',
             textJa:
               'それでは喫煙[きつえん]シングルのお部屋[へや]へご移動[いどう]をお願[ねが]いできますか。',
@@ -1661,6 +1643,25 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
             guestReplyId: 'Tidak, saya pesan Non-Smoking! Tolong siapkan yang Non-Smoking.',
             mistakeExplanationId:
               '[Pelanggaran SOP Preferensi] Jangan memindahkan tamu Non-Smoking ke kamar Smoking tanpa persetujuan. Carikan kamar setara (Single Non-Smoking).',
+            recommendedJa:
+              'すぐにご同等[どうとう]の禁煙[きんえん]シングルへご移動[いどう]の手配[てはい]をいたします。',
+            recommendedId:
+              'Saya akan segera mengatur perpindahan ke Single Non-Smoking yang setara.',
+          },
+          {
+            id: 'c1b-baito',
+            textJa:
+              '別[べつ]の禁煙[きんえん]へ部屋[へや]を替[か]えますので、少々[しょうしょう]お待[ま]ちください。',
+            textId:
+              'Saya ganti ke bagian Non-Smoking lain ya, tunggu sebentar.',
+            isCorrect: false,
+            quality: 'baito_keigo',
+            reputationDelta: -8,
+            reactionExpression: 'confused',
+            guestReplyJa: 'はい、早[はや]くお願[ねが]いしますね。',
+            guestReplyId: 'Ya, tolong cepat sedikit ya.',
+            mistakeExplanationId:
+              '[Baito Keigo] "禁煙の方" dan "部屋を替えます" terdengar kurang sopan saat menangani komplain; gunakan "ご移動の手配をいたします".',
             recommendedJa:
               'すぐにご同等[どうとう]の禁煙[きんえん]シングルへご移動[いどう]の手配[てはい]をいたします。',
             recommendedId:
@@ -1694,7 +1695,7 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
           {
             id: 'c3-keigo',
             textJa:
-              '改[あらた]めまして誠[まこと]に申[もう]し訳[わけ]ございません。新[あたら]しいお部屋[へや]のキーです。',
+              '改[あらた]めまして誠[まこと]に申[もう]し訳[わけ]ございません。新[あたら]しいお部屋[へや]のキーをお渡[わた]しいたします。',
             textId:
               'Sekali lagi kami sungguh memohon maaf. Ini kunci kamar baru Anda.',
             isCorrect: true,
@@ -1705,25 +1706,25 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
             guestReplyId: 'Sudah saya terima. Bagaimana dengan pengecekan kamar 401?',
           },
           {
-            id: 'c3-baito',
+            id: 'c3-sop-context',
             textJa:
-              'ご迷惑[めいわく]をおかけしました。新[あたら]しいお部屋[へや]のキーになります。',
+              'お待[ま]たせいたしました。チェックアウトのお手続[てつづき]きでございます。',
             textId: 'Maaf merepotkan. Ini menjadi kunci kamar baru.',
             isCorrect: false,
-            quality: 'baito_keigo',
-            reputationDelta: -8,
+            quality: 'wrong_procedure',
+            reputationDelta: -10,
             reactionExpression: 'confused',
-            guestReplyJa: 'はあ…401号室[ごうしつ]はどうなりますか？',
-            guestReplyId: 'Baiklah... lalu bagaimana dengan kamar 401?',
+            guestReplyJa: 'いえ、部屋移動[へやいどう]をお願いしたのですが…まだ泊[と]まりますよ。',
+            guestReplyId: 'Bukan, saya minta pindah kamar... saya masih menginap di sini!',
             mistakeExplanationId:
-              '[Baito Keigo] "キーになります" dan kalimat singkat tanpa "誠に申し訳ございません" kurang tepat setelah komplain.',
+              '[Salah Konteks] Sesuaikan ucapan dengan penyerahan kunci pindah kamar, bukan check-out.',
             recommendedJa:
               '改[あらた]めまして誠[まこと]に申[もう]し訳[わけ]ございません。新[あたら]しいお部屋[へや]のキーをお渡[わた]しいたします。',
             recommendedId:
-              'Sekali lagi kami sungguh memohon maaf. Ini kunci kamar baru Anda.',
+              'Sekali lagi kami mohon maaf. Ini kunci kamar baru Anda.',
           },
           {
-            id: 'c3-sonkeigo-mix',
+            id: 'c3-direction',
             textJa:
               'このたびは申[もう]し訳[わけ]ございません。新[あたら]しいキーをお預[あず]かりします。',
             textId:
@@ -1733,11 +1734,11 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
             reputationDelta: -9,
             reactionExpression: 'confused',
             guestReplyJa: 'え？鍵[かぎ]は私[わたし]に渡[わた]すんですよね？401号室[ごうしつ]も確認[かくにん]してください。',
-            guestReplyId: 'Eh? Kuncinya diberikan ke saya kan? Tolong cek kamar 401 juga.',
+            guestReplyId: 'Lho? Kuncinya diberikan kepada saya kan? Tolong cek kamar 401 juga.',
             mistakeExplanationId:
-              '[Salah Kenjougo] Saat menyerahkan kunci baru ke tamu gunakan "お渡しいたします", bukan "お預かりします".',
-            recommendedJa: '新[あたら]しいお部屋[へや]のキーをお渡[わた]しいたします。',
-            recommendedId: 'Berikut saya serahkan kunci kamar baru Anda.',
+              '[Arah Terbalik] Saat memberikan kunci baru, katakan menyerahkan kunci, bukan menerima.',
+            recommendedJa: '改[あらた]めまして誠[まこと]に申[もう]し訳[わけ]ございません。新[あたら]しいお部屋[へや]のキーをお渡[わた]しいたします。',
+            recommendedId: 'Sekali lagi kami mohon maaf. Ini kunci kamar baru Anda.',
           },
         ],
       },
@@ -1763,28 +1764,9 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
             guestReplyId: 'Terima kasih atas penanganan yang cepat dan sangat sopan.',
           },
           {
-            id: 'c3b-baito',
-            textJa:
-              '401の方[ほう]は点検[てんけん]しますので、エアコンの方[ほう]は大丈夫[だいじょうぶ]です。',
-            textId:
-              'Bagian 401 akan dicek, jadi bagian AC-nya aman kok.',
-            isCorrect: false,
-            quality: 'baito_keigo',
-            reputationDelta: -8,
-            reactionExpression: 'confused',
-            guestReplyJa: 'はあ…エアコンが動[うご]けばいいですが、ありがとう。',
-            guestReplyId: 'Baiklah... asal AC-nya menyala, terima kasih.',
-            mistakeExplanationId:
-              '[Baito Keigo] "〜の方" dan "大丈夫です" melemahkan keseriusan layanan penutup komplain.',
-            recommendedJa:
-              '401号室[ごうしつ]は早急[さっきゅう]に点検[てんけん]いたしますので、ご安心[あんしん]くださいませ。',
-            recommendedId:
-              'Kamar 401 akan segera kami periksa, jadi silakan beristirahat dengan tenang.',
-          },
-          {
             id: 'c3b-sonkeigo-mix',
             textJa:
-              '私[わたくし]が401号室[ごうしつ]を点検[てんけん]なさいますので、ご安心[あんしん]ください。',
+              '私[わたくし]が401号室[ごうしつ]を点検[てんけん]されますので、ご安心[あんしん]ください。',
             textId:
               'Saya sendiri akan memeriksa (bentuk Sonkeigo) kamar 401, silakan tenang.',
             isCorrect: false,
@@ -1796,7 +1778,26 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
             mistakeExplanationId:
               '[Salah Sonkeigo vs Kenjougo] "点検なさいます" tidak boleh dipakai untuk tindakan staf ("私が"). Gunakan "点検いたします".',
             recommendedJa:
-              '401号室[ごうしつ]は早急[さっきゅう]に点検[てんけん]いたしますので、どうぞご安心[あんしん]くださいませ。',
+              '401号室[ごうしつ]は早急[さっきゅう]に点検[てんけん]いたします。どうぞごゆっくりお寛[くつろ]ぎください。',
+            recommendedId:
+              'Kamar 401 akan segera kami periksa, jadi silakan beristirahat dengan tenang.',
+          },
+          {
+            id: 'c3b-baito',
+            textJa:
+              '401は確認[かくにん]しますね。エアコンは大丈夫[だいじょうぶ]です。',
+            textId:
+              'Bagian 401 akan dicek, jadi bagian AC-nya aman kok.',
+            isCorrect: false,
+            quality: 'baito_keigo',
+            reputationDelta: -8,
+            reactionExpression: 'confused',
+            guestReplyJa: 'はあ…エアコンが動[うご]けばいいですが、ありがとう。',
+            guestReplyId: 'Baiklah... asal AC-nya menyala, terima kasih.',
+            mistakeExplanationId:
+              '[Baito Keigo] "〜の方" dan "大丈夫です" melemahkan keseriusan layanan penutup komplain.',
+            recommendedJa:
+              '401号室[ごうしつ]は早急[さっきゅう]に点検[てんけん]いたします。どうぞごゆっくりお寛[くつろ]ぎください。',
             recommendedId:
               'Kamar 401 akan segera kami periksa, jadi silakan beristirahat dengan tenang.',
           },
@@ -1821,15 +1822,15 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
     titleJa: 'チェックアウト・追加精算[ついかせいさん]',
     titleId: 'Check-out & Pembayaran Biaya Tambahan',
     category: 'checkout',
-    guestName: '中村 優子 (Nakamura Yuko)',
-    guestNameRuby: '中村[なかむら] 優子[ゆうこ]',
+    guestName: '{guest_name}',
+    guestNameRuby: '{guest_name}',
     archetype: 'business_woman',
     preferredPayment: 'Cash',
     cashTendered: 5000,
     document: {
       docType: 'ReservationSlip',
-      holderName: 'NAKAMURA YUKO',
-      holderNameRuby: '中村[なかむら] 優子[ゆうこ]',
+      holderName: '{guest_name}',
+      holderNameRuby: '{guest_name}',
       documentNumber: 'ROOM-404',
       nationality: 'Japan',
       expiryDate: '-',
@@ -1840,8 +1841,8 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
       {
         id: 'res-nakamura',
         bookingCode: 'OM-4040',
-        guestName: 'NAKAMURA YUKO',
-        guestNameRuby: '中村[なかむら] 優子[ゆうこ]',
+        guestName: '{guest_name}',
+        guestNameRuby: '{guest_name}',
         roomType: 'Double',
         smoking: '喫煙',
         nights: 1,
@@ -1868,7 +1869,7 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
     activeReservationId: 'res-nakamura',
     occupiedRoomSetup: {
       roomNumber: '404',
-      occupantName: 'NAKAMURA YUKO',
+      occupantName: '{guest_name}',
       type: 'Double',
       smoking: '喫煙',
     },
@@ -1887,17 +1888,17 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
         waitFor: 'dialogue',
         stepRole: 'opening',
         guestLineJa:
-          'おはようございます。404号室[ごうしつ]の中村[なかむら]です。チェックアウトをお願[ねが]いします。',
+          'おはようございます。404号室[ごうしつ]の{guest_name}です。チェックアウトをお願[ねが]いします。',
         guestLineId:
-          'Selamat pagi. Saya Nakamura dari kamar 404. Saya ingin check-out.',
+          'Selamat pagi. Saya {guest_name} dari kamar 404. Saya ingin check-out.',
         expression: 'neutral',
         choices: [
           {
             id: 'c1-keigo',
             textJa:
-              'おはようございます、中村様[なかむらさま]。ご滞在[たいざい]はいかがでしたでしょうか。',
+              'おはようございます、{guest_name}様[さま]。ご滞在[たいざい]はいかがでしたでしょうか。',
             textId:
-              'Selamat pagi, Ibu Nakamura. Bagaimana masa menginap Anda?',
+              'Selamat pagi, {guest_honorific} {guest_name}. Bagaimana masa menginap Anda?',
             isCorrect: true,
             quality: 'keigo',
             reputationDelta: 1,
@@ -1906,25 +1907,6 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
               'とても快適[かいてき]でした。今朝[けさ]の朝食[ちょうしょく]とミニバーを利用[りよう]しました。',
             guestReplyId:
               'Sangat nyaman. Pagi ini saya memesan sarapan dan minibar.',
-          },
-          {
-            id: 'c1-baito',
-            textJa:
-              'おはようございます。チェックアウトの方[ほう]でよろしかったでしょうか。',
-            textId:
-              'Selamat pagi. Untuk bagian check-out-nya sudah benar tadi?',
-            isCorrect: false,
-            quality: 'baito_keigo',
-            reputationDelta: -8,
-            reactionExpression: 'confused',
-            guestReplyJa: 'はあ…はい。朝食[ちょうしょく]とミニバーも利用[りよう]しています。',
-            guestReplyId: 'Ya... benar. Saya juga memesan sarapan dan minibar.',
-            mistakeExplanationId:
-              '[Baito Keigo] Menggunakan "〜の方" dan bentuk lampau "よろしかったでしょうか" adalah ciri Baito Keigo.',
-            recommendedJa:
-              'おはようございます、中村様[なかむらさま]。ご滞在[たいざい]はいかがでしたでしょうか。',
-            recommendedId:
-              'Selamat pagi, Ibu Nakamura. Bagaimana masa menginap Anda?',
           },
           {
             id: 'c1-sop-prepaid',
@@ -1943,9 +1925,28 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
             mistakeExplanationId:
               '[Pelanggaran SOP Kasir] Meski tarif kamar pre-paid, tamu memiliki tagihan tambahan (Sarapan & Minibar ¥2,100) di PMS! Wajib periksa POS sebelum melepas tamu.',
             recommendedJa:
-              '追加[ついか]のご利用分[りようぶん]を確認[かくにん]いたしますので、少々[しょうしょう]お待[ま]ちくださいませ。',
+              'おはようございます、{guest_name}様[さま]。ご滞在[たいざい]はいかがでしたでしょうか。',
             recommendedId:
               'Saya akan memeriksa tagihan tambahan Anda, mohon tunggu sebentar.',
+          },
+          {
+            id: 'c1-time-baito',
+            textJa:
+              'おはようございます。チェックアウトでよろしかったでしょうか。',
+            textId:
+              'Selamat pagi. Untuk bagian check-out-nya sudah benar tadi?',
+            isCorrect: false,
+            quality: 'baito_keigo',
+            reputationDelta: -8,
+            reactionExpression: 'confused',
+            guestReplyJa: 'はあ…はい。朝食[ちょうしょく]とミニバーも利用[りよう]しています。',
+            guestReplyId: 'Ya... saya juga memakai sarapan dan minibar.',
+            mistakeExplanationId:
+              '[Salah Bentuk Waktu] Hindari kata lampau \'tadi\' saat mengonfirmasi proses check-out sekarang.',
+            recommendedJa:
+              'おはようございます、{guest_name}様[さま]。ご滞在[たいざい]はいかがでしたでしょうか。',
+            recommendedId:
+              'Selamat pagi, {guest_honorific} {guest_name}. Saya terima kunci dan periksa biaya tambahan.',
           },
         ],
       },
@@ -1971,25 +1972,8 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
             guestReplyId: 'Ya, ini kuncinya. Mohon cek tagihan tambahannya.',
           },
           {
-            id: 'c1b-baito',
-            textJa:
-              'ルームキーの方[ほう]をお預[あず]かりしてもよろしかったでしょうか。',
-            textId:
-              'Bolehkah saya menerima bagian kunci kamarnya tadi?',
-            isCorrect: false,
-            quality: 'baito_keigo',
-            reputationDelta: -8,
-            reactionExpression: 'confused',
-            guestReplyJa: 'はい、こちらが鍵[かぎ]です。確認[かくにん]してくださいね。',
-            guestReplyId: 'Ya, ini kuncinya. Tolong dicek ya.',
-            mistakeExplanationId:
-              '[Baito Keigo] "ルームキーの方" dan "よろしかったでしょうか" tidak profesional. Gunakan "ルームキーをお預かりいたします".',
-            recommendedJa: '恐[おそ]れ入[い]りますが、ルームキーをお預[あず]かりいたします。',
-            recommendedId: 'Mohon izin menerima kunci kamar Anda.',
-          },
-          {
             id: 'c1b-sonkeigo-mix',
-            textJa: 'ただいま私[わたくし]がルームキーをお預[あず]かりになられます。',
+            textJa: 'ただいま私[わたくし]がルームキーをお預[あず]かりされます。',
             textId:
               'Sekarang saya sendiri menerima (dengan Sonkeigo) kunci kamar Anda.',
             isCorrect: false,
@@ -2000,8 +1984,25 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
             guestReplyId: 'Eh? Baiklah, ini kunci saya.',
             mistakeExplanationId:
               '[Salah Sonkeigo vs Kenjougo] "お預かり" tidak boleh digabung dengan "〜になられます" untuk diri sendiri. Gunakan "お預かりいたします".',
-            recommendedJa: 'ルームキーをお預[あず]かりいたします。',
+            recommendedJa: '追加[ついか]のご利用分[りようぶん]を確認[かくにん]いたしますので、ルームキーをお預[あず]かりいたします。',
             recommendedId: 'Mohon izin menerima kunci kamar Anda.',
+          },
+          {
+            id: 'c1b-sop-context',
+            textJa:
+              'ルームキーは記念[きねん]にお持[も]ち帰[かえ]りいただけます。',
+            textId:
+              'Bolehkah saya menerima bagian kunci kamarnya tadi?',
+            isCorrect: false,
+            quality: 'wrong_procedure',
+            reputationDelta: -10,
+            reactionExpression: 'confused',
+            guestReplyJa: 'え、キーは返[かえ]すんじゃないんですか？一応[いちおう]こちらに置[お]きますね。',
+            guestReplyId: 'Lho, bukannya kunci harus dikembalikan? Saya taruh di sini saja.',
+            mistakeExplanationId:
+              '[Pelanggaran SOP Check-Out] Kunci kamar wajib diminta kembali saat check-out demi keamanan hotel.',
+            recommendedJa: '追加[ついか]のご利用分[りようぶん]を確認[かくにん]いたしますので、ルームキーをお預[あず]かりいたします。',
+            recommendedId: 'Bolehkah saya meminta kunci kamar Anda dan menanyakan pemakaian minibar?',
           },
         ],
       },
@@ -2050,7 +2051,7 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
           {
             id: 'c2-calc-baito',
             textJa:
-              '朝食[ちょうしょく]とミニバーの方[ほう]、合計[ごうけい]で2,100円[えん]になります。',
+              '朝食[ちょうしょく]とミニバーで、合計[ごうけい]2,100円[えん]になります。',
             textId:
               'Bagian sarapan dan minibar-nya menjadi total ¥2,100.',
             isCorrect: false,
@@ -2061,7 +2062,7 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
             guestReplyId: 'Ya, ¥2,100 ya.',
             mistakeExplanationId:
               '[Baito Keigo] "〜の方" dan "〜になります" tidak profesional saat menyebutkan total kasir.',
-            recommendedJa: '合計[ごうけい]2,100円[えん]でございます。',
+            recommendedJa: 'ご朝食[ちょうしょく]1,500円[えん]とミニバー600円[えん]で合計[ごうけい]2,100円[えん]でございます。',
             recommendedId: 'Totalnya adalah ¥2,100.',
           },
         ],
@@ -2070,14 +2071,14 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
         id: 'step-calc-2',
         waitFor: 'dialogue',
         stepRole: 'calculation',
-        guestLineJa: 'お部屋代[へやだい]も一緒[いっしょ]に支払[しはら]う必要[ひつよう]はありますか？',
+        guestLineJa: 'お部屋[へや]代[だい]も一緒[いっしょ]に支払[しはら]う必要[ひつよう]はありますか？',
         guestLineId: 'Apakah saya perlu membayar biaya kamar lagi bersamaan?',
         expression: 'neutral',
         choices: [
           {
             id: 'c2b-keigo',
             textJa:
-              'お部屋代[へやだい]は事前決済済[じぜんけっさいず]みです。お支払[しはら]い方法[ほうほう]はいかがいたしましょうか。',
+              'お部屋[へや]代[だい]は事前決済済[じぜんけっさいず]みです。お支払[しはら]い方法[ほうほう]はいかがいたしましょうか。',
             textId:
               'Biaya kamar sudah lunas di muka. Bagaimana metode pembayaran Anda?',
             isCorrect: true,
@@ -2088,27 +2089,9 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
             guestReplyId: 'Lega mendengarnya. Ini saya bayar tunai ¥5,000.',
           },
           {
-            id: 'c2b-baito',
-            textJa:
-              'お部屋代[へやだい]は済[す]んでいます。お支払[しはら]いの方[ほう]はどうなさいますか。',
-            textId: 'Biaya kamar sudah beres. Bagian bayarnya mau bagaimana?',
-            isCorrect: false,
-            quality: 'baito_keigo',
-            reputationDelta: -8,
-            reactionExpression: 'confused',
-            guestReplyJa: '現金[げんきん]5,000円[えん]で払[はら]います。',
-            guestReplyId: 'Saya bayar pakai uang tunai ¥5,000.',
-            mistakeExplanationId:
-              '[Baito Keigo] Hindari "お支払いの方" dan ungkapan kasual; gunakan "お支払い方法はいかがいたしましょうか".',
-            recommendedJa:
-              'お部屋代[へやだい]は事前決済済[じぜんけっさいず]みでございます。お支払[しはら]い方法[ほうほう]はいかがいたしましょうか。',
-            recommendedId:
-              'Biaya kamar sudah lunas di muka. Bagaimana metode pembayaran Anda?',
-          },
-          {
             id: 'c2b-sop',
             textJa:
-              'お部屋代[へやだい]と合[あ]わせて改[あらた]めてご精算[せいさん]をお願[ねが]いいたします。',
+              'お部屋[へや]代[だい]と合[あ]わせて改[あらた]めてご精算[せいさん]をお願[ねが]いいたします。',
             textId: 'Mohon bayar ulang biaya kamar sekaligus sekarang.',
             isCorrect: false,
             quality: 'wrong_procedure',
@@ -2121,9 +2104,27 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
             mistakeExplanationId:
               '[Pelanggaran SOP Kasir] Jangan menagih ulang kamar yang sudah Pre-paid. Hanya tagih biaya tambahan ¥2,100.',
             recommendedJa:
-              'お部屋代[へやだい]は事前決済済[じぜんけっさいず]みですので、追加分[ついかぶん]のみご精算[せいさん]いたします。',
+              'お部屋[へや]代[だい]は事前決済済[じぜんけっさいず]みです。お支払[しはら]い方法[ほうほう]はいかがいたしましょうか。',
             recommendedId:
               'Biaya kamar sudah lunas di muka, jadi hanya biaya tambahan yang ditagihkan.',
+          },
+          {
+            id: 'c2b-baito',
+            textJa:
+              '部屋代[へやだい]は済[す]んでます。支払[しはら]いはどうしますか？',
+            textId: 'Biaya kamar sudah beres. Bagian bayarnya mau bagaimana?',
+            isCorrect: false,
+            quality: 'baito_keigo',
+            reputationDelta: -8,
+            reactionExpression: 'confused',
+            guestReplyJa: '現金[げんきん]5,000円[えん]で払[はら]います。',
+            guestReplyId: 'Saya bayar pakai uang tunai ¥5,000.',
+            mistakeExplanationId:
+              '[Baito Keigo] Hindari "お支払いの方" dan ungkapan kasual; gunakan "お支払い方法はいかがいたしましょうか".',
+            recommendedJa:
+              'お部屋[へや]代[だい]は事前決済済[じぜんけっさいず]みです。お支払[しはら]い方法[ほうほう]はいかがいたしましょうか。',
+            recommendedId:
+              'Biaya kamar sudah lunas di muka. Bagaimana metode pembayaran Anda?',
           },
         ],
       },
@@ -2164,8 +2165,25 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
             guestReplyId: 'Sudah saya cek. Apakah prosesnya sudah selesai?',
           },
           {
+            id: 'c3-direction',
+            textJa: '2,900円[えん]のお釣[つ]りと領収書[りょうしゅうしょ]をお預[あず]かりいたします。',
+            textId: 'Saya menerima kembalian ¥2,900 dan struk (arah terbalik).',
+            isCorrect: false,
+            quality: 'sonkeigo_kenjougo',
+            reputationDelta: -9,
+            reactionExpression: 'confused',
+            guestReplyJa: 'え？お釣[つ]りは私[わたし]にくださるんですよね？では。',
+            guestReplyId: 'Lho? Kembaliannya untuk saya kan? Baiklah.',
+            mistakeExplanationId:
+              '[Arah Terbalik] Uang kembalian dan struk diserahkan kepada tamu, bukan diterima staf.',
+            recommendedJa:
+              'お釣[つ]りの2,900円[えん]と領収書[りょうしゅうしょ]をお渡[わた]しいたします。',
+            recommendedId:
+              'Ini kembalian ¥2,900 dan struk Anda. Terima kasih atas kunjungan Anda.',
+          },
+          {
             id: 'c3-baito',
-            textJa: '2,900円[えん]のお釣[つ]りとレシートの方[ほう]になります。',
+            textJa: '2,900円[えん]のお釣[つ]りとレシートになります。',
             textId: 'Ini menjadi kembalian ¥2,900 dan bagian struknya.',
             isCorrect: false,
             quality: 'baito_keigo',
@@ -2175,23 +2193,6 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
             guestReplyId: 'Ya, kembaliannya sudah dicek. Kalau begitu saya pamit.',
             mistakeExplanationId:
               '[Baito Keigo] "〜の方になります" kurang tepat di hotel. Gunakan "お渡しいたします".',
-            recommendedJa:
-              'お釣[つ]りの2,900円[えん]と領収書[りょうしゅうしょ]をお渡[わた]しいたします。',
-            recommendedId:
-              'Berikut saya serahkan kembalian ¥2,900 dan struk Anda.',
-          },
-          {
-            id: 'c3-sonkeigo-mix',
-            textJa: '2,900円[えん]のお釣[つ]りと領収書[りょうしゅうしょ]をお預[あず]かりいたします。',
-            textId: 'Saya menerima kembalian ¥2,900 dan struk (arah terbalik).',
-            isCorrect: false,
-            quality: 'sonkeigo_kenjougo',
-            reputationDelta: -9,
-            reactionExpression: 'confused',
-            guestReplyJa: 'え？お釣[つ]りは私[わたし]にくださるんですよね？では。',
-            guestReplyId: 'Eh? Kembaliannya diberikan ke saya kan? Baiklah.',
-            mistakeExplanationId:
-              '[Salah Kenjougo] Menyerahkan uang kembalian harus menggunakan "お渡しいたします", bukan "お預かりいたします".',
             recommendedJa:
               'お釣[つ]りの2,900円[えん]と領収書[りょうしゅうしょ]をお渡[わた]しいたします。',
             recommendedId:
@@ -2210,7 +2211,7 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
           {
             id: 'c3b-keigo',
             textJa:
-              'お気[き]をつけていってらっしゃいませ。またのお越[こ]しをお待[ま]ちしております。',
+              'お気[き]をつけていってらっしゃいませ。またのお越[こ]しを心[こころ]よりお待[ま]ち申[もう]し上[あ]げております。',
             textId:
               'Hati-hati di jalan. Kami menantikan kedatangan Anda kembali.',
             isCorrect: true,
@@ -2239,7 +2240,7 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
             mistakeExplanationId:
               '[Kesalahan Istilah Perhotelan] "ご来店 (goraiten)" dipakai untuk toko/restoran, bukan hotel! Gunakan "またのお越しをお待ち申し上げております".',
             recommendedJa:
-              'お気[き]をつけていってらっしゃいませ。またのお越[こ]しをお待[ま]ちしております。',
+              'お気[き]をつけていってらっしゃいませ。またのお越[こ]しを心[こころ]よりお待[ま]ち申[もう]し上[あ]げております。',
             recommendedId:
               'Hati-hati di jalan. Kami menantikan kedatangan Anda kembali.',
           },
@@ -2258,7 +2259,7 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
             mistakeExplanationId:
               '[Salah Sonkeigo vs Kenjougo] "お待ちなさいます" tidak boleh dipakai untuk subjek staf/hotel ("私ども"). Gunakan "お待ち申し上げております".',
             recommendedJa:
-              'またのお越[こ]しを心[こころ]よりお待[ま]ち申[もう]し上[あ]げております。',
+              'お気[き]をつけていってらっしゃいませ。またのお越[こ]しを心[こころ]よりお待[ま]ち申[もう]し上[あ]げております。',
             recommendedId:
               'Kami menantikan kedatangan Anda kembali dengan sepenuh hati.',
           },
@@ -2285,12 +2286,12 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
     titleJa: '騒音[そうおん]クレーム・静[しず]かな部屋[へや]へ変更[へんこう]',
     titleId: 'Komplain Kebisingan & Pindah Kamar Tenang',
     category: 'complaint',
-    guestName: 'Robert Chen',
+    guestName: '{guest_name}',
     archetype: 'foreign_tourist',
     preferredPayment: 'Card',
     document: {
       docType: 'Passport',
-      holderName: 'CHEN ROBERT',
+      holderName: '{guest_name}',
       documentNumber: 'SG-50992101',
       nationality: 'Singapore',
       expiryDate: '2031-01-10',
@@ -2300,7 +2301,7 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
       {
         id: 'res-chen',
         bookingCode: 'OM-3022',
-        guestName: 'CHEN ROBERT',
+        guestName: '{guest_name}',
         roomType: 'Single',
         smoking: '喫煙',
         nights: 2,
@@ -2316,7 +2317,7 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
     activeReservationId: 'res-chen',
     occupiedRoomSetup: {
       roomNumber: '302',
-      occupantName: 'CHEN ROBERT',
+      occupantName: '{guest_name}',
       type: 'Single',
       smoking: '喫煙',
     },
@@ -2355,6 +2356,25 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
             guestReplyId: 'Mohon bantuannya. Bisakah saya dipindah ke kamar lain?',
           },
           {
+            id: 'c1-sop-preference',
+            textJa:
+              '申[もう]し訳[わけ]ございません。静[しず]かな禁煙[きんえん]シングルをご案内[あんない]いたします。',
+            textId:
+              'Mohon maaf. Saya arahkan ke kamar Single Non-Smoking yang tenang.',
+            isCorrect: false,
+            quality: 'wrong_procedure',
+            reputationDelta: -11,
+            reactionExpression: 'angry',
+            guestReplyJa: 'えっ、私[わたし]は喫煙[きつえん]シングルがいいんです！確認[かくにん]をお願[ねが]いします。',
+            guestReplyId: 'Eh, saya maunya kamar Smoking Single! Tolong dicek lagi.',
+            mistakeExplanationId:
+              '[Pelanggaran SOP Preferensi Tamu] Tamu memesan kamar Merokok (喫煙), bukan Non-Smoking (禁煙)! Jangan diam-diam mengubah preferensi rokok tamu.',
+            recommendedJa:
+              '夜分[やぶん]に大変[たいへん]申[もう]し訳[わけ]ございません。ご迷惑[めいわく]をおかけいたしました。',
+            recommendedId:
+              'Saya akan segera mencarikan kamar Single Smoking yang tenang.',
+          },
+          {
             id: 'c1-sonkeigo-mix',
             textJa:
               '申[もう]し訳[わけ]ございません。大変[たいへん]な音[おと]を拝聴[はいちょう]なさったのですね。',
@@ -2372,25 +2392,6 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
               '夜分[やぶん]に大変[たいへん]申[もう]し訳[わけ]ございません。ご迷惑[めいわく]をおかけいたしました。',
             recommendedId:
               'Mohon maaf sebesar-besarnya atas gangguan di malam hari ini.',
-          },
-          {
-            id: 'c1-sop-preference',
-            textJa:
-              '申[もう]し訳[わけ]ございません。静[しず]かな禁煙[きんえん]シングルをご案内[あんない]いたします。',
-            textId:
-              'Mohon maaf. Saya arahkan ke kamar Single Non-Smoking yang tenang.',
-            isCorrect: false,
-            quality: 'wrong_procedure',
-            reputationDelta: -11,
-            reactionExpression: 'angry',
-            guestReplyJa: 'えっ、私[わたし]は喫煙[きつえん]シングルがいいんです！確認[かくにん]をお願[ねが]いします。',
-            guestReplyId: 'Eh, saya maunya kamar Smoking Single! Tolong dicek lagi.',
-            mistakeExplanationId:
-              '[Pelanggaran SOP Preferensi Tamu] Tamu memesan kamar Merokok (喫煙), bukan Non-Smoking (禁煙)! Jangan diam-diam mengubah preferensi rokok tamu.',
-            recommendedJa:
-              'すぐに静[しず]かな喫煙[きつえん]シングルのお部屋[へや]をお調[しら]べいたします。',
-            recommendedId:
-              'Saya akan segera mencarikan kamar Single Smoking yang tenang.',
           },
         ],
       },
@@ -2416,25 +2417,6 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
             guestReplyId: 'Mohon bantuannya. Saya ingin tempat yang tenang.',
           },
           {
-            id: 'c1b-baito',
-            textJa:
-              '喫煙[きつえん]シングルの方[ほう]へご移動[いどう]になるので、少々[しょうしょう]お待[ま]ちください。',
-            textId:
-              'Karena jadi pindah ke bagian Smoking Single, tunggu sebentar ya.',
-            isCorrect: false,
-            quality: 'baito_keigo',
-            reputationDelta: -8,
-            reactionExpression: 'confused',
-            guestReplyJa: 'はい、できるだけ早[はや]くお願[ねが]いします。',
-            guestReplyId: 'Ya, tolong secepatnya ya.',
-            mistakeExplanationId:
-              '[Baito Keigo] "喫煙シングルの方" dan "ご移動になる" kurang tepat; gunakan "変更の手配をいたします".',
-            recommendedJa:
-              '静[しず]かな喫煙[きつえん]シングルへ変更[へんこう]の手配[てはい]をいたします。',
-            recommendedId:
-              'Saya akan mengatur perpindahan ke Single Smoking yang tenang.',
-          },
-          {
             id: 'c1b-sop-error',
             textJa:
               '今夜[こんや]はお部屋[へや]の変更[へんこう]ができかねますので、ご了承[りょうしょう]ください。',
@@ -2453,6 +2435,25 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
               'すぐに静[しず]かな喫煙[きつえん]シングルのお部屋[へや]へ変更[へんこう]の手配[てはい]をいたします。',
             recommendedId:
               'Saya akan segera mengatur perpindahan ke Single Smoking yang tenang.',
+          },
+          {
+            id: 'c1b-baito',
+            textJa:
+              '喫煙[きつえん]シングルへ移動[いどう]になるので、少々[しょうしょう]お待[ま]ちください。',
+            textId:
+              'Karena jadi pindah ke bagian Smoking Single, tunggu sebentar ya.',
+            isCorrect: false,
+            quality: 'baito_keigo',
+            reputationDelta: -8,
+            reactionExpression: 'confused',
+            guestReplyJa: 'はい、できるだけ早[はや]くお願[ねが]いします。',
+            guestReplyId: 'Ya, tolong secepatnya ya.',
+            mistakeExplanationId:
+              '[Baito Keigo] "喫煙シングルの方" dan "ご移動になる" kurang tepat; gunakan "変更の手配をいたします".',
+            recommendedJa:
+              'すぐに静[しず]かな喫煙[きつえん]シングルのお部屋[へや]へ変更[へんこう]の手配[てはい]をいたします。',
+            recommendedId:
+              'Saya akan mengatur perpindahan ke Single Smoking yang tenang.',
           },
         ],
       },
@@ -2481,7 +2482,7 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
           {
             id: 'c3-keigo',
             textJa:
-              'ご移動[いどう]のお手数[てすう]をおかけし申[もう]し訳[わけ]ございません。新[あたら]しい鍵[かぎ]です。',
+              'ご移動[いどう]のお手数[てすう]をおかけし申[もう]し訳[わけ]ございません。新[あたら]しい鍵[かぎ]をお渡[わた]しいたします。',
             textId:
               'Mohon maaf telah merepotkan Anda berpindah kamar. Ini kunci baru Anda.',
             isCorrect: true,
@@ -2494,7 +2495,7 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
           {
             id: 'c3-baito',
             textJa:
-              'ご移動[いどう]の方[ほう]ありがとうございました。新[あたら]しいカギになります。',
+              'ご移動[いどう]ありがとうございました。新[あたら]しいカギになります。',
             textId:
               'Terima kasih atas bagian kepindahannya. Ini menjadi kunci barunya.',
             isCorrect: false,
@@ -2506,12 +2507,12 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
             mistakeExplanationId:
               '[Baito Keigo] "ご移動の方ありがとうございました" terbalik etikanya—staf harus meminta maaf atas kerepotan pindah kamar.',
             recommendedJa:
-              'ご移動[いどう]のお手数[てすう]をおかけし申[もう]し訳[わけ]ございませんでした。',
+              'ご移動[いどう]のお手数[てすう]をおかけし申[もう]し訳[わけ]ございません。新[あたら]しい鍵[かぎ]をお渡[わた]しいたします。',
             recommendedId:
               'Mohon maaf telah merepotkan Anda untuk berpindah kamar.',
           },
           {
-            id: 'c3-sonkeigo-mix',
+            id: 'c3-direction',
             textJa:
               'お手数[てすう]をおかけしました。新[あたら]しい鍵[かぎ]をお預[あず]かりいたします。',
             textId:
@@ -2521,11 +2522,11 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
             reputationDelta: -9,
             reactionExpression: 'confused',
             guestReplyJa: 'え？鍵[かぎ]は私[わたし]にくださるんですよね？',
-            guestReplyId: 'Eh? Kuncinya diberikan ke saya kan?',
+            guestReplyId: 'Lho? Kunci barunya untuk saya kan?',
             mistakeExplanationId:
-              '[Salah Kenjougo] Saat memberikan kunci kamar baru kepada tamu gunakan "お渡しいたします", bukan "お預かりいたします".',
-            recommendedJa: '新[あたら]しいお部屋[へや]のキーをお渡[わた]しいたします。',
-            recommendedId: 'Berikut kunci kamar baru Anda.',
+              '[Arah Terbalik] Saat memberikan kunci pengganti, gunakan ungkapan menyerahkan kepada tamu.',
+            recommendedJa: 'ご移動[いどう]のお手数[てすう]をおかけし申[もう]し訳[わけ]ございません。新[あたら]しい鍵[かぎ]をお渡[わた]しいたします。',
+            recommendedId: 'Mohon maaf atas ketidaknyamanannya. Ini kunci kamar tenang Anda yang baru.',
           },
         ],
       },
@@ -2555,7 +2556,7 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
           {
             id: 'c3b-baito',
             textJa:
-              '302の方[ほう]は確認[かくにん]しますね。今晩[こんばん]はゆっくり寝[ね]てください。',
+              '302は確認[かくにん]しますね。今晩[こんばん]はゆっくり寝[ね]てください。',
             textId:
               'Bagian 302 kami cek ya. Malam ini silakan tidur nyenyak.',
             isCorrect: false,
@@ -2566,7 +2567,7 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
             guestReplyId: 'Ya... selamat malam.',
             mistakeExplanationId:
               '[Baito Keigo] "302の方" dan "寝てください" terlalu kasual; gunakan "お休みくださいませ".',
-            recommendedJa: '今晩[こんばん]はどうぞゆっくりお休[やす]みくださいませ。',
+            recommendedJa: '302号室[ごうしつ]は点検[てんけん]いたします。今晩[こんばん]はゆっくりお休[やす]みくださいませ。',
             recommendedId: 'Silakan beristirahat nyenyak malam ini.',
           },
           {
@@ -2583,7 +2584,7 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
             guestReplyId: 'Baiklah... selamat malam.',
             mistakeExplanationId:
               '[Salah Kenjougo vs Sonkeigo] "お休みいたします" untuk diri sendiri. Untuk tamu gunakan "お休みくださいませ".',
-            recommendedJa: '今晩[こんばん]はどうぞゆっくりお休[やす]みくださいませ。',
+            recommendedJa: '302号室[ごうしつ]は点検[てんけん]いたします。今晩[こんばん]はゆっくりお休[やす]みくださいませ。',
             recommendedId: 'Silakan beristirahat nyenyak malam ini.',
           },
         ],
@@ -2601,11 +2602,13 @@ export const STRUCTURED_SCENARIOS: GuestScenario[] = [
 ];
 
 export const ALL_SCENARIO_TEMPLATES: GuestScenario[] = attachJapaneseCompanionData(
-  attachEnglishTranslations([
-    ...STRUCTURED_SCENARIOS,
-    ...EXTRA_SCENARIO_TEMPLATES,
-    ...HAKUBA_SCENARIO_TEMPLATES,
-  ])
+  attachIndonesianPlayableContent(
+    attachEnglishTranslations([
+      ...STRUCTURED_SCENARIOS,
+      ...EXTRA_SCENARIO_TEMPLATES,
+      ...HAKUBA_SCENARIO_TEMPLATES,
+    ])
+  )
 );
 
 export function generateStructuredShiftWithMemory(options: {

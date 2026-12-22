@@ -38,25 +38,25 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
     resNotesEn: ['Single · Non-Smoking · 1 Night'],
     steps: {
       'step-1': {
-        guestLineEn: "Good evening. My name is Tanaka, and I'd like to check in today.",
+        guestLineEn: "Good evening. My name is {guest_name}, and I'd like to check in today.",
         choices: {
           'c1-keigo': {
-            textEn: 'Good evening, Tanaka. Thank you very much for waiting.',
+            textEn: 'Good evening, {guest_name}. Thank you very much for waiting.',
             guestReplyEn: 'Yes, thank you for helping with my reservation.',
           },
           'c1-baito': {
-            textEn: 'Hey there, Tanaka! Do you have a booking with us?',
+            textEn: 'Hey there, {guest_name}! Do you have a booking with us?',
             guestReplyEn: 'Oh, yes... I have a reservation.',
             mistakeExplanationEn:
-              '[Too Casual] Greeting Tanaka with "Hey there" sounds like casual banter among friends rather than front-desk hospitality.',
-            recommendedEn: 'Welcome, Tanaka. Thank you very much for waiting.',
+              '[Too Casual] Greeting {guest_name} with "Hey there" sounds like casual banter among friends rather than front-desk hospitality.',
+            recommendedEn: 'Welcome, {guest_name}. Thank you very much for waiting.',
           },
           'c1-sonkeigo-mix': {
-            textEn: 'Greetings, Tanaka. Your humble servant shall presently attend myself to you.',
+            textEn: 'Greetings, {guest_name}. Your humble servant shall presently attend myself to you.',
             guestReplyEn: 'Excuse me? Yes, please go ahead.',
             mistakeExplanationEn:
               '[Stiff & Reversed Subject] Phrasing like "humble servant" and "attend myself" sounds unnatural. Use warm, clear hotel English.',
-            recommendedEn: 'Welcome, Tanaka. Let me check your reservation right away.',
+            recommendedEn: 'Welcome, {guest_name}. Let me check your reservation right away.',
           },
         },
       },
@@ -67,12 +67,12 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
             textEn: 'Certainly. May I please see your photo ID for verification?',
             guestReplyEn: 'Yes, here it is. Thank you very much.',
           },
-          'c1b-baito': {
-            textEn: 'Yeah, can you flash me your ID real quick?',
-            guestReplyEn: 'Oh, sure... here is my ID card.',
+          'c1b-sop-context': {
+            textEn: 'We already have your booking number, so just your name is fine.',
+            guestReplyEn: 'Oh... don\'t you need to see my photo ID for verification?',
             mistakeExplanationEn:
-              '[Too Casual] Saying "flash me your ID real quick" is far too informal when asking for identification.',
-            recommendedEn: 'May I please see your photo ID to verify your reservation?',
+              '[ID Verification SOP Violation] Photo ID verification is always required at check-in, even with a booking number.',
+            recommendedEn: 'Certainly. May I please see your photo ID for verification?',
           },
           'c1b-sonkeigo-mix': {
             textEn: 'I shall presently inspect myself regarding your photo identification card.',
@@ -115,18 +115,18 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
             textEn: 'Yes, certainly. How would you like to settle the payment?',
             guestReplyEn: 'I would like to pay by credit card, please.',
           },
-          'c2b-baito': {
-            textEn: 'Paying by card is gonna be okay with you, right?',
-            guestReplyEn: 'Uh... yes, credit card is fine.',
-            mistakeExplanationEn:
-              '[Overly Casual Phrasing] Ask the guest\'s preferred payment method politely rather than assuming with "gonna be okay".',
-            recommendedEn: 'How would you prefer to pay today?',
-          },
           'c2b-sop': {
             textEn: 'We accept cash only. Please pay ¥9,800 upfront right now.',
             guestReplyEn: "Wait, don't you accept cards? Credit card, please.",
             mistakeExplanationEn:
               '[Cashier SOP Violation] The hotel accepts both Credit Card and Cash. Never turn away credit card payments.',
+            recommendedEn: 'How would you like to settle the payment today?',
+          },
+          'c2b-assumption': {
+            textEn: 'Paying by credit card is fine, right? I\'ll run it on the terminal.',
+            guestReplyEn: 'Oh, well... card is fine, though I wish you\'d asked first.',
+            mistakeExplanationEn:
+              '[Missing Confirmation] Never assume the guest\'s payment method; ask how they would like to settle the bill.',
             recommendedEn: 'How would you like to settle the payment today?',
           },
         },
@@ -152,12 +152,12 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
               '[Hotel Privacy SOP Violation] Front-desk staff must NEVER announce a room number out loud in the lobby for guest security. Point to the number inside the key folder instead.',
             recommendedEn: 'Here is your room key. Your room number is noted inside the folder.',
           },
-          'c3-sonkeigo-mix': {
-            textEn: 'I shall hold your receipt and room key for you now.',
-            guestReplyEn: "Wait, I'm taking the key, right...? Where is the elevator?",
+          'c3-direction': {
+            textEn: 'I will gladly receive your receipt and room key from you.',
+            guestReplyEn: 'Wait, aren\'t you supposed to hand the key and receipt to me...?',
             mistakeExplanationEn:
-              '[Reversed Direction] You are handing the key and receipt to the guest ("Here are your receipt and room key"), not holding them.',
-            recommendedEn: 'Here are your receipt and room key.',
+              '[Reversed Direction] You are handing the receipt and key to the guest, not receiving them.',
+            recommendedEn: 'Here is your receipt and room key. Please check your room number inside the holder.',
           },
         },
       },
@@ -168,12 +168,12 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
             textEn: 'The elevator is to your left. Please enjoy your stay.',
             guestReplyEn: 'Thank you very much. Your service is very thoughtful and helpful!',
           },
-          'c3b-baito': {
-            textEn: 'The elevator part becomes over that way. Have a chill stay!',
-            guestReplyEn: 'Oh, alright. Thanks.',
+          'c3b-time-sop': {
+            textEn: 'The elevator is to your left. Breakfast service has already ended.',
+            guestReplyEn: 'Oh... I only asked where the elevator was.',
             mistakeExplanationEn:
-              '[Too Casual] Phrasing like "elevator part becomes" and "chill stay" lacks professional polish.',
-            recommendedEn: 'The elevator is to your left. Please enjoy your stay.',
+              '[Context & Guidance] Answer the guest\'s question clearly without volunteering unrelated or confusing closing notices.',
+            recommendedEn: 'The elevator is to your left. Please enjoy a comfortable stay.',
           },
           'c3b-sonkeigo-mix': {
             textEn: 'The elevator modestly arrives to your left. Please enjoy resting.',
@@ -201,7 +201,7 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
     titleEn: 'Reservation Anomaly (Name Typo & Double Booking)',
     memoSummaryEn:
       'Reservation anomaly: duplicate OTA entry (Double Booking) and a name typo (CATER vs CARTER). Cancel the duplicate in Reservations, flag the mismatch in ID Verification, and assign a clean Non-Smoking Double room.',
-    docNotesEn: 'Valid Original Passport · Surname: CARTER',
+    docNotesEn: 'Valid Original Passport · Verify Name Spelling',
     resNotesEn: [
       'OTA Pre-paid · Check name spelling carefully!',
       'Duplicate OTA system entry (Double Booking)',
@@ -209,25 +209,25 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
     steps: {
       'step-1': {
         guestLineEn:
-          "Excuse me, I'm Emily Carter. I booked a Non-Smoking Double room for two nights.",
+          "Excuse me, I'm {guest_name}. I booked a Non-Smoking Double room for two nights.",
         choices: {
           'c1-keigo': {
-            textEn: 'Welcome, Emily Carter. Please allow me to check your reservation.',
+            textEn: 'Welcome, {guest_name}. Please allow me to check your reservation.',
             guestReplyEn: 'Yes, please go ahead.',
           },
-          'c1-baito': {
-            textEn: 'Hi Emily Carter! You got a booking under that name, right?',
-            guestReplyEn: 'Yes, I booked online. Could you check it?',
+          'c1-sop-context': {
+            textEn: 'Welcome! You are here to process your check-out today, right?',
+            guestReplyEn: 'No, I just arrived to check in for my reservation...',
             mistakeExplanationEn:
-              '[Too Casual] Greeting an international guest with "Hi" and "You got a booking" is too casual for reception.',
-            recommendedEn: 'Welcome, Carter. Please allow me to check your reservation.',
+              '[Context Error] Always verify whether the guest is checking in or checking out in the PMS before greeting.',
+            recommendedEn: 'Welcome, {guest_name}. Let me check your reservation right away.',
           },
           'c1-sonkeigo-mix': {
             textEn: 'I shall humbly inspect the name you graciously confessed just now.',
-            guestReplyEn: 'Excuse me? My name is Emily Carter.',
+            guestReplyEn: 'Excuse me? My name is {guest_name}.',
             mistakeExplanationEn:
               '[Stiff & Unnatural Phrasing] Words like "confessed" and "humbly inspect" sound awkward in modern hospitality.',
-            recommendedEn: 'Certainly, Carter. Let me look up your reservation right away.',
+            recommendedEn: 'Certainly, {guest_name}. Let me look up your reservation right away.',
           },
         },
       },
@@ -238,12 +238,12 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
             textEn: 'Yes, please. May I inspect your passport for verification?',
             guestReplyEn: 'Certainly. Here is my passport.',
           },
-          'c1b-baito': {
-            textEn: 'Can I grab that passport thing from you for a sec?',
-            guestReplyEn: 'Sure... the phrasing is a bit casual, though here it is.',
+          'c1b-time-baito': {
+            textEn: 'Was I already able to hold onto your passport earlier?',
+            guestReplyEn: 'No, I haven\'t handed it over yet. Here is my passport.',
             mistakeExplanationEn:
-              '[Too Casual] Using "grab that passport thing" and "for a sec" is inappropriate when handling an official passport.',
-            recommendedEn: 'May I please see your passport for verification?',
+              '[Tense Error] Avoid past-tense phrasing when politely requesting the guest\'s passport right now.',
+            recommendedEn: 'May I please see your passport to verify your identity?',
           },
           'c1b-sonkeigo-mix': {
             textEn: 'I shall presently be observed inspecting my own passport right now.',
@@ -268,14 +268,6 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
             textEn: 'We corrected your name spelling and removed the duplicate booking.',
             guestReplyEn: "That's great. So I won't be charged twice, right?",
           },
-          'c3-baito': {
-            textEn: 'Sorry for the wait! The duplicate part got deleted for you.',
-            guestReplyEn: "Umm... okay, so I won't be billed twice?",
-            mistakeExplanationEn:
-              '[Unprofessional Phrasing] Dismissing a duplicate booking with "the duplicate part got deleted" lacks reassurance and proper apology.',
-            recommendedEn:
-              'I apologize for the confusion. We have corrected the spelling and removed the duplicate entry.',
-          },
           'c3-sop-error': {
             textEn: 'It was the booking site mistake. Please contact them directly instead.',
             guestReplyEn:
@@ -284,6 +276,14 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
               '[Hospitality SOP Violation] Blaming the OTA booking site and refusing to assist a guest at the front desk violates core hotel service standards.',
             recommendedEn:
               'I apologize for the inconvenience. We have corrected the record in our system right away.',
+          },
+          'c3-baito': {
+            textEn: 'Sorry for the wait! The duplicate part got deleted for you.',
+            guestReplyEn: "Umm... okay, so I won't be billed twice?",
+            mistakeExplanationEn:
+              '[Unprofessional Phrasing] Dismissing a duplicate booking with "the duplicate part got deleted" lacks reassurance and proper apology.',
+            recommendedEn:
+              'I apologize for the confusion. We have corrected the spelling and removed the duplicate entry.',
           },
         },
       },
@@ -302,12 +302,12 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
               '[Unprofessional Phrasing] Phrases like "billing part stays single" sound robotic and unclear.',
             recommendedEn: 'You will not be double-charged. Here are your passport and room key.',
           },
-          'c3b-sonkeigo-mix': {
-            textEn: 'No double billing exists. I shall confiscate your passport from you.',
+          'c3b-direction': {
+            textEn: 'There is no double charge. I will take custody of your passport.',
             guestReplyEn: 'Excuse me? You are returning my passport to me, right...?',
             mistakeExplanationEn:
-              '[Reversed Direction] You are returning the passport to the guest ("Here are your passport and room key"), not taking it.',
-            recommendedEn: 'Here are your passport and room key.',
+              '[Reversed Direction] You are returning the passport to the guest, not taking it into custody.',
+            recommendedEn: 'There is no double charge. Here is your passport and room key.',
           },
         },
       },
@@ -338,13 +338,6 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
             textEn: 'Certainly. Let me check our high-floor room availability right away.',
             guestReplyEn: 'Thank you. Can we register a new reservation now?',
           },
-          'c1-baito': {
-            textEn: 'Yeah, no worries! Let me look up high-floor rooms for you.',
-            guestReplyEn: 'Um... do you actually have a room available?',
-            mistakeExplanationEn:
-              '[Too Casual] "Yeah, no worries" is inappropriate when welcoming a walk-in guest at the reception desk.',
-            recommendedEn: 'Certainly. Let me check our room availability right away.',
-          },
           'c1-sop-error': {
             textEn: 'Please pay ¥19,600 upfront first; I will check rooms afterward.',
             guestReplyEn:
@@ -353,6 +346,13 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
               '[Walk-In SOP Violation] Never collect payment before checking room availability in the PMS, creating the Walk-in record, and verifying the guest\'s ID!',
             recommendedEn:
               'Let me first check room availability and register your reservation in our system.',
+          },
+          'c1-baito': {
+            textEn: 'Yeah, no worries! Let me look up high-floor rooms for you.',
+            guestReplyEn: 'Um... do you actually have a room available?',
+            mistakeExplanationEn:
+              '[Too Casual] "Yeah, no worries" is inappropriate when welcoming a walk-in guest at the reception desk.',
+            recommendedEn: 'Certainly. Let me check our room availability right away.',
           },
         },
       },
@@ -363,12 +363,12 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
             textEn: 'For new registration, may I please verify your photo ID?',
             guestReplyEn: "Yes, here is my driver's license. Thank you.",
           },
-          'c1b-baito': {
-            textEn: 'For signing up, can you flash me your license real quick?',
-            guestReplyEn: "Sure, here is my driver's license.",
+          'c1b-sop-context': {
+            textEn: 'Since you seem like a regular, we can check ID at check-out.',
+            guestReplyEn: 'Wait, don\'t you need my ID for registration right now? Here it is.',
             mistakeExplanationEn:
-              '[Too Casual] "Signing up" and "flash me your license" are far too casual for check-in.',
-            recommendedEn: 'May I please verify your photo ID for registration?',
+              '[ID Verification SOP Violation] Identity verification must always be completed during walk-in registration, never postponed.',
+            recommendedEn: 'May I please hold your photo ID for guest registration?',
           },
           'c1b-sonkeigo-mix': {
             textEn: 'To register you, I shall honorably inspect my own driver license.',
@@ -410,19 +410,19 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
             textEn: 'Certainly. How would you like to settle the payment today?',
             guestReplyEn: 'May I pay in cash with ¥20,000?',
           },
-          'c2b-baito': {
-            textEn: 'So paying by cash is gonna work for you today, right?',
-            guestReplyEn: 'Yes, here is ¥20,000 in cash.',
-            mistakeExplanationEn:
-              '[Too Casual] Avoid "gonna work for you"; ask politely for the guest\'s payment preference.',
-            recommendedEn: 'How would you like to settle the payment today?',
-          },
           'c2b-sop': {
             textEn: 'Our hotel only accepts credit card payments at reception.',
             guestReplyEn: 'Wait, you take cash too, right? Here is ¥20,000.',
             mistakeExplanationEn:
               '[Cashier SOP Violation] The hotel accepts both Cash and Card. Never refuse valid cash payment.',
             recommendedEn: 'How would you like to settle the payment today?',
+          },
+          'c2b-time-baito': {
+            textEn: 'Was cash going to be the payment method earlier?',
+            guestReplyEn: 'Yes, I will pay ¥20,000 in cash.',
+            mistakeExplanationEn:
+              '[Tense Error] Avoid past-tense phrasing when confirming a current payment preference.',
+            recommendedEn: 'How would you like to settle your payment today?',
           },
         },
       },
@@ -447,12 +447,12 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
               '[Convenience-Store Cashier Tone] Rushed, overly casual phrasing ("your stuff") without wishing the guest a pleasant stay.',
             recommendedEn: 'Here are your ¥400 change, receipt, and room key.',
           },
-          'c3-sonkeigo-mix': {
-            textEn: 'I have received your ¥400 change and receipt from you.',
-            guestReplyEn: "Wait, the change is supposed to be handed to me, right...? Thanks.",
+          'c3-direction': {
+            textEn: 'I will receive ¥400 in change and your receipt from you.',
+            guestReplyEn: 'Wait, the change is supposed to be handed to me, right...?',
             mistakeExplanationEn:
-              '[Reversed Action] Staff hand the change and key to the guest ("Here are your ¥400 change..."), rather than receiving them.',
-            recommendedEn: 'Here are your ¥400 change, receipt, and room key.',
+              '[Reversed Direction] Hand the change and receipt to the guest instead of saying you receive them.',
+            recommendedEn: 'Here is your ¥400 change, receipt, and room key.',
           },
         },
       },
@@ -479,18 +479,11 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
     steps: {
       'step-1': {
         guestLineEn:
-          "Excuse me, my name is Sato. I already have a reservation, but I realized I left my ID at home...",
+          "Excuse me, my name is {guest_name}. I already have a reservation, but I realized I left my ID at home...",
         choices: {
           'c1-keigo': {
-            textEn: 'Thank you for coming, Sato. I will log this for alternative verification.',
+            textEn: 'Thank you for coming, {guest_name}. I will log this for alternative verification.',
             guestReplyEn: 'Oh, what a relief! What information do you need from me?',
-          },
-          'c1-sonkeigo-mix': {
-            textEn: 'Sato, I beg pardon, I shall honorably perform alternative verification for myself.',
-            guestReplyEn: 'Er... what information should I give you?',
-            mistakeExplanationEn:
-              '[Reversed Subject & Stiff] Confuses who is being verified and uses overly stiff phrasing.',
-            recommendedEn: 'I will log this in our system and conduct alternative verification.',
           },
           'c1-sop-error': {
             textEn: 'Domestic guests need no verification—here is your room key right away.',
@@ -500,6 +493,13 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
               '[Security SOP Violation] Even for domestic guests, when an ID is missing you MUST log NO_ID in the PMS and verify their phone number and home address.',
             recommendedEn:
               'As part of our security procedure, I will note this and ask to confirm your phone number and address.',
+          },
+          'c1-sonkeigo-mix': {
+            textEn: '{guest_name}, I beg pardon, I shall honorably perform alternative verification for myself.',
+            guestReplyEn: 'Er... what information should I give you?',
+            mistakeExplanationEn:
+              '[Reversed Subject & Stiff] Confuses who is being verified and uses overly stiff phrasing.',
+            recommendedEn: 'I will log this in our system and conduct alternative verification.',
           },
         },
       },
@@ -518,12 +518,12 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
               '[Reversed Subject] Confuses the guest\'s phone number with the staff\'s. Ask clearly for the guest\'s contact details.',
             recommendedEn: 'May I please confirm your phone number and home address?',
           },
-          'c1b-baito': {
-            textEn: 'Can you tell me your phone number and address real quick?',
-            guestReplyEn: 'Yes, 03-5555-0192. Please arrange a quiet room.',
+          'c1b-sop-context': {
+            textEn: 'Just your name is enough; we do not need contact information.',
+            guestReplyEn: 'Oh... my number is 03-5555-0192, don\'t you need to log it?',
             mistakeExplanationEn:
-              '[Too Casual] "Real quick" lacks the calm professionalism needed during security verification.',
-            recommendedEn: 'May I please confirm your phone number and home address?',
+              '[SOP Violation] Alternative verification requires recording the guest\'s phone number and residential address.',
+            recommendedEn: 'May I please confirm your phone number and residential address?',
           },
         },
       },
@@ -541,12 +541,12 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
             textEn: 'Verification is complete. We have prepared a quiet room for you.',
             guestReplyEn: 'Oh, that is very reassuring!',
           },
-          'c3-baito': {
-            textEn: "All good on the check! You've got a quiet room right here.",
-            guestReplyEn: 'Okay... may I have my room key?',
+          'c3-sop-context': {
+            textEn: 'Verification is complete, though your room bill is still unpaid.',
+            guestReplyEn: 'Wait, I already prepaid online through the booking site...',
             mistakeExplanationEn:
-              '[Too Casual] Expressions like "All good on the check" do not match formal hotel etiquette.',
-            recommendedEn: 'Verification is complete. We have prepared a quiet room for you.',
+              '[Context Verification Error] Always check the PMS payment status before telling a prepaid guest they owe money.',
+            recommendedEn: 'Alternative verification is complete. Your stay is already prepaid, and your quiet room is ready.',
           },
           'c3-sonkeigo-mix': {
             textEn: 'I myself will be guided to the quiet room—have a good rest.',
@@ -571,12 +571,12 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
               '[Too Casual] "Key card thing" and "just chill out" are inappropriate for hotel check-in.',
             recommendedEn: 'Here is your room key. Please have a restful evening.',
           },
-          'c3b-sonkeigo-mix': {
-            textEn: 'I accept your room key back from you. Please rest comfortably.',
-            guestReplyEn: "Eh... I'm the one keeping the key, right? Thank you.",
+          'c3b-direction': {
+            textEn: 'I will take custody of your room key. Have a good rest.',
+            guestReplyEn: 'Eh... I\'m the one keeping the key, right? Thank you.',
             mistakeExplanationEn:
-              '[Reversed Direction] You are handing the key to the guest ("Here is your room key"), not taking it back.',
-            recommendedEn: 'Here is your room key.',
+              '[Reversed Direction] Hand the room key over to the guest rather than saying you will take it.',
+            recommendedEn: 'Here is your room key. Please enjoy a restful evening.',
           },
         },
       },
@@ -602,18 +602,11 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
     steps: {
       'step-1': {
         guestLineEn:
-          "Excuse me! I'm Suzuki in Room 401. The air conditioner isn't working at all and it's sweltering! Can you move me to another Non-Smoking Single?",
+          "Excuse me! I'm {guest_name} in Room 401. The air conditioner isn't working at all and it's sweltering! Can you move me to another Non-Smoking Single?",
         choices: {
           'c1-keigo': {
-            textEn: 'We sincerely apologize for the discomfort and inconvenience, Suzuki.',
+            textEn: 'We sincerely apologize for the discomfort and inconvenience, {guest_name}.',
             guestReplyEn: 'I see... can you move me to another room?',
-          },
-          'c1-sonkeigo-mix': {
-            textEn: 'My deepest apologies. I shall respectfully accept your command over my chamber.',
-            guestReplyEn: 'Yes... so is there another room available?',
-            mistakeExplanationEn:
-              '[Stiff & Confusing Phrasing] Overly convoluted phrasing makes it unclear who is arranging the replacement room.',
-            recommendedEn: 'We sincerely apologize for the discomfort and inconvenience.',
           },
           'c1-sop-skip-apology': {
             textEn: 'Understood. I will assign you to another Non-Smoking Single room.',
@@ -621,6 +614,13 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
             mistakeExplanationEn:
               '[Complaint SOP Violation] Even when grammatically polite, processing a move without apologizing first makes an upset guest feel ignored!',
             recommendedEn: 'We sincerely apologize for the discomfort.',
+          },
+          'c1-sonkeigo-mix': {
+            textEn: 'My deepest apologies. I shall respectfully accept your command over my chamber.',
+            guestReplyEn: 'Yes... so is there another room available?',
+            mistakeExplanationEn:
+              '[Stiff & Confusing Phrasing] Overly convoluted phrasing makes it unclear who is arranging the replacement room.',
+            recommendedEn: 'We sincerely apologize for the discomfort and inconvenience.',
           },
         },
       },
@@ -631,19 +631,19 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
             textEn: 'We will arrange an equivalent Non-Smoking Single move right away.',
             guestReplyEn: 'Alright. Please get the new room ready as soon as possible.',
           },
-          'c1b-baito': {
-            textEn: 'Let me swap you to another Non-Smoking one real quick, hang on.',
-            guestReplyEn: 'Yes, please hurry a bit.',
-            mistakeExplanationEn:
-              '[Too Casual] Phrasing like "swap you" and "hang on" sounds dismissive during a complaint.',
-            recommendedEn: 'We will arrange to move you to an equivalent Non-Smoking Single right away.',
-          },
           'c1b-sop-error': {
             textEn: 'Would you mind moving into a Smoking Single room instead?',
             guestReplyEn: 'No, I booked Non-Smoking! Please prepare a Non-Smoking room.',
             mistakeExplanationEn:
               '[Preference SOP Violation] Never move a Non-Smoking guest into a Smoking room when equivalent Non-Smoking rooms exist.',
             recommendedEn: 'We will arrange an equivalent Non-Smoking Single room right away.',
+          },
+          'c1b-baito': {
+            textEn: 'Let me swap you to another Non-Smoking one real quick, hang on.',
+            guestReplyEn: 'Yes, please hurry a bit.',
+            mistakeExplanationEn:
+              '[Too Casual] Phrasing like "swap you" and "hang on" sounds dismissive during a complaint.',
+            recommendedEn: 'We will arrange to move you to an equivalent Non-Smoking Single right away.',
           },
         },
       },
@@ -661,19 +661,19 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
             textEn: 'Once again, we truly apologize. Here is your new room key.',
             guestReplyEn: 'Thank you. Will Room 401 be inspected properly?',
           },
-          'c3-baito': {
-            textEn: "Sorry about that! Here's your new key card thing.",
-            guestReplyEn: 'Alright... what about Room 401?',
+          'c3-sop-context': {
+            textEn: 'Thank you for waiting. We are processing your check-out now.',
+            guestReplyEn: 'No, I asked for a room change... I\'m still staying here!',
             mistakeExplanationEn:
-              '[Too Informal] Saying "Sorry about that" and "key card thing" weakens the closing apology after a facility failure.',
-            recommendedEn: 'Once again, we truly apologize. Here is your new room key.',
+              '[Context Error] Match your response to the room-change key handover, not a check-out procedure.',
+            recommendedEn: 'Once again, I sincerely apologize. Here is the key to your new room.',
           },
-          'c3-sonkeigo-mix': {
-            textEn: 'Apologies for this event. I accept your new key back from you.',
+          'c3-direction': {
+            textEn: 'I apologize this time. I will accept your new room key.',
             guestReplyEn: 'Huh? You are giving the key to me, right? Check Room 401 too.',
             mistakeExplanationEn:
-              '[Reversed Direction] You are handing the new key to the guest ("Here is your new room key"), not taking it back.',
-            recommendedEn: 'Here is your new room key.',
+              '[Reversed Direction] When handing over a replacement room key, say you are giving it, not accepting it.',
+            recommendedEn: 'Once again, I sincerely apologize. Here is the key to your new room.',
           },
         },
       },
@@ -684,19 +684,19 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
             textEn: 'Room 401 will be inspected immediately. Please rest comfortably.',
             guestReplyEn: 'Thank you for handling this so quickly and courteously.',
           },
-          'c3b-baito': {
-            textEn: "We'll check 401 later, and this A/C's totally fine.",
-            guestReplyEn: 'Alright... as long as the A/C works, thanks.',
-            mistakeExplanationEn:
-              '[Too Informal] "Totally fine" and casual phrasing undercut the seriousness of maintenance follow-through.',
-            recommendedEn: 'Room 401 will be inspected immediately, so please rest comfortably.',
-          },
           'c3b-sonkeigo-mix': {
             textEn: 'I myself shall honorably undergo inspection of Room 401 for you.',
             guestReplyEn: 'Huh? Just make sure the new room is cool.',
             mistakeExplanationEn:
               '[Wrong Meaning] "Undergo inspection" means the staff member is being inspected rather than Room 401.',
             recommendedEn: 'We will inspect Room 401 right away, so please rest comfortably.',
+          },
+          'c3b-baito': {
+            textEn: "We'll check 401 later, and this A/C's totally fine.",
+            guestReplyEn: 'Alright... as long as the A/C works, thanks.',
+            mistakeExplanationEn:
+              '[Too Informal] "Totally fine" and casual phrasing undercut the seriousness of maintenance follow-through.',
+            recommendedEn: 'Room 401 will be inspected immediately, so please rest comfortably.',
           },
         },
       },
@@ -723,19 +723,12 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
     steps: {
       'step-1': {
         guestLineEn:
-          "Good morning. I'm Nakamura from Room 404, and I'd like to check out.",
+          "Good morning. I'm {guest_name} from Room 404, and I'd like to check out.",
         choices: {
           'c1-keigo': {
-            textEn: 'Good morning, Nakamura. How was your stay with us?',
+            textEn: 'Good morning, {guest_name}. How was your stay with us?',
             guestReplyEn:
               'It was very comfortable. I had breakfast and used the minibar this morning.',
-          },
-          'c1-baito': {
-            textEn: 'Morning! Checking out, right? Everything good with your stay?',
-            guestReplyEn: 'Yes... I also had breakfast and used the minibar.',
-            mistakeExplanationEn:
-              '[Too Casual] Greeting a checking-out guest with "Morning!" lacks hotel hospitality polish.',
-            recommendedEn: 'Good morning, Nakamura. How was your stay with us?',
           },
           'c1-sop-prepaid': {
             textEn: 'Since your room is pre-paid, you may leave right away.',
@@ -744,6 +737,13 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
               '[Cashier SOP Violation] Even when a room is pre-paid, the guest has incidental charges (Breakfast & Minibar ¥2,100) in the PMS! Always check the folio before releasing the guest.',
             recommendedEn:
               'Allow me to check your incidental charges; please wait one moment.',
+          },
+          'c1-time-baito': {
+            textEn: 'Good morning. Was it a check-out earlier?',
+            guestReplyEn: 'Yes... I also had breakfast and used the minibar.',
+            mistakeExplanationEn:
+              '[Tense Error] Avoid past-tense phrasing when confirming a check-out happening right now.',
+            recommendedEn: 'Good morning, {guest_name}. I will receive your key and check any extra charges.',
           },
         },
       },
@@ -754,19 +754,19 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
             textEn: 'May I take your key while I check your incidental charges?',
             guestReplyEn: 'Yes, here it is. Please check my extra charges.',
           },
-          'c1b-baito': {
-            textEn: 'Can I grab your key card thing real quick?',
-            guestReplyEn: 'Yeah... here is the key. Please check my charges.',
-            mistakeExplanationEn:
-              '[Too Casual] "Grab your key card thing" is inappropriate at the front desk.',
-            recommendedEn: 'May I please take your room key?',
-          },
           'c1b-sonkeigo-mix': {
             textEn: 'I shall presently be honored by taking my own room key.',
             guestReplyEn: 'Excuse me? Anyway, here is my room key.',
             mistakeExplanationEn:
               '[Reversed Subject] Staff receive the guest\'s room key ("May I take your room key?"), not their own.',
             recommendedEn: 'May I please receive your room key?',
+          },
+          'c1b-sop-context': {
+            textEn: 'You are welcome to take your room key home as a souvenir.',
+            guestReplyEn: 'Wait, aren\'t I supposed to return the key? I\'ll leave it here anyway.',
+            mistakeExplanationEn:
+              '[Check-Out SOP Violation] Always collect the room key upon check-out for hotel security.',
+            recommendedEn: 'May I please collect your room key and check if you used the minibar?',
           },
         },
       },
@@ -800,19 +800,19 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
             textEn: 'Your room is pre-paid. How would you like to pay extras?',
             guestReplyEn: "That's a relief. Here is ¥5,000 in cash, please.",
           },
-          'c2b-baito': {
-            textEn: "Room's done. How's paying for the extras gonna work for you?",
-            guestReplyEn: 'Here is ¥5,000 in cash for the extras.',
-            mistakeExplanationEn:
-              '[Too Casual] Phrasing like "Room\'s done" and "gonna work" lacks front-desk professionalism.',
-            recommendedEn: 'Your room is already settled. How would you like to pay today?',
-          },
           'c2b-sop': {
             textEn: 'Yes, please settle the room rate again together with extras.',
             guestReplyEn: 'Wait, I already paid for the room! Only ¥5,000 cash for the extras.',
             mistakeExplanationEn:
               '[Cashier SOP Violation] Never double-charge a pre-paid room; only settle the ¥2,100 incidental charges.',
             recommendedEn: 'Your room is pre-paid, so only the incidental charges apply.',
+          },
+          'c2b-baito': {
+            textEn: "Room's done. How's paying for the extras gonna work for you?",
+            guestReplyEn: 'Here is ¥5,000 in cash for the extras.',
+            mistakeExplanationEn:
+              '[Too Casual] Phrasing like "Room\'s done" and "gonna work" lacks front-desk professionalism.',
+            recommendedEn: 'Your room is already settled. How would you like to pay today?',
           },
         },
       },
@@ -830,18 +830,18 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
             textEn: 'Here are your ¥2,900 change and receipt.',
             guestReplyEn: 'I have checked them. Is my check-out complete now?',
           },
+          'c3-direction': {
+            textEn: 'I will take ¥2,900 in change and your receipt from you.',
+            guestReplyEn: 'Wait, the change is for me, right? Anyway, goodbye.',
+            mistakeExplanationEn:
+              '[Reversed Direction] Hand the ¥2,900 change and receipt to the guest instead of saying you take them.',
+            recommendedEn: 'Here is your ¥2,900 change and receipt. Thank you for staying with us.',
+          },
           'c3-baito': {
             textEn: "Here's ¥2,900 back and the receipt thing!",
             guestReplyEn: 'Okay, I checked the change. Goodbye then.',
             mistakeExplanationEn:
               '[Too Casual] Saying "receipt thing" sounds rushed and unprofessional at check-out.',
-            recommendedEn: 'Here are your ¥2,900 change and receipt.',
-          },
-          'c3-sonkeigo-mix': {
-            textEn: 'I accept your ¥2,900 change and receipt back from you.',
-            guestReplyEn: 'Wait, the change is for me, right? Anyway, goodbye.',
-            mistakeExplanationEn:
-              '[Reversed Direction] You are handing the change and receipt to the guest ("Here are your ¥2,900 change and receipt").',
             recommendedEn: 'Here are your ¥2,900 change and receipt.',
           },
         },
@@ -892,18 +892,11 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
     steps: {
       'step-1': {
         guestLineEn:
-          "Excuse me! I'm Robert Chen in Room 302. People in the hallway are so loud I can't sleep! Could you move me to a quieter Smoking Single room?",
+          "Excuse me! I'm {guest_name} in Room 302. People in the hallway are so loud I can't sleep! Could you move me to a quieter Smoking Single room?",
         choices: {
           'c1-keigo': {
-            textEn: 'We sincerely apologize for the late-night disturbance, Robert Chen.',
+            textEn: 'We sincerely apologize for the late-night disturbance, {guest_name}.',
             guestReplyEn: 'Thank you. Can I move to another room?',
-          },
-          'c1-sonkeigo-mix': {
-            textEn: 'Deepest apologies that you condescendingly listened to my loud guests.',
-            guestReplyEn: 'Yes... so do you have a quiet room available?',
-            mistakeExplanationEn:
-              '[Incorrect Word Choice] "Condescendingly" and "my loud guests" sound awkward. Acknowledge the disturbance politely.',
-            recommendedEn: 'We sincerely apologize for the late-night disturbance.',
           },
           'c1-sop-preference': {
             textEn: 'We apologize. I will move you to a quiet Non-Smoking Single.',
@@ -911,6 +904,13 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
             mistakeExplanationEn:
               '[Guest Preference SOP Violation] The guest booked a Smoking room, not Non-Smoking! Never change a guest\'s smoking preference without consent.',
             recommendedEn: 'We will arrange to check quiet Smoking Single rooms right away.',
+          },
+          'c1-sonkeigo-mix': {
+            textEn: 'Deepest apologies that you condescendingly listened to my loud guests.',
+            guestReplyEn: 'Yes... so do you have a quiet room available?',
+            mistakeExplanationEn:
+              '[Incorrect Word Choice] "Condescendingly" and "my loud guests" sound awkward. Acknowledge the disturbance politely.',
+            recommendedEn: 'We sincerely apologize for the late-night disturbance.',
           },
         },
       },
@@ -921,19 +921,19 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
             textEn: 'I will check right away and arrange a quiet Smoking Single.',
             guestReplyEn: 'Thank you, please. I really need a quiet room tonight.',
           },
-          'c1b-baito': {
-            textEn: 'Sure, moving you to the Smoking side—hang on a sec.',
-            guestReplyEn: 'Yes, please hurry if possible.',
-            mistakeExplanationEn:
-              '[Too Casual] "Hang on a sec" sounds dismissive during a late-night noise complaint.',
-            recommendedEn: 'I will arrange a move to a quiet Smoking Single room right away.',
-          },
           'c1b-sop-error': {
             textEn: 'Unfortunately we cannot change rooms tonight—please bear with it.',
             guestReplyEn: "Wait, I can't sleep at all and you won't even check?",
             mistakeExplanationEn:
               '[Complaint SOP Violation] A quiet Smoking Single (Room 202) is available in the PMS! Always check Room Rack before refusing a guest.',
             recommendedEn: 'I will arrange a move to a quiet Smoking Single right away.',
+          },
+          'c1b-baito': {
+            textEn: 'Sure, moving you to the Smoking side—hang on a sec.',
+            guestReplyEn: 'Yes, please hurry if possible.',
+            mistakeExplanationEn:
+              '[Too Casual] "Hang on a sec" sounds dismissive during a late-night noise complaint.',
+            recommendedEn: 'I will arrange a move to a quiet Smoking Single room right away.',
           },
         },
       },
@@ -958,12 +958,12 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
               '[Reversed Etiquette] Staff should apologize for inconveniencing the guest with a room move rather than thanking the guest.',
             recommendedEn: 'I apologize for the inconvenience of moving rooms. Here is your new key.',
           },
-          'c3-sonkeigo-mix': {
-            textEn: 'Apologies for the trouble. I accept your new key back.',
+          'c3-direction': {
+            textEn: 'Sorry for the trouble. I will receive your new room key.',
             guestReplyEn: 'Wait, the new key is for me, right?',
             mistakeExplanationEn:
-              '[Reversed Direction] You are handing the new key to the guest ("Here is your new key").',
-            recommendedEn: 'Here is the key to your new quiet room.',
+              '[Reversed Direction] Hand the replacement key to the guest instead of saying you receive it.',
+            recommendedEn: 'Sorry for the inconvenience. Here is the key to your quiet new room.',
           },
         },
       },
@@ -1018,23 +1018,20 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
             textEn:
               'I am sorry to hear that. May I kindly ask your name first?',
             guestReplyEn:
-              "I'm Kenta Sato, staying in Room 204.",
+              "I'm {guest_name}, staying in Room 204.",
           },
-          'lk-baito': {
-            textEn:
-              'Key reissue part—is just your room number okay for that?',
-            guestReplyEn:
-              "Umm, I'm Sato in Room 204. Don't you need verification?",
+          'lk-sop-context': {
+            textEn: 'We can reissue a room key using only your room number.',
+            guestReplyEn: 'Umm, I\'m {guest_name} in Room 204. Don\'t you need verification?',
             mistakeExplanationEn:
-              '[Too Casual] "Key reissue part" and asking only for the room number sounds unpolished.',
-            recommendedEn:
-              'I am sorry for the inconvenience. May I please ask your name?',
+              '[Security SOP Violation] Never reissue a key using only a room number; always verify the guest\'s name and ID.',
+            recommendedEn: 'I can reissue your key. First, may I confirm your name and room number?',
           },
           'lk-sonkeigo-mix': {
             textEn:
               'Sorry to worry you. I myself will politely tell you your name.',
             guestReplyEn:
-              'My name is Sato. My room is 204.',
+              'My name is {guest_name}. My room is 204.',
             mistakeExplanationEn:
               '[Reversed Subject] Staff ask the guest for their name ("May I ask your name?"), not announce it themselves.',
             recommendedEn:
@@ -1044,7 +1041,7 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
       },
       'step-open-2': {
         guestLineEn:
-          "I'm Sato in Room 204. Can I get a new key right away?",
+          "I'm {guest_name} in Room 204. Can I get a new key right away?",
         choices: {
           'lk1b-keigo': {
             textEn:
@@ -1099,14 +1096,12 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
             recommendedEn:
               'Here is your new room key.',
           },
-          'lk3-sonkeigo': {
-            textEn:
-              'I gladly accept your new key card and ID from you.',
-            guestReplyEn: "Um... I'm taking the key, right? What about the old one?",
+          'lk3-direction': {
+            textEn: 'I will receive the new key and your photo ID from you.',
+            guestReplyEn: 'Um... I\'m taking the key, right? What about the old one?',
             mistakeExplanationEn:
-              '[Reversed Direction] Staff hand the new key and ID to the guest, rather than accepting them.',
-            recommendedEn:
-              'Here are your photo ID and new room key.',
+              '[Reversed Direction] Hand the new key and return the photo ID to the guest rather than receiving them.',
+            recommendedEn: 'Here is your new room key and your photo ID. The old key is deactivated.',
           },
         },
       },
@@ -1120,15 +1115,6 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
             guestReplyEn:
               'What a relief! If it turns up, I will bring it right back. Thank you!',
           },
-          'lk3b-baito': {
-            textEn:
-              "The old one's dead now, so bring it by if it turns up?",
-            guestReplyEn: 'Oh, okay... I will bring it if I find it.',
-            mistakeExplanationEn:
-              '[Too Casual] Calling a deactivated key "dead now" lacks polish for security instructions.',
-            recommendedEn:
-              'If you find the previous key, please return it to the front desk.',
-          },
           'lk3b-sop': {
             textEn:
               'The old key still works, so just throw it away yourself.',
@@ -1138,6 +1124,13 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
               '[Security SOP Violation] Always confirm the old key is deactivated and ask the guest to return it if found.',
             recommendedEn:
               'Your old key has been deactivated; please return it to the front desk if found.',
+          },
+          'lk3b-time-baito': {
+            textEn: 'The old key won\'t work, so was it okay if you brought it back earlier?',
+            guestReplyEn: 'Oh, okay... I will bring it if I find it.',
+            mistakeExplanationEn:
+              '[Tense & Clarity] Give a clear, present-tense request to return the deactivated key if found.',
+            recommendedEn: 'The old key is deactivated. Please return it to the front desk if found.',
           },
         },
       },
@@ -1168,15 +1161,12 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
             guestReplyEn:
               'Oh, great. What is needed for the procedure?',
           },
-          'lc-baito': {
-            textEn:
-              'Morning! Extending till 14:00 works—does that sound alright?',
-            guestReplyEn:
-              'Oh, okay. What do I need to show you?',
+          'lc-time-baito': {
+            textEn: 'Good morning. We can extend until 14:00, was that okay earlier?',
+            guestReplyEn: 'Oh, okay. What do I need to show you?',
             mistakeExplanationEn:
-              '[Too Casual] "Morning!" and "does that sound alright?" lack formal hotel tone.',
-            recommendedEn:
-              'Extending until 14:00 is certainly possible.',
+              '[Tense Error] Avoid past-tense phrasing when confirming a late check-out request.',
+            recommendedEn: 'Certainly. May I check your room number and guest name?',
           },
           'lc-sonkeigo': {
             textEn:
@@ -1191,7 +1181,7 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
       },
       'step-open-2': {
         guestLineEn:
-          "I'm Watanabe in Room 504. Should I show you my photo ID?",
+          "I'm {guest_name} in Room 504. Should I show you my photo ID?",
         choices: {
           'lc1b-keigo': {
             textEn:
@@ -1209,15 +1199,12 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
             recommendedEn:
               'Please show your photo ID for verification.',
           },
-          'lc1b-sonkeigo': {
-            textEn:
-              "Certainly. I myself will politely present your driver's license.",
-            guestReplyEn:
-              "Oh, you mean my license, right? Here it is.",
+          'lc1b-direction': {
+            textEn: 'Certainly. I myself shall present your driver\'s license.',
+            guestReplyEn: 'Oh, you mean my license, right? Here it is.',
             mistakeExplanationEn:
-              '[Reversed Direction] Ask the guest to present their ID ("May I see your photo ID?").',
-            recommendedEn:
-              'May I please see your photo ID?',
+              '[Reversed Subject] The guest presents their driver\'s license; staff politely request to inspect it.',
+            recommendedEn: 'May I please verify your photo ID for our records?',
           },
         },
       },
@@ -1231,15 +1218,6 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
             guestReplyEn:
               '¥3,000, understood.',
           },
-          'lcc-baito': {
-            textEn:
-              'That two-hour extension part comes out to ¥3,000—sound good?',
-            guestReplyEn: "Oh, ¥3,000 then.",
-            mistakeExplanationEn:
-              '[Too Casual] "Extension part" and "sound good?" lack polish when confirming a charge.',
-            recommendedEn:
-              'The two-hour extension comes to ¥3,000.',
-          },
           'lcc-wrong-math': {
             textEn:
               'Since it is ¥1,500 per hour, until 14:00 is just ¥1,500 total.',
@@ -1249,6 +1227,15 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
               '[Fee Calculation Error] 12:00 to 14:00 is two full hours (2 × ¥1,500 = ¥3,000), not ¥1,500!',
             recommendedEn:
               'Since it is two hours, the total fee is ¥3,000.',
+          },
+          'lcc-baito': {
+            textEn:
+              'That two-hour extension part comes out to ¥3,000—sound good?',
+            guestReplyEn: "Oh, ¥3,000 then.",
+            mistakeExplanationEn:
+              '[Too Casual] "Extension part" and "sound good?" lack polish when confirming a charge.',
+            recommendedEn:
+              'The two-hour extension comes to ¥3,000.',
           },
         },
       },
@@ -1343,17 +1330,7 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
             textEn:
               'Certainly. We can gladly issue a receipt under your company name.',
             guestReplyEn:
-              "That helps a lot. I'm Ito from Room 403.",
-          },
-          'cr-baito': {
-            textEn:
-              'Sure, receipt part goes under your company name—alright?',
-            guestReplyEn:
-              "Yes, I'm Ito from Room 403.",
-            mistakeExplanationEn:
-              '[Too Casual] "Sure, receipt part" and casual phrasing make the front desk sound unprepared.',
-            recommendedEn:
-              'Certainly. We can issue the receipt under your company name.',
+              "That helps a lot. I'm {guest_name} from Room 403.",
           },
           'cr-sop-nosettle': {
             textEn:
@@ -1364,6 +1341,13 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
               '[Accounting SOP Violation] Never hand out a blank receipt before payment is settled or without filling in the payee directly.',
             recommendedEn:
               'I will confirm your company name and issue the receipt right after payment.',
+          },
+          'cr-time-baito': {
+            textEn: 'Sure, the receipt becomes a company name—was that okay earlier?',
+            guestReplyEn: 'Yes, I am staying in Room 403.',
+            mistakeExplanationEn:
+              '[Tense Error] Avoid past-tense phrasing when accepting a receipt request.',
+            recommendedEn: 'Certainly, we can issue a company receipt. May I confirm your room number?',
           },
         },
       },
@@ -1377,15 +1361,12 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
             guestReplyEn:
               'Please make it "Sakura Shoji Co., Ltd." How much are the extras?',
           },
-          'cr1b-baito': {
-            textEn:
-              'Could you tell me that company name part real quick?',
-            guestReplyEn:
-              '"Sakura Shoji Co., Ltd." What is the total?',
+          'cr1b-sop-context': {
+            textEn: 'I will leave the payee line blank so you can fill it in yourself.',
+            guestReplyEn: 'Um, could you please print \'Sakura Shoji Co., Ltd.\' on it?',
             mistakeExplanationEn:
-              '[Too Casual] Avoid "company name part" and "real quick".',
-            recommendedEn:
-              'May I ask the company name for the receipt?',
+              '[Billing SOP Violation] Never hand out blank receipts; staff must record the full company payee name accurately.',
+            recommendedEn: 'May I confirm the exact company name for the receipt?',
           },
           'cr1b-sonkeigo': {
             textEn:
@@ -1409,15 +1390,6 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
             guestReplyEn:
               '¥2,400, got it. Can that company name go on the receipt?',
           },
-          'crc-baito': {
-            textEn:
-              'Your extra stuff comes to ¥2,400—does that work?',
-            guestReplyEn: 'Yes... ¥2,400, right?',
-            mistakeExplanationEn:
-              '[Too Casual] "Extra stuff" lacks precision at the cashier desk; always itemize charges clearly.',
-            recommendedEn:
-              'Combined, breakfast and minibar charges come to ¥2,400.',
-          },
           'crc-wrong-math': {
             textEn:
               'I will settle ¥1,600 only for the breakfast portion.',
@@ -1427,6 +1399,15 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
               '[Billing Calculation Error] You omitted the ¥800 minibar charge! The actual total is ¥1,600 + ¥800 = ¥2,400.',
             recommendedEn:
               'Breakfast is ¥1,600 and minibar is ¥800, making the total ¥2,400.',
+          },
+          'crc-baito': {
+            textEn:
+              'Your extra stuff comes to ¥2,400—does that work?',
+            guestReplyEn: 'Yes... ¥2,400, right?',
+            mistakeExplanationEn:
+              '[Too Casual] "Extra stuff" lacks precision at the cashier desk; always itemize charges clearly.',
+            recommendedEn:
+              'Combined, breakfast and minibar charges come to ¥2,400.',
           },
         },
       },
@@ -1440,15 +1421,6 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
             guestReplyEn:
               'Thank you. Please charge this credit card.',
           },
-          'crc2-baito': {
-            textEn:
-              'Yep, payee part gets that name and goes on your card!',
-            guestReplyEn: 'Yes... please charge my card.',
-            mistakeExplanationEn:
-              '[Too Casual] "Payee part" and "Yep" sound like a casual retail counter.',
-            recommendedEn:
-              'Certainly. I will process your card with that payee name.',
-          },
           'crc2-sop': {
             textEn:
               'Corporate receipts are strictly cash-only—credit cards are not accepted.',
@@ -1458,6 +1430,15 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
               '[Cashier Procedure Error] Credit card payments can still receive an official receipt under a corporate payee name.',
             recommendedEn:
               'Yes, corporate receipts can also be issued for credit card payments.',
+          },
+          'crc2-baito': {
+            textEn:
+              'Yep, payee part gets that name and goes on your card!',
+            guestReplyEn: 'Yes... please charge my card.',
+            mistakeExplanationEn:
+              '[Too Casual] "Payee part" and "Yep" sound like a casual retail counter.',
+            recommendedEn:
+              'Certainly. I will process your card with that payee name.',
           },
         },
       },
@@ -1554,16 +1535,6 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
             guestReplyEn:
               'Thank you. Please schedule an odor check for Room 602 as well.',
           },
-          'sm1b-baito': {
-            textEn:
-              'Alright, moving you to another Non-Smoking room part—is that fine?',
-            guestReplyEn:
-              'Yes, please inspect Room 602 as well.',
-            mistakeExplanationEn:
-              '[Too Casual] Avoid "room part" and casual tone when resolving a complaint.',
-            recommendedEn:
-              'I will prepare a clean Non-Smoking room right away.',
-          },
           'sm1b-sop': {
             textEn:
               'Unfortunately we are full today, so please stay in Room 602.',
@@ -1573,6 +1544,13 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
               '[Complaint SOP Violation] Clean Non-Smoking Single rooms are available in the PMS Room Rack!',
             recommendedEn:
               'I will immediately prepare another clean Non-Smoking Single room.',
+          },
+          'sm1b-time-baito': {
+            textEn: 'Then we\'re moving you to another Non-Smoking room—was that okay earlier?',
+            guestReplyEn: 'Yes, please inspect Room 602 as well.',
+            mistakeExplanationEn:
+              '[Tense Error] Avoid past-tense phrasing when proposing a room change right now.',
+            recommendedEn: 'We will prepare a clean Non-Smoking room and inspect Room 602.',
           },
         },
       },
@@ -1600,14 +1578,12 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
             recommendedEn:
               'Here is your new room key.',
           },
-          'sm3-sonkeigo': {
-            textEn:
-              'I gladly accept your new room key from you.',
+          'sm3-direction': {
+            textEn: 'I will take custody of your new room key.',
             guestReplyEn: 'Umm... may I take the new key?',
             mistakeExplanationEn:
-              '[Reversed Direction] Staff hand the key to the guest ("Here is your new room key").',
-            recommendedEn:
-              'Here is your new room key.',
+              '[Reversed Direction] Hand the new room key to the guest instead of saying you receive it.',
+            recommendedEn: 'Once again, we apologize. Here is the key to your clean new room.',
           },
         },
       },
@@ -1662,7 +1638,7 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
     steps: {
       'step-1': {
         guestLineEn:
-          "Good evening, I'm Nakamura. I got two confirmation emails for one room, so I'm worried...",
+          "Good evening, I'm {guest_name}. I got two confirmation emails for one room, so I'm worried...",
         choices: {
           'db-keigo': {
             textEn:
@@ -1701,23 +1677,19 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
             guestReplyEn:
               "What a relief. Here is my driver's license too.",
           },
-          'db1b-baito': {
-            textEn:
-              "Duplicate part's deleted—can I grab your ID part too?",
-            guestReplyEn: "Yes... here is my driver's license.",
+          'db1b-time-baito': {
+            textEn: 'I\'ll delete the duplicate, so was your ID okay earlier too?',
+            guestReplyEn: 'Yes... here is my driver\'s license.',
             mistakeExplanationEn:
-              '[Too Casual] Avoid "duplicate part" and "ID part" at the front desk.',
-            recommendedEn:
-              'May I check your photo ID to verify your reservation?',
+              '[Tense Error] Avoid past-tense phrasing when requesting identification right now.',
+            recommendedEn: 'Certainly. May I please check your photo ID to verify the booking?',
           },
-          'db1b-sonkeigo': {
-            textEn:
-              "Certainly. I myself will politely present your driver's license.",
-            guestReplyEn: "I'm the one showing it, right? Here it is.",
+          'db1b-direction': {
+            textEn: 'Certainly. I will now present your driver\'s license.',
+            guestReplyEn: 'I\'m the one showing it, right? Here it is.',
             mistakeExplanationEn:
-              '[Reversed Direction] Ask the guest to present their ID ("May I see your photo ID?").',
-            recommendedEn:
-              'May I please see your photo ID?',
+              '[Reversed Subject] Ask the guest to show their driver\'s license; staff inspect it.',
+            recommendedEn: 'Certainly. May I please inspect your photo ID?',
           },
         },
       },
@@ -1745,14 +1717,12 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
             recommendedEn:
               'The duplicate has been cancelled.',
           },
-          'db3-sonkeigo': {
-            textEn:
-              'I have reserved the duplicate entry for you—please rest assured.',
+          'db3-wording': {
+            textEn: 'Please rest assured—I have booked the duplicate reservation for you.',
             guestReplyEn: 'Wait, you meant cancelled, not reserved, right?',
             mistakeExplanationEn:
-              '[Wrong Wording] Clearly confirm the duplicate was cancelled, not reserved.',
-            recommendedEn:
-              'The duplicate entry has been cancelled.',
+              '[Wording Error] Say you cancelled the duplicate reservation, never that you booked it.',
+            recommendedEn: 'The duplicate has been cancelled. You will only be billed for one room.',
           },
         },
       },
@@ -1841,16 +1811,6 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
             guestReplyEn:
               "Yes, here is my driver's license. How much is two nights?",
           },
-          'wdc1b-baito': {
-            textEn:
-              'For the register part, got a license or something I can see?',
-            guestReplyEn:
-              "Yes, here is my license. How much is two nights?",
-            mistakeExplanationEn:
-              '[Too Casual] "Register part" and "or something" lack hotel front-desk polish.',
-            recommendedEn:
-              'May I please see your photo ID for registration?',
-          },
           'wdc1b-sop': {
             textEn:
               'Since you have no reservation, please head in without ID verification.',
@@ -1860,6 +1820,16 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
               '[Security SOP Violation] Walk-in guests MUST have their photo ID verified before room assignment.',
             recommendedEn:
               'May I please verify your photo ID for registration?',
+          },
+          'wdc1b-baito': {
+            textEn:
+              'For the register part, got a license or something I can see?',
+            guestReplyEn:
+              "Yes, here is my license. How much is two nights?",
+            mistakeExplanationEn:
+              '[Too Casual] "Register part" and "or something" lack hotel front-desk polish.',
+            recommendedEn:
+              'May I please see your photo ID for registration?',
           },
         },
       },
@@ -1872,15 +1842,6 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
             guestReplyEn:
               '¥29,600, got it. What is my change from ¥30,000 in cash?',
           },
-          'wdcc-baito': {
-            textEn:
-              'So the two-night chunk turns into ¥29,600, okay?',
-            guestReplyEn: 'Okay... what is my change from ¥30,000?',
-            mistakeExplanationEn:
-              '[Too Casual] "Two-night chunk" does not meet hotel cashier standards.',
-            recommendedEn:
-              'The total for two nights is ¥29,600.',
-          },
           'wdcc-wrong-math': {
             textEn:
               'A Double room for two nights comes to ¥28,000 in total.',
@@ -1888,6 +1849,15 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
               "Wait, if one night is ¥14,800, shouldn't two nights be ¥29,600?",
             mistakeExplanationEn:
               '[Rate Calculation Error] The Double room rate is ¥14,800/night (2 × ¥14,800 = ¥29,600).',
+            recommendedEn:
+              'The total for two nights is ¥29,600.',
+          },
+          'wdcc-baito': {
+            textEn:
+              'So the two-night chunk turns into ¥29,600, okay?',
+            guestReplyEn: 'Okay... what is my change from ¥30,000?',
+            mistakeExplanationEn:
+              '[Too Casual] "Two-night chunk" does not meet hotel cashier standards.',
             recommendedEn:
               'The total for two nights is ¥29,600.',
           },
@@ -1902,15 +1872,6 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
             guestReplyEn:
               'Very clear. Here is ¥30,000 in cash, then.',
           },
-          'wdcc2-baito': {
-            textEn:
-              'From ¥30,000, the change part becomes ¥400!',
-            guestReplyEn: 'Okay... here is the ¥30,000.',
-            mistakeExplanationEn:
-              '[Too Casual] "Change part becomes" sounds overly informal at the cashier.',
-            recommendedEn:
-              'Out of ¥30,000, your change is ¥400.',
-          },
           'wdcc2-wrong-math': {
             textEn:
               'Out of ¥30,000 minus ¥29,600, your change will be ¥2,000.',
@@ -1920,6 +1881,15 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
               '[Change Calculation Error] ¥30,000 − ¥29,600 = ¥400, not ¥2,000!',
             recommendedEn:
               'Your exact change is ¥400.',
+          },
+          'wdcc2-baito': {
+            textEn:
+              'From ¥30,000, the change part becomes ¥400!',
+            guestReplyEn: 'Okay... here is the ¥30,000.',
+            mistakeExplanationEn:
+              '[Too Casual] "Change part becomes" sounds overly informal at the cashier.',
+            recommendedEn:
+              'Out of ¥30,000, your change is ¥400.',
           },
         },
       },
@@ -1948,15 +1918,12 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
             recommendedEn:
               'Here is your ¥400 change; please verify the amount.',
           },
-          'wdc3-sonkeigo': {
-            textEn:
-              'I gratefully accept ¥400 change from you. Please rest.',
-            guestReplyEn:
-              "Wait, I'm the one receiving the change, right...?",
+          'wdc3-direction': {
+            textEn: 'I have gratefully received ¥400 in change. Please rest in your room.',
+            guestReplyEn: 'Wait, I\'m the one receiving the change, right...?',
             mistakeExplanationEn:
-              '[Reversed Direction] You are handing ¥400 change to the guest ("Here is your ¥400 change"), not accepting it.',
-            recommendedEn:
-              'Here is your ¥400 change.',
+              '[Reversed Direction] Hand the ¥400 change to the guest rather than saying you received it.',
+            recommendedEn: 'Here is your ¥400 change, receipt, and room key.',
           },
         },
       },
@@ -1984,16 +1951,7 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
             textEn:
               'Welcome. Let me check your room cleaning status—may I ask your name?',
             guestReplyEn:
-              'I am Matsumoto Yui. Sorry for arriving so early.',
-          },
-          'ec-baito': {
-            textEn:
-              'Welcome! Housekeeping probably is not done yet—wanna drop your bag?',
-            guestReplyEn: 'I am Matsumoto... can you store it if not ready?',
-            mistakeExplanationEn:
-              '[Guessing Without Checking PMS] Guessing the room is not ready without checking the PMS, and speaking too casually.',
-            recommendedEn:
-              'Let me check your room cleaning status; may I ask your name?',
+              'I am {guest_name}. Sorry for arriving so early.',
           },
           'ec-sop-blind': {
             textEn:
@@ -2005,10 +1963,17 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
             recommendedEn:
               'Let me check the room status and offer luggage storage if needed.',
           },
+          'ec-time-baito': {
+            textEn: 'Cleaning may not be done; was it okay to hold your bag earlier?',
+            guestReplyEn: 'Oh, yes... if it\'s not ready, I\'d like to store my bag.',
+            mistakeExplanationEn:
+              '[Tense Error] Avoid past-tense phrasing when offering luggage storage right now.',
+            recommendedEn: 'Let me check cleaning status. We can store your luggage until check-in.',
+          },
         },
       },
       'step-open-2': {
-        guestLineEn: 'I am Matsumoto. If it is still cleaning, may I store my bag?',
+        guestLineEn: 'I am {guest_name}. If it is still cleaning, may I store my bag?',
         choices: {
           'ec1b-keigo': {
             textEn:
@@ -2016,23 +1981,19 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
             guestReplyEn:
               "Thank you. Here is my driver's license.",
           },
-          'ec1b-baito': {
-            textEn:
-              'Yeah, bag part goes in storage—give me your ID part too.',
-            guestReplyEn: "Yes, here is my driver's license.",
+          'ec1b-sop-context': {
+            textEn: 'Luggage storage is only available after check-out.',
+            guestReplyEn: 'Wait, I can\'t store my bags before check-in? That\'s inconvenient...',
             mistakeExplanationEn:
-              '[Too Casual] "Bag part" and "ID part" sound overly informal.',
-            recommendedEn:
-              'If it is still cleaning we will store your luggage. May I see your ID?',
+              '[Hospitality SOP Violation] Our hotel happily provides luggage storage before check-in as well as after check-out.',
+            recommendedEn: 'We are glad to store your luggage. May I verify your photo ID?',
           },
-          'ec1b-sonkeigo': {
-            textEn:
-              'Yes, I myself will present my ID to you; please wait.',
-            guestReplyEn: "Wait, you need my license, right? Here it is.",
+          'ec1b-direction': {
+            textEn: 'Yes, I will present your photo ID, so please wait.',
+            guestReplyEn: 'Wait, you need my license, right? Here it is.',
             mistakeExplanationEn:
-              '[Reversed Direction] Ask the guest to present their ID ("May I see your photo ID?").',
-            recommendedEn:
-              'May I please check your photo ID?',
+              '[Reversed Subject] The guest shows their photo ID; staff ask to inspect it for luggage logging.',
+            recommendedEn: 'Certainly. May I verify your photo ID to log your luggage?',
           },
         },
       },
@@ -2061,14 +2022,12 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
             recommendedEn:
               'We have stored your luggage safely. Here is your claim ticket.',
           },
-          'ec3-sonkeigo': {
-            textEn:
-              'I gratefully receive your bag and keep your claim ticket too.',
-            guestReplyEn: "Um... shouldn't I be holding the claim ticket?",
+          'ec3-direction': {
+            textEn: 'I have received your luggage and will keep your claim ticket.',
+            guestReplyEn: 'Um... shouldn\'t I be holding the claim ticket?',
             mistakeExplanationEn:
-              '[Reversed Direction] Hand the claim ticket to the guest ("Here is your claim ticket").',
-            recommendedEn:
-              'Here is your luggage claim ticket.',
+              '[Reversed Direction] Hand the luggage claim ticket to the guest so they can retrieve their bags later.',
+            recommendedEn: 'Here is your luggage claim ticket. We will keep your bags safely until check-in.',
           },
         },
       },
@@ -2156,15 +2115,6 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
             guestReplyEn:
               'That reassures me. Here is my passport.',
           },
-          'fpl1b-baito': {
-            textEn:
-              'Yeah, we handle it fine—can I grab your passport part?',
-            guestReplyEn: 'Okay... here is my passport.',
-            mistakeExplanationEn:
-              '[Too Casual] Casual wording does not reassure an international guest about data security.',
-            recommendedEn:
-              'We store it securely. May I please see your passport?',
-          },
           'fpl1b-sop': {
             textEn:
               'If you are worried, we can skip checking your passport this time.',
@@ -2174,6 +2124,15 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
               '[Legal & SOP Violation] Passport inspection and copying for international guests is mandatory under the Hotel Business Act and cannot be skipped.',
             recommendedEn:
               'We manage all data strictly, so please present your passport.',
+          },
+          'fpl1b-baito': {
+            textEn:
+              'Yeah, we handle it fine—can I grab your passport part?',
+            guestReplyEn: 'Okay... here is my passport.',
+            mistakeExplanationEn:
+              '[Too Casual] Casual wording does not reassure an international guest about data security.',
+            recommendedEn:
+              'We store it securely. May I please see your passport?',
           },
         },
       },
@@ -2267,22 +2226,19 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
             textEn:
               'Good morning. Let me check the availability of your room right away.',
             guestReplyEn:
-              'Thank you. I am Takahashi in Room 301.',
+              'Thank you. I am {guest_name} in Room 301.',
           },
-          'ext-baito': {
-            textEn:
-              'Morning! Let me check the extension thing—is that okay?',
-            guestReplyEn:
-              'Uh, I am Takahashi in Room 301—please check.',
+          'ext-time-baito': {
+            textEn: 'Good morning. Was it okay if I checked the extension earlier?',
+            guestReplyEn: 'Uh, I am in Room 301—please check.',
             mistakeExplanationEn:
-              '[Too Casual] "Extension thing" sounds unprofessional at the reception desk.',
-            recommendedEn:
-              'Let me check if your current room is available.',
+              '[Tense Error] Avoid past-tense phrasing when responding to a current extension request.',
+            recommendedEn: 'Good morning. I will check availability for extending your stay.',
           },
           'ext-sonkeigo': {
             textEn:
               'Good morning. I myself politely utter the extension procedure.',
-            guestReplyEn: 'Um... I am Takahashi from Room 301.',
+            guestReplyEn: 'Um... I am {guest_name} from Room 301.',
             mistakeExplanationEn:
               '[Unclear Phrasing] Use clear, polite service English: "Allow me to check your stay extension."',
             recommendedEn:
@@ -2299,15 +2255,6 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
             guestReplyEn:
               'What a relief. How much is one extra night?',
           },
-          'ext1b-baito': {
-            textEn:
-              'Yeah, that room part is totally fine to extend!',
-            guestReplyEn: 'Oh okay... how much is one night?',
-            mistakeExplanationEn:
-              '[Too Casual] "Room part" and "totally fine" lack hotel polish.',
-            recommendedEn:
-              'Yes, we can extend your stay in the same room.',
-          },
           'ext1b-sop': {
             textEn:
               'All extensions require checking out temporarily first.',
@@ -2317,6 +2264,15 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
               '[PMS Procedure Error] Room 301 can be extended directly (+1 Night) without a temporary check-out.',
             recommendedEn:
               'You can extend directly in the same room.',
+          },
+          'ext1b-baito': {
+            textEn:
+              'Yeah, that room part is totally fine to extend!',
+            guestReplyEn: 'Oh okay... how much is one night?',
+            mistakeExplanationEn:
+              '[Too Casual] "Room part" and "totally fine" lack hotel polish.',
+            recommendedEn:
+              'Yes, we can extend your stay in the same room.',
           },
         },
       },
@@ -2330,15 +2286,6 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
             guestReplyEn:
               '¥9,800, understood. Can I pay by credit card?',
           },
-          'extc-baito': {
-            textEn:
-              'So that extra night part adds up to ¥9,800, okay?',
-            guestReplyEn: "Oh okay... can I pay by card?",
-            mistakeExplanationEn:
-              '[Too Casual] "Extra night part" is informal at a business hotel.',
-            recommendedEn:
-              'The rate for one additional night is ¥9,800.',
-          },
           'extc-wrong-math': {
             textEn:
               'Since it is an extension, just for you it is only ¥5,000.',
@@ -2348,6 +2295,15 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
               '[Room Rate Error] The official Single Room rate is ¥9,800/night; staff must not invent an unauthorized ¥5,000 rate.',
             recommendedEn:
               'The rate for one night in the Single room is ¥9,800.',
+          },
+          'extc-baito': {
+            textEn:
+              'So that extra night part adds up to ¥9,800, okay?',
+            guestReplyEn: "Oh okay... can I pay by card?",
+            mistakeExplanationEn:
+              '[Too Casual] "Extra night part" is informal at a business hotel.',
+            recommendedEn:
+              'The rate for one additional night is ¥9,800.',
           },
         },
       },
@@ -2439,21 +2395,19 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
             textEn:
               'Thank you for waiting. Regarding your lost item, may I ask your name?',
             guestReplyEn:
-              'I am Kato Tsuyoshi; I stayed in Room 201.',
+              'I am {guest_name}; I stayed in Room 201.',
           },
-          'fi-baito': {
-            textEn:
-              'Lost item thing, huh? Mind if I check that real quick?',
-            guestReplyEn: 'I am Kato from Room 201. Please check.',
+          'fi-time-baito': {
+            textEn: 'Was it okay if I checked on your lost item earlier?',
+            guestReplyEn: 'I stayed in Room 201. Please check.',
             mistakeExplanationEn:
-              '[Too Casual] "Lost item thing" sounds casual when a guest is worried about lost property.',
-            recommendedEn:
-              'Let me look into your lost item; may I ask your name?',
+              '[Tense Error] Avoid past-tense phrasing when checking lost-and-found right now.',
+            recommendedEn: 'Let me check our lost-and-found log. What item are you missing?',
           },
           'fi-sonkeigo': {
             textEn:
               'I myself am humbly stared at by your lost property—please wait.',
-            guestReplyEn: 'My name is Kato. Do you need to see my ID?',
+            guestReplyEn: 'My name is {guest_name}. Do you need to see my ID?',
             mistakeExplanationEn:
               '[Stiff & Wrong Subject] Use clear, polite wording: "Let me check our lost and found records."',
             recommendedEn:
@@ -2462,7 +2416,7 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
         },
       },
       'step-open-2': {
-        guestLineEn: 'I am Kato from Room 201. If found, can I get it right back?',
+        guestLineEn: 'I am {guest_name} from Room 201. If found, can I get it right back?',
         choices: {
           'fi1b-keigo': {
             textEn:
@@ -2480,14 +2434,12 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
             recommendedEn:
               'Once I verify your photo ID, I will check our lost and found log.',
           },
-          'fi1b-sonkeigo': {
-            textEn:
-              'Certainly. I myself will present my photo ID to you.',
-            guestReplyEn: "Wait, I'm the one showing ID, right? Here it is.",
+          'fi1b-direction': {
+            textEn: 'Certainly. I myself shall present your photo ID.',
+            guestReplyEn: 'Wait, I\'m the one showing ID, right? Here it is.',
             mistakeExplanationEn:
-              '[Reversed Direction] Ask the guest to present their ID ("May I please see your photo ID?").',
-            recommendedEn:
-              'May I please see your photo ID?',
+              '[Reversed Subject] The guest presents their ID to claim a lost item; staff verify it.',
+            recommendedEn: 'May I please verify your photo ID before returning the item?',
           },
         },
       },
@@ -2515,14 +2467,12 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
             recommendedEn:
               'We are glad your item was found safely. Here it is.',
           },
-          'fi3-sonkeigo': {
-            textEn:
-              'I gratefully receive your charger from you.',
-            guestReplyEn: "Um... I'm the one receiving it back, right?",
+          'fi3-direction': {
+            textEn: 'I have gratefully received your charger from you.',
+            guestReplyEn: 'Um... I\'m the one receiving it back, right?',
             mistakeExplanationEn:
-              '[Reversed Direction] You are returning the item to the guest ("Here it is"), not receiving it.',
-            recommendedEn:
-              'Your charger was found safely—here it is.',
+              '[Reversed Direction] You are returning the charger to the guest, not receiving it.',
+            recommendedEn: 'We found your charger safely. Here it is back for you.',
           },
         },
       },
@@ -2544,15 +2494,12 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
             recommendedEn:
               'Have a safe trip home. We look forward to welcoming you again.',
           },
-          'fi3b-sonkeigo': {
-            textEn:
-              'Glad we found it. We eagerly await you forgetting something again!',
-            guestReplyEn:
-              "Wait... you're hoping I forget something again?",
+          'fi3b-sop-context': {
+            textEn: 'How was your stay? Please rest comfortably in your room.',
+            guestReplyEn: 'Wait, I already checked out... anyway, I\'ll head home.',
             mistakeExplanationEn:
-              '[Critical Meaning Error] Saying you look forward to the guest "forgetting something again" is very rude! Offer a warm farewell and invite them back.',
-            recommendedEn:
-              'We look forward to welcoming you back again.',
+              '[Context Error] This guest has already checked out; wish them a safe journey home instead.',
+            recommendedEn: 'Please have a safe journey home. We look forward to welcoming you again.',
           },
         },
       },
@@ -2613,16 +2560,6 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
             guestReplyEn:
               "Yes, here is my driver's license. How much is two nights total?",
           },
-          'hk1b-baito': {
-            textEn:
-              'Gotcha! For the register part, got a license or something?',
-            guestReplyEn:
-              "Here is my driver's license. How much is the total?",
-            mistakeExplanationEn:
-              '[Too Casual] "Gotcha!" and "or something" do not fit hotel reception standards.',
-            recommendedEn:
-              'Certainly. May I please check your photo ID to register?',
-          },
           'hk1b-sop': {
             textEn:
               'Just your name is enough; no photo ID verification is needed.',
@@ -2632,6 +2569,16 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
               '[ID Verification SOP] Verifying the guest\'s photo ID in ID Verification is required when registering a booking.',
             recommendedEn:
               'May I please inspect your photo ID to register your booking?',
+          },
+          'hk1b-baito': {
+            textEn:
+              'Gotcha! For the register part, got a license or something?',
+            guestReplyEn:
+              "Here is my driver's license. How much is the total?",
+            mistakeExplanationEn:
+              '[Too Casual] "Gotcha!" and "or something" do not fit hotel reception standards.',
+            recommendedEn:
+              'Certainly. May I please check your photo ID to register?',
           },
         },
       },
@@ -2764,16 +2711,6 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
             guestReplyEn:
               'I see. Will that deposit be refunded later?',
           },
-          'hk2-baito': {
-            textEn:
-              'Deposit thing is ¥20,000 a night—that cool with you?',
-            guestReplyEn:
-              'Um... is it refunded when I check out?',
-            mistakeExplanationEn:
-              '[Too Casual] Using "Deposit thing" and "cool with you?" lacks polish when explaining hotel deposit rules.',
-            recommendedEn:
-              'We collect a ¥20,000 per-night security deposit.',
-          },
           'hk2-wrong-proc': {
             textEn:
               'The deposit is ¥20,000 per night, and it is a non-refundable admin fee.',
@@ -2783,6 +2720,16 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
               '[Deposit SOP Error] A security deposit is NOT a non-refundable admin fee—it must be refunded or settled against incidental charges at check-out!',
             recommendedEn:
               'The deposit is refunded upon check-out after deducting any incidental room charges.',
+          },
+          'hk2-baito': {
+            textEn:
+              'Deposit thing is ¥20,000 a night—that cool with you?',
+            guestReplyEn:
+              'Um... is it refunded when I check out?',
+            mistakeExplanationEn:
+              '[Too Casual] Using "Deposit thing" and "cool with you?" lacks polish when explaining hotel deposit rules.',
+            recommendedEn:
+              'We collect a ¥20,000 per-night security deposit.',
           },
         },
       },
@@ -2835,14 +2782,12 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
             recommendedEn:
               'With the two-night ¥40,000 deposit added, the total comes to ¥200,000.',
           },
-          'hk2c-baito': {
-            textEn:
-              'Everything altogether becomes ¥200,000, okay?',
+          'hk2c-time-baito': {
+            textEn: 'Altogether it becomes ¥200,000—was that okay earlier?',
             guestReplyEn: 'Yes, ¥200,000. How do I pay?',
             mistakeExplanationEn:
-              '[Too Casual] "Altogether becomes" sounds unprofessional for a ¥200,000 transaction.',
-            recommendedEn:
-              'The total comes to ¥200,000.',
+              '[Tense Error] Avoid past-tense phrasing when quoting the current total including deposit.',
+            recommendedEn: 'The room charge is ¥160,000 and the deposit is ¥40,000, totaling ¥200,000.',
           },
         },
       },
@@ -2900,15 +2845,12 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
             recommendedEn:
               'Here is your deposit receipt. Please keep it safely.',
           },
-          'hk2e-sonkeigo': {
-            textEn:
-              'I gratefully keep your deposit receipt from you—have a nice sleep.',
-            guestReplyEn:
-              "Wait, I'm the one keeping the receipt, right...? Thank you.",
+          'hk2e-direction': {
+            textEn: 'I will take custody of your deposit receipt. Enjoy your rest.',
+            guestReplyEn: 'Wait, I\'m the one keeping the receipt, right...?',
             mistakeExplanationEn:
-              '[Reversed Direction] You are handing the deposit receipt to the guest ("Here is your deposit receipt"), not keeping it.',
-            recommendedEn:
-              'Here is your deposit confirmation receipt.',
+              '[Reversed Direction] Hand the deposit statement to the guest instead of saying you receive it.',
+            recommendedEn: 'Here is your deposit receipt and booking confirmation. We await your arrival.',
           },
         },
       },
@@ -2941,16 +2883,6 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
             guestReplyEn:
               'Great! What do I need to show to register my booking?',
           },
-          'hk3-sonkeigo': {
-            textEn:
-              'I humbly inspect the mountain, then you receive a quiet room from yourself.',
-            guestReplyEn:
-              'Um... do you need to see my passport?',
-            mistakeExplanationEn:
-              '[Reversed Subject & Awkward] Use "We have a quiet high-floor Mountain View room available."',
-            recommendedEn:
-              'We have a quiet room available on the 5th floor or higher.',
-          },
           'hk3-wrong-proc': {
             textEn:
               'Rooms are open, though we cannot guarantee the floor or view until arrival.',
@@ -2960,6 +2892,13 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
               '[Reservation SOP Violation] Check the PMS Room Rack for available 5F–6F rooms and record the Mountain View request properly!',
             recommendedEn:
               'We can reserve a quiet room on the 5th floor or higher for you.',
+          },
+          'hk3-sop-context': {
+            textEn: 'We have high-floor Smoking rooms, but Non-Smoking is fully booked.',
+            guestReplyEn: 'Um... are there really no Non-Smoking rooms? Could you check again?',
+            mistakeExplanationEn:
+              '[PMS Check Violation] Always verify real-time Non-Smoking availability in the PMS before declining a guest.',
+            recommendedEn: 'Let me check availability for a Non-Smoking Mountain View room on floor 5 or higher.',
           },
         },
       },
@@ -2981,14 +2920,12 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
             recommendedEn:
               'May I please inspect your passport and note your arrival time?',
           },
-          'hk3b-sonkeigo': {
-            textEn:
-              'I myself present my passport and arrive at 16:00.',
+          'hk3b-direction': {
+            textEn: 'I will present your passport and arrive at 16:00.',
             guestReplyEn: 'You mean my passport, right? Here it is, arriving at 16:00.',
             mistakeExplanationEn:
-              '[Reversed Direction] Request the guest\'s passport and arrival time.',
-            recommendedEn:
-              'May I please see your passport?',
+              '[Reversed Subject] Request the guest\'s passport and ask for their estimated arrival time.',
+            recommendedEn: 'May I inspect your passport and confirm your estimated arrival time?',
           },
         },
       },
@@ -3012,14 +2949,12 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
             recommendedEn:
               'At ¥60,000 per night, two nights come to ¥120,000.',
           },
-          'hk3c-baito': {
-            textEn:
-              'Two nights part turns into ¥120,000, okay?',
-            guestReplyEn: "Yes, ¥120,000. Can I pay by card?",
+          'hk3c-time-baito': {
+            textEn: 'Two nights becomes ¥120,000—was that okay earlier?',
+            guestReplyEn: 'Yes, ¥120,000. Can I pay by card?',
             mistakeExplanationEn:
-              '[Too Casual] Sounds overly informal at the hotel reservation desk.',
-            recommendedEn:
-              'Two nights total ¥120,000.',
+              '[Tense Error] Avoid past-tense phrasing when quoting the room rate right now.',
+            recommendedEn: 'Your two-night stay in a Mountain View Twin is ¥120,000.',
           },
         },
       },
@@ -3077,15 +3012,12 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
             recommendedEn:
               'Here is your passport. We look forward to welcoming you at 16:00.',
           },
-          'hk3e-sonkeigo': {
-            textEn:
-              'I have kept your passport from myself; at 16:00 I shall arrive.',
-            guestReplyEn:
-              "Wait, I'm getting my passport back, right...? Thanks.",
+          'hk3e-direction': {
+            textEn: 'I have kept your passport and look forward to 16:00.',
+            guestReplyEn: 'Wait, I\'m getting my passport back, right...?',
             mistakeExplanationEn:
-              '[Reversed Subject] Staff return the passport to the guest ("Here is your passport"), rather than keeping it.',
-            recommendedEn:
-              'Here is your passport back.',
+              '[Reversed Direction] Return the passport and hand over the confirmation slip to the guest.',
+            recommendedEn: 'Here is your passport back along with your reservation confirmation. See you at 16:00.',
           },
         },
       },
@@ -3122,15 +3054,6 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
             guestReplyEn:
               'Yes, here is my passport. Do you need a guarantee card too?',
           },
-          'hk4-sonkeigo': {
-            textEn:
-              'I myself am scanned by your passport—please take it out.',
-            guestReplyEn: 'Um... here is my passport. Do I need a card too?',
-            mistakeExplanationEn:
-              '[Reversed Subject] Staff inspect the guest\'s passport ("Allow me to verify your passport").',
-            recommendedEn:
-              'May I please inspect your passport?',
-          },
           'hk4-wrong-proc': {
             textEn:
               'Since you already pre-paid, no passport check is needed—here is your key.',
@@ -3140,6 +3063,15 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
               '[Legal SOP Violation] International guests\' passports MUST be verified under Japanese law!',
             recommendedEn:
               'As required by law, please present your passport.',
+          },
+          'hk4-sonkeigo': {
+            textEn:
+              'I myself am scanned by your passport—please take it out.',
+            guestReplyEn: 'Um... here is my passport. Do I need a card too?',
+            mistakeExplanationEn:
+              '[Reversed Subject] Staff inspect the guest\'s passport ("Allow me to verify your passport").',
+            recommendedEn:
+              'May I please inspect your passport?',
           },
         },
       },
@@ -3152,15 +3084,6 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
             guestReplyEn:
               'Here is my card. How much will be held as pre-authorization?',
           },
-          'hk4b-baito': {
-            textEn:
-              'Yeah, could I grab your card part just in case?',
-            guestReplyEn: 'Here is my card. How much gets held?',
-            mistakeExplanationEn:
-              '[Too Casual] "Card part just in case" sounds unprofessional.',
-            recommendedEn:
-              'Please present a credit card for your incidental guarantee.',
-          },
           'hk4b-sop': {
             textEn:
               'Since your room is pre-paid, no credit card is needed at all.',
@@ -3170,6 +3093,13 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
               '[SOP Violation] The property requires a ¥20,000 credit card pre-authorization hold for incidental room charges.',
             recommendedEn:
               'We ask for a credit card as an incidental guarantee.',
+          },
+          'hk4b-time-baito': {
+            textEn: 'Yeah, was it okay if I grabbed your card earlier too?',
+            guestReplyEn: 'Here is my card. How much gets held?',
+            mistakeExplanationEn:
+              '[Tense Error] Avoid past-tense phrasing when politely requesting a card for pre-authorization.',
+            recommendedEn: 'May I also borrow your credit card for the pre-authorization hold?',
           },
         },
       },
@@ -3214,15 +3144,6 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
             guestReplyEn:
               'Understood, that is reassuring. Please go ahead with the ¥20,000 pre-auth.',
           },
-          'hk4c2-baito': {
-            textEn:
-              "If you don't spend anything, it cancels itself automatically, no worries!",
-            guestReplyEn: 'Okay... please process the pre-auth.',
-            mistakeExplanationEn:
-              '[Too Casual] "Cancels itself" and "no worries!" lack polish.',
-            recommendedEn:
-              'If there are no incidental charges, the hold will be released in full.',
-          },
           'hk4c2-wrong-proc': {
             textEn:
               'Yes, even if unused, we keep it as a service fee.',
@@ -3232,6 +3153,15 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
               '[Pre-Auth SOP Error] Unused pre-authorizations are always released 100% with zero fees.',
             recommendedEn:
               'If there are no extra charges, the hold is released in full.',
+          },
+          'hk4c2-baito': {
+            textEn:
+              "If you don't spend anything, it cancels itself automatically, no worries!",
+            guestReplyEn: 'Okay... please process the pre-auth.',
+            mistakeExplanationEn:
+              '[Too Casual] "Cancels itself" and "no worries!" lack polish.',
+            recommendedEn:
+              'If there are no incidental charges, the hold will be released in full.',
           },
         },
       },
@@ -3261,14 +3191,12 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
             recommendedEn:
               'Breakfast starts at 07:00 on 1F, and 2F Onsen is open 15:00–22:00 and 06:00–10:00.',
           },
-          'hk4e-sonkeigo': {
-            textEn:
-              'I myself bathe in the 2F Onsen now—here is your key.',
-            guestReplyEn: 'Huh? Anyway, thanks. What about room towels and lockers?',
+          'hk4e-direction': {
+            textEn: 'I will take custody of your key. Please enjoy your stay.',
+            guestReplyEn: 'Huh? You\'re handing the key to me, right? What about towels?',
             mistakeExplanationEn:
-              '[Reversed Subject] Invite the guest to enjoy the facility, not yourself.',
-            recommendedEn:
-              'Please feel free to enjoy the hot spring bath on the 2nd floor.',
+              '[Reversed Direction] Hand the room key to the guest rather than saying you take custody of it.',
+            recommendedEn: 'Here is your room key. Breakfast is 1F at 07:00, Onsen 2F 15:00–22:00 & 06:00–10:00.',
           },
         },
       },
@@ -3334,16 +3262,14 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
             textEn:
               'Welcome. May I kindly ask your name and verify your photo ID?',
             guestReplyEn:
-              "I'm Sato, here is my license. Can you find my booking?",
+              "I'm {guest_name}, here is my license. Can you find my booking?",
           },
-          'hk5-baito': {
-            textEn:
-              'Can I get your name and license part real quick?',
-            guestReplyEn: "Uh, I'm Sato. Here's my license.",
+          'hk5-time-baito': {
+            textEn: 'Was it okay to get your name and license earlier?',
+            guestReplyEn: 'Uh, here is my driver\'s license.',
             mistakeExplanationEn:
-              '[Too Casual] Using "license part" and "real quick" does not meet hotel reception standards.',
-            recommendedEn:
-              'Welcome. May I please confirm your name and verify your photo ID?',
+              '[Tense Error] Avoid past-tense phrasing when requesting name and ID at check-in.',
+            recommendedEn: 'Welcome! May I please have your name and photo ID?',
           },
           'hk5-sonkeigo': {
             textEn:
@@ -3361,18 +3287,9 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
         choices: {
           'hk5b-keigo': {
             textEn:
-              'Yes, Sato, we have your pay-at-hotel Twin booking for one night.',
+              'Yes, {guest_name}, we have your pay-at-hotel Twin booking for one night.',
             guestReplyEn:
               'Glad to hear! What is the total for one night?',
-          },
-          'hk5b-baito': {
-            textEn:
-              'Yeah Sato, it turns into a pay-here Twin one-night part.',
-            guestReplyEn: 'Okay... how much is one night?',
-            mistakeExplanationEn:
-              '[Too Casual] "Turns into a pay-here ... part" lacks front-desk polish.',
-            recommendedEn:
-              'Yes, Sato, we have your pay-at-hotel Twin reservation for one night.',
           },
           'hk5b-wrong-proc': {
             textEn:
@@ -3382,6 +3299,15 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
               '[Reservation SOP Error] Pay-at-hotel bookings remain valid and accept cash or card.',
             recommendedEn:
               'We confirm your pay-at-hotel reservation is ready.',
+          },
+          'hk5b-baito': {
+            textEn:
+              'Yeah {guest_name}, it turns into a pay-here Twin one-night part.',
+            guestReplyEn: 'Okay... how much is one night?',
+            mistakeExplanationEn:
+              '[Too Casual] "Turns into a pay-here ... part" lacks front-desk polish.',
+            recommendedEn:
+              'Yes, {guest_name}, we have your pay-at-hotel Twin reservation for one night.',
           },
         },
       },
@@ -3394,15 +3320,6 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
             guestReplyEn:
               '¥60,000, got it. I will pay with ¥70,000 in cash.',
           },
-          'hk5c-baito': {
-            textEn:
-              'One-night part becomes ¥60,000, sound alright?',
-            guestReplyEn: 'Yes, here is ¥70,000 in cash.',
-            mistakeExplanationEn:
-              '[Too Casual] Avoid "One-night part becomes" at reception.',
-            recommendedEn:
-              'The Twin Bedroom for one night comes to ¥60,000.',
-          },
           'hk5c-math-rate': {
             textEn:
               'One night is ¥65,000, so we will collect that in cash.',
@@ -3411,6 +3328,13 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
               '[Room Rate Error] The confirmed reservation rate is ¥60,000 per night.',
             recommendedEn:
               'The Twin Bedroom for one night is ¥60,000.',
+          },
+          'hk5c-time-baito': {
+            textEn: 'One night becomes ¥60,000—was that okay earlier?',
+            guestReplyEn: 'Yes, here is ¥70,000 in cash.',
+            mistakeExplanationEn:
+              '[Tense Error] Quote the current room rate politely without past-tense phrasing.',
+            recommendedEn: 'Your one-night Twin room charge is ¥60,000.',
           },
         },
       },
@@ -3470,14 +3394,12 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
             recommendedEn:
               'Here are ¥10,000 change and your room key. Onsen is open until 22:00.',
           },
-          'hk5e-sonkeigo': {
-            textEn:
-              'I keep your ¥10,000 change, and I am sleeping now.',
+          'hk5e-direction': {
+            textEn: 'I have received ¥10,000 in change. I myself shall rest.',
             guestReplyEn: 'Um... I get to take my change, right?',
             mistakeExplanationEn:
-              '[Reversed Subject & Direction] Hand the change to the guest and wish them a comfortable rest.',
-            recommendedEn:
-              'Here is your ¥10,000 change. Please have a comfortable rest.',
+              '[Reversed Direction & Subject] Hand the ¥10,000 change to the guest and wish the guest a good rest.',
+            recommendedEn: 'Here is your ¥10,000 change, receipt, and key. Onsen until 22:00, breakfast 1F 07:00.',
           },
         },
       },
@@ -3539,15 +3461,6 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
             guestReplyEn:
               'What a relief! What do I need to register a walk-in?',
           },
-          'hk6-baito': {
-            textEn:
-              'Evening! One Non-Smoking Twin room just turned open!',
-            guestReplyEn: 'Great! What should I hand over?',
-            mistakeExplanationEn:
-              '[Too Casual] Greeting sounds overly casual for a hotel reception desk.',
-            recommendedEn:
-              'A Non-Smoking Twin room is available tonight.',
-          },
           'hk6-wrong-proc': {
             textEn:
               'Since it is past 22:00, walk-in registration is closed tonight.',
@@ -3557,6 +3470,15 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
               '[Front Desk SOP Violation] As long as Clean rooms are available in the PMS, late-night walk-in guests must be assisted and registered in the PMS!',
             recommendedEn:
               'We do have rooms available and would be glad to check you in tonight.',
+          },
+          'hk6-baito': {
+            textEn:
+              'Evening! One Non-Smoking Twin room just turned open!',
+            guestReplyEn: 'Great! What should I hand over?',
+            mistakeExplanationEn:
+              '[Too Casual] Greeting sounds overly casual for a hotel reception desk.',
+            recommendedEn:
+              'A Non-Smoking Twin room is available tonight.',
           },
         },
       },
@@ -3569,23 +3491,19 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
             guestReplyEn:
               'Here is my passport. How much are the room and deposit?',
           },
-          'hk6b-baito': {
-            textEn:
-              'Can I grab your passport part right here real quick?',
-            guestReplyEn: "Here's my passport. How much is the room?",
+          'hk6b-time-baito': {
+            textEn: 'Was it okay to grab your passport over here earlier?',
+            guestReplyEn: 'Here\'s my passport. How much is the room?',
             mistakeExplanationEn:
-              '[Too Casual] "Grab your passport part real quick" is inappropriate at reception.',
-            recommendedEn:
-              'May I please inspect your passport to register your stay?',
+              '[Tense Error] Avoid past-tense phrasing when requesting the guest\'s passport now.',
+            recommendedEn: 'May I please inspect your passport for walk-in registration?',
           },
-          'hk6b-sonkeigo': {
-            textEn:
-              'I myself show my passport for you to inspect.',
+          'hk6b-direction': {
+            textEn: 'Please kindly view my own passport right now.',
             guestReplyEn: 'You mean my passport, right? Here it is.',
             mistakeExplanationEn:
-              '[Reversed Subject] Request to inspect the guest\'s passport.',
-            recommendedEn:
-              'May I please inspect your passport?',
+              '[Reversed Subject] Request to inspect the guest\'s passport, not your own.',
+            recommendedEn: 'May I please inspect your passport for walk-in registration?',
           },
         },
       },
@@ -3629,15 +3547,6 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
             guestReplyEn:
               'That is reassuring! Please process it with this card.',
           },
-          'hk6c2-baito': {
-            textEn:
-              'I will swipe the card part, and deposit returns later!',
-            guestReplyEn: 'Yes... please charge this card.',
-            mistakeExplanationEn:
-              '[Too Casual] "Swipe the card part" lacks hotel polish.',
-            recommendedEn:
-              'We accept credit cards, and the deposit is refunded at check-out.',
-          },
           'hk6c2-wrong-proc': {
             textEn:
               'The ¥20,000 deposit is a late-night fee and non-refundable.',
@@ -3647,6 +3556,15 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
               '[Deposit SOP Error] Security deposits are always refunded at check-out if unused.',
             recommendedEn:
               'The deposit is settled or refunded upon check-out.',
+          },
+          'hk6c2-baito': {
+            textEn:
+              'I will swipe the card part, and deposit returns later!',
+            guestReplyEn: 'Yes... please charge this card.',
+            mistakeExplanationEn:
+              '[Too Casual] "Swipe the card part" lacks hotel polish.',
+            recommendedEn:
+              'We accept credit cards, and the deposit is refunded at check-out.',
           },
         },
       },
@@ -3675,14 +3593,12 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
             recommendedEn:
               'Here is your room key. Morning Onsen opens at 06:00 tomorrow.',
           },
-          'hk6e-sonkeigo': {
-            textEn:
-              'I take your key, and at 6 AM I bathe myself.',
-            guestReplyEn: "Wait, I'm taking the room key, right? What else?",
+          'hk6e-direction': {
+            textEn: 'I have received your key. The Onsen opens at 06:00 tomorrow.',
+            guestReplyEn: 'Wait, I\'m taking the room key, right? What else?',
             mistakeExplanationEn:
-              '[Reversed Subject & Direction] Staff hand the room key to the guest and inform them of Onsen hours.',
-            recommendedEn:
-              'Here is your room key. Please have a comfortable rest.',
+              '[Reversed Direction] Return the passport and hand over the receipt and room key to the guest.',
+            recommendedEn: 'Here is your passport, receipt, and key. The Onsen opens 06:00–10:00 tomorrow.',
           },
         },
       },
@@ -3739,22 +3655,13 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
     steps: {
       'step-1': {
         guestLineEn:
-          "Good morning. I'm Watanabe from Room 403, and I'd like to check out now.",
+          "Good morning. I'm {guest_name} from Room 403, and I'd like to check out now.",
         choices: {
           'hk7-keigo': {
             textEn:
-              'Good morning, Watanabe. May I take your key and check your folio?',
+              'Good morning, {guest_name}. May I take your key and check your folio?',
             guestReplyEn:
               'Yes, here is my key. I charged dinner and ski rental to the room.',
-          },
-          'hk7-sonkeigo': {
-            textEn:
-              'I return the room key to you to examine extras.',
-            guestReplyEn: 'Um... please check my dinner and ski rental charges.',
-            mistakeExplanationEn:
-              '[Reversed Direction] The guest returns the key to staff and staff check the folio in the PMS.',
-            recommendedEn:
-              'May I take your room key and verify your incidental charges?',
           },
           'hk7-wrong-proc': {
             textEn:
@@ -3765,6 +3672,13 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
               '[Cashier SOP Violation] Always check room charges (Dinner & Ski Rental) in the PMS before releasing a pre-paid guest!',
             recommendedEn:
               'Allow me to check if any incidental room charges are posted to your account.',
+          },
+          'hk7-direction': {
+            textEn: 'I will return your room key and have you check extra charges.',
+            guestReplyEn: 'Um... please check my dinner and ski rental charges.',
+            mistakeExplanationEn:
+              '[Reversed Subject] At check-out, staff collect the guest\'s key and check the extra charges.',
+            recommendedEn: 'Good morning, {guest_name}. I will take your key and check your statement.',
           },
         },
       },
@@ -3836,14 +3750,12 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
               'Yes, shall we charge this to the credit card on file?',
             guestReplyEn: 'Yes, please use that card.',
           },
-          'hk7c2-baito': {
-            textEn:
-              'Can I just swipe your usual card part right now?',
+          'hk7c2-time-baito': {
+            textEn: 'Was it okay if I swiped your usual card earlier?',
             guestReplyEn: 'Yes... please charge the card.',
             mistakeExplanationEn:
-              '[Too Casual] "Usual card part" sounds unpolished.',
-            recommendedEn:
-              'We will settle it using the credit card on file.',
+              '[Tone & Tense] Avoid casual slang and past-tense phrasing when asking to process a card payment.',
+            recommendedEn: 'Certainly. I will process your payment on your credit card.',
           },
           'hk7c2-sonkeigo': {
             textEn:
@@ -3882,14 +3794,12 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
             recommendedEn:
               'Here is your receipt. We look forward to welcoming you back again.',
           },
-          'hk7e-sonkeigo': {
-            textEn:
-              'Here is your receipt. My own stay was delightful.',
-            guestReplyEn: 'Right...? Thank you.',
+          'hk7e-direction': {
+            textEn: 'I have gratefully received your receipt. Thank you very much.',
+            guestReplyEn: 'Um, the receipt is for me, right? Thank you.',
             mistakeExplanationEn:
-              '[Reversed Subject] Ask about the guest\'s stay ("How was your stay with us?"), rather than talking about staff experience.',
-            recommendedEn:
-              'How was your stay with us this time?',
+              '[Reversed Direction] Hand the receipt to the guest and politely ask how their stay was.',
+            recommendedEn: 'Here is your receipt. How was your stay? We hope to welcome you back.',
           },
         },
       },
@@ -3921,23 +3831,13 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
     steps: {
       'step-1': {
         guestLineEn:
-          "Good morning, I'm Kobayashi from Room 504. I left a deposit at check-in, and I'd like to check out now.",
+          "Good morning, I'm {guest_name} from Room 504. I left a deposit at check-in, and I'd like to check out now.",
         choices: {
           'hk8-keigo': {
             textEn:
-              'Good morning, Kobayashi. May I take your key to settle your folio?',
+              'Good morning, {guest_name}. May I take your key to settle your folio?',
             guestReplyEn:
               'Here is the key. I used the restaurant and ski rental—what happens to my deposit?',
-          },
-          'hk8-baito': {
-            textEn:
-              'Let me peek at that deposit part—toss me the key?',
-            guestReplyEn:
-              'Sure, go ahead. How is the deposit settled?',
-            mistakeExplanationEn:
-              '[Too Casual] "Peek at that deposit part" and "toss me the key" are inappropriate for front-desk staff.',
-            recommendedEn:
-              'May I take your room key and verify your deposit settlement?',
           },
           'hk8-wrong-proc': {
             textEn:
@@ -3948,6 +3848,16 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
               '[Deposit SOP Violation] Only actual charges used (¥15,000) are deducted from the deposit—never forfeit the entire amount!',
             recommendedEn:
               'Only actual charges are deducted, and the remaining balance is refunded to you.',
+          },
+          'hk8-baito': {
+            textEn:
+              'Let me peek at that deposit part—toss me the key?',
+            guestReplyEn:
+              'Sure, go ahead. How is the deposit settled?',
+            mistakeExplanationEn:
+              '[Too Casual] "Peek at that deposit part" and "toss me the key" are inappropriate for front-desk staff.',
+            recommendedEn:
+              'May I take your room key and verify your deposit settlement?',
           },
         },
       },
@@ -3969,14 +3879,12 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
             recommendedEn:
               'We deduct actual charges and refund the remaining balance.',
           },
-          'hk8b-sonkeigo': {
-            textEn:
-              'After deductions, you graciously refund the balance to me.',
-            guestReplyEn: "Wait, it's refunded to me, right...? How much?",
+          'hk8b-direction': {
+            textEn: 'After deducting usage, you will pay us the remaining balance.',
+            guestReplyEn: 'Wait, it\'s refunded to me, right...? How much?',
             mistakeExplanationEn:
-              '[Reversed Subject] The hotel refunds the remaining balance to the guest.',
-            recommendedEn:
-              'We will refund the remaining balance to you.',
+              '[Reversed Refund Direction] The remaining balance is refunded from the hotel to the guest, not paid by the guest.',
+            recommendedEn: 'We will deduct the actual charges and refund the remaining deposit to you.',
           },
         },
       },
@@ -4000,14 +3908,12 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
             recommendedEn:
               '¥40,000 minus ¥15,000 leaves a refund of ¥25,000.',
           },
-          'hk8c-baito': {
-            textEn:
-              'So the money-back part ends up at ¥25,000, cool?',
+          'hk8c-time-baito': {
+            textEn: 'Your refund becomes ¥25,000—was that okay earlier?',
             guestReplyEn: 'Yes, ¥25,000. Do I get an itemized receipt?',
             mistakeExplanationEn:
-              '[Too Casual] "Money-back part" and "cool?" are unprofessional at the cashier desk.',
-            recommendedEn:
-              'The remaining balance of ¥25,000 will be refunded to you.',
+              '[Tense Error] Avoid past-tense phrasing when quoting the refund amount right now.',
+            recommendedEn: 'After ¥15,000 in charges, we will refund ¥25,000 to you.',
           },
         },
       },
@@ -4019,15 +3925,6 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
               'Yes, we will prepare your ¥25,000 refund and itemized receipt right away.',
             guestReplyEn: 'Thank you, please go ahead.',
           },
-          'hk8c2-baito': {
-            textEn:
-              'I will print the receipt part too, hang on a sec.',
-            guestReplyEn: 'Okay... go ahead.',
-            mistakeExplanationEn:
-              '[Too Casual] "Receipt part" and "hang on a sec" lack hotel polish.',
-            recommendedEn:
-              'We will issue your itemized settlement receipt shortly.',
-          },
           'hk8c2-wrong-proc': {
             textEn:
               'We do not issue refund receipts—only verbal confirmation.',
@@ -4037,6 +3934,15 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
               '[Cashier SOP Violation] Every refund settlement requires issuing a receipt in the PMS.',
             recommendedEn:
               'We will issue an itemized refund receipt right away.',
+          },
+          'hk8c2-baito': {
+            textEn:
+              'I will print the receipt part too, hang on a sec.',
+            guestReplyEn: 'Okay... go ahead.',
+            mistakeExplanationEn:
+              '[Too Casual] "Receipt part" and "hang on a sec" lack hotel polish.',
+            recommendedEn:
+              'We will issue your itemized settlement receipt shortly.',
           },
         },
       },
@@ -4065,15 +3971,12 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
             recommendedEn:
               'Here are your ¥25,000 refund and receipt. Please verify the amount.',
           },
-          'hk8e-sonkeigo': {
-            textEn:
-              'I gratefully receive ¥25,000 from you—safe travels home.',
-            guestReplyEn:
-              'Wait, the ¥25,000 is being refunded to me, right...?',
+          'hk8e-direction': {
+            textEn: 'I have received ¥25,000 from you. Have a safe trip home.',
+            guestReplyEn: 'Wait, the ¥25,000 is being refunded to me, right...?',
             mistakeExplanationEn:
-              '[Reversed Direction] You are handing the ¥25,000 refund to the guest, not receiving it.',
-            recommendedEn:
-              'Here is your ¥25,000 refund.',
+              '[Reversed Transaction] The hotel is refunding ¥25,000 to the guest, not collecting it.',
+            recommendedEn: 'Here is your ¥25,000 refund and itemized receipt. How was your stay?',
           },
         },
       },
@@ -4101,7 +4004,7 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
     steps: {
       'step-1': {
         guestLineEn:
-          "Good morning. I'm Budi Santoso from Room 603, checking out. I did not use any paid extra services during my stay.",
+          "Good morning. I'm {guest_name} from Room 603, checking out. I did not use any paid extra services during my stay.",
         choices: {
           'hk9-keigo': {
             textEn: 'Good morning. May I take your room key, please?',
@@ -4114,12 +4017,12 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
               '[Too Casual] "Grab that key real quick" sounds unprofessional at a hotel front desk.',
             recommendedEn: 'Good morning. May I take your room key, please?',
           },
-          'hk9-sonkeigo': {
-            textEn: 'Here, I politely hand you back your key.',
-            guestReplyEn: "Wait, I'm the one handing over the key.",
+          'hk9-direction': {
+            textEn: 'I myself will return the room key to you.',
+            guestReplyEn: 'Wait, I\'m the one handing over the key.',
             mistakeExplanationEn:
               '[Reversed Direction] At check-out, staff receive the room key from the guest.',
-            recommendedEn: 'May I take your room key, please?',
+            recommendedEn: 'Good morning. I will take your room key and verify any extra charges.',
           },
         },
       },
@@ -4165,12 +4068,12 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
             recommendedEn:
               'With zero extras, we will refund your full ¥40,000 deposit.',
           },
-          'hk9c-baito': {
-            textEn: 'Full amount turns into ¥40,000 back—that sound okay?',
+          'hk9c-time-baito': {
+            textEn: 'The full refund becomes ¥40,000—was that okay earlier?',
             guestReplyEn: 'Yes, please process ¥40,000.',
             mistakeExplanationEn:
-              '[Too Casual] Unprofessional when confirming a ¥40,000 full refund.',
-            recommendedEn: 'We will refund the full amount of ¥40,000.',
+              '[Tense Error] Avoid past-tense phrasing when confirming a current full refund.',
+            recommendedEn: 'With no extra charges, we will refund the full ¥40,000.',
           },
         },
       },
@@ -4183,14 +4086,6 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
               'Yes, I will process the full refund and issue an itemized receipt now.',
             guestReplyEn: 'Please go ahead!',
           },
-          'hk9c2-baito': {
-            textEn: 'The refund part might take a bit—mind waiting around?',
-            guestReplyEn: "Um, I'm actually in a bit of a hurry...",
-            mistakeExplanationEn:
-              '[Too Casual & Slow] Avoid delaying the guest unnecessarily; process the refund and receipt right away.',
-            recommendedEn:
-              'I will process the full refund and issue your receipt right now.',
-          },
           'hk9c2-wrong': {
             textEn:
               'Per hotel policy, we never issue receipts for full deposit refunds.',
@@ -4200,6 +4095,14 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
               '[Receipt SOP Violation] Every refund transaction requires issuing a refund receipt in the PMS.',
             recommendedEn:
               'We will process the refund and issue your itemized receipt right now.',
+          },
+          'hk9c2-baito': {
+            textEn: 'The refund part might take a bit—mind waiting around?',
+            guestReplyEn: "Um, I'm actually in a bit of a hurry...",
+            mistakeExplanationEn:
+              '[Too Casual & Slow] Avoid delaying the guest unnecessarily; process the refund and receipt right away.',
+            recommendedEn:
+              'I will process the full refund and issue your receipt right now.',
           },
         },
       },
@@ -4227,13 +4130,12 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
             recommendedEn:
               'Here is your ¥40,000. We look forward to welcoming you again.',
           },
-          'hk9e-sonkeigo': {
-            textEn: 'I accept ¥40,000 from you and politely forbid your return.',
+          'hk9e-direction': {
+            textEn: 'I have received ¥40,000 and eagerly await my next visit.',
             guestReplyEn: 'Um... the ¥40,000 is being refunded to me, right?',
             mistakeExplanationEn:
-              '[Wrong Wording & Direction] Do not reverse who receives the refund, and never say "forbid your return"!',
-            recommendedEn:
-              'We refund your ¥40,000 in full and look forward to welcoming you back.',
+              '[Reversed Direction & Subject] Return the ¥40,000 refund and politely welcome the guest back in the future.',
+            recommendedEn: 'Here is your full ¥40,000 refund and receipt. Have a safe trip home.',
           },
         },
       },
@@ -4268,15 +4170,6 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
               'Certainly, we are glad to store your luggage free at the desk.',
             guestReplyEn: 'Free storage is so helpful!',
           },
-          'hk10-sonkeigo': {
-            textEn: 'You hold onto my bags while I myself guide you around!',
-            guestReplyEn:
-              'Wait, that phrasing sounds strange... could you still help me?',
-            mistakeExplanationEn:
-              '[Reversed Subject] Staff store the guest luggage at the desk politely.',
-            recommendedEn:
-              'Certainly, we are glad to store your luggage free at the desk.',
-          },
           'hk10-wrong-proc': {
             textEn:
               'We cannot store bags after check-out; please use a station locker.',
@@ -4286,6 +4179,15 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
               '[Hospitality SOP Violation] The hotel provides complimentary luggage storage for guests checking out the same day! Log it in the PMS.',
             recommendedEn:
               'Even after check-out, we gladly keep your luggage safely stored at the front desk.',
+          },
+          'hk10-sonkeigo': {
+            textEn: 'You hold onto my bags while I myself guide you around!',
+            guestReplyEn:
+              'Wait, that phrasing sounds strange... could you still help me?',
+            mistakeExplanationEn:
+              '[Reversed Subject] Staff store the guest luggage at the desk politely.',
+            recommendedEn:
+              'Certainly, we are glad to store your luggage free at the desk.',
           },
         },
       },
@@ -4299,15 +4201,6 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
             guestReplyEn:
               'Oh, right outside the hotel! Here is my passport.',
           },
-          'hk10o2-baito': {
-            textEn: 'Just outside the door! Can I see that passport part too?',
-            guestReplyEn:
-              'Sure... here is my passport. Is it to the right outside?',
-            mistakeExplanationEn:
-              '[Too Casual & Missing Details] Mention the right side of the main entrance and the 30-minute shuttle schedule.',
-            recommendedEn:
-              'Outside the main entrance to the right, every 30 minutes. May I check your ID?',
-          },
           'hk10o2-wrong': {
             textEn:
               'Shuttles run hourly from the back exit; no ID check needed.',
@@ -4317,6 +4210,15 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
               '[Wrong Info & SOP] Shuttles depart every 30 minutes from the right of the main entrance, and luggage storage requires ID verification in the PMS.',
             recommendedEn:
               'Outside main entrance right, every 30 minutes. May I check your ID?',
+          },
+          'hk10o2-baito': {
+            textEn: 'Just outside the door! Can I see that passport part too?',
+            guestReplyEn:
+              'Sure... here is my passport. Is it to the right outside?',
+            mistakeExplanationEn:
+              '[Too Casual & Missing Details] Mention the right side of the main entrance and the 30-minute shuttle schedule.',
+            recommendedEn:
+              'Outside the main entrance to the right, every 30 minutes. May I check your ID?',
           },
         },
       },
@@ -4343,15 +4245,12 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
             recommendedEn:
               'Here are your passport and your luggage claim ticket.',
           },
-          'hk10e-sonkeigo': {
-            textEn:
-              'I accept the ticket from you and will take it home myself.',
-            guestReplyEn:
-              "Wait, aren't I supposed to keep the claim ticket?",
+          'hk10e-direction': {
+            textEn: 'I took your claim ticket and will keep it carefully myself.',
+            guestReplyEn: 'Wait, aren\'t I supposed to keep the claim ticket?',
             mistakeExplanationEn:
-              '[Reversed Direction] Hand the luggage claim ticket to the guest so they can collect their bag later.',
-            recommendedEn:
-              'Here are your passport and your luggage claim ticket.',
+              '[Reversed Direction] Hand the luggage claim ticket to the guest so they can pick up their luggage.',
+            recommendedEn: 'Here is your passport back and your luggage claim ticket.',
           },
         },
       },
@@ -4409,20 +4308,12 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
     steps: {
       'step-1': {
         guestLineEn:
-          "Excuse me, I'm Suzuki in Room 401. I'm heading to the 2F Onsen—are towels provided in the changing room? Also, my key card won't open my 1F ski locker.",
+          "Excuse me, I'm {guest_name} in Room 401. I'm heading to the 2F Onsen—are towels provided in the changing room? Also, my key card won't open my 1F ski locker.",
         choices: {
           'hk11-keigo': {
             textEn:
               'We apologize for the trouble. Please bring towels from your room to 2F Onsen.',
             guestReplyEn: 'Oh, I see—bring towels from the room!',
-          },
-          'hk11-baito': {
-            textEn: 'Towel thing is bring from your room—cool?',
-            guestReplyEn: 'Sure... and what about the ski locker key?',
-            mistakeExplanationEn:
-              '[Missing Apology & Casual] Forgot to apologize for the locker key issue and spoke too casually.',
-            recommendedEn:
-              'We apologize for the inconvenience. Please bring towels from your room to the Onsen.',
           },
           'hk11-wrong-proc': {
             textEn:
@@ -4433,6 +4324,13 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
               '[Wrong Info & Poor SOP] At ALPS HOTEL HAKUBA, guests must bring towels from their room to the 2F Onsen, and key issues must be handled right away!',
             recommendedEn:
               'Please bring towels from your room for the Onsen; we will fix your key right away.',
+          },
+          'hk11-time-baito': {
+            textEn: 'So towels are brought from your room—was that okay earlier?',
+            guestReplyEn: 'Sure... and what about the ski locker key?',
+            mistakeExplanationEn:
+              '[Missing Apology & Tense] Apologize for the locker inconvenience first and avoid past-tense phrasing.',
+            recommendedEn: 'We apologize for the trouble. Please bring towels from your room to the 2F Onsen.',
           },
         },
       },
@@ -4445,6 +4343,15 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
               'We will reissue your key right away—may I check your photo ID?',
             guestReplyEn: 'Here is my license—please reissue the key card.',
           },
+          'hk11o2-wrong': {
+            textEn: 'No ID needed—I will just lend you our staff master key.',
+            guestReplyEn:
+              "Wait, isn't lending out a master key without checking ID risky?",
+            mistakeExplanationEn:
+              '[Security Violation] Never hand out a staff master key or skip ID verification when reissuing room keys.',
+            recommendedEn:
+              'May I verify your photo ID so we can reissue a synced room key?',
+          },
           'hk11o2-baito': {
             textEn:
               "Hand over that license part and it'll probably fix itself.",
@@ -4454,15 +4361,6 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
               '[Too Casual & Uncertain] Avoid vague guesses; politely ask for photo ID to reissue the key.',
             recommendedEn:
               'We will reissue your key right away—may I check your photo ID?',
-          },
-          'hk11o2-wrong': {
-            textEn: 'No ID needed—I will just lend you our staff master key.',
-            guestReplyEn:
-              "Wait, isn't lending out a master key without checking ID risky?",
-            mistakeExplanationEn:
-              '[Security Violation] Never hand out a staff master key or skip ID verification when reissuing room keys.',
-            recommendedEn:
-              'May I verify your photo ID so we can reissue a synced room key?',
           },
         },
       },
@@ -4482,14 +4380,6 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
             guestReplyEn:
               'That is reassuring! Great to know the old card is deactivated.',
           },
-          'hk11e-baito': {
-            textEn: 'Here is the new key part—this should open it!',
-            guestReplyEn: 'Okay... what happens to my old card?',
-            mistakeExplanationEn:
-              '[Missing Info] Forgot to confirm that the previous card was deactivated and phrasing is too brief.',
-            recommendedEn:
-              'Here is your new key card. The previous card has been deactivated.',
-          },
           'hk11e-wrong': {
             textEn:
               'Here is your new key—keep using your old card as a spare.',
@@ -4499,6 +4389,14 @@ export const SCENARIO_ENGLISH_TRANSLATIONS: Record<string, ScenarioEnglishBundle
               '[Key SOP Error] Reissuing a key automatically deactivates the old card for guest security.',
             recommendedEn:
               'Here is your new key card. Your old card has been deactivated.',
+          },
+          'hk11e-baito': {
+            textEn: 'Here is the new key part—this should open it!',
+            guestReplyEn: 'Okay... what happens to my old card?',
+            mistakeExplanationEn:
+              '[Missing Info] Forgot to confirm that the previous card was deactivated and phrasing is too brief.',
+            recommendedEn:
+              'Here is your new key card. The previous card has been deactivated.',
           },
         },
       },

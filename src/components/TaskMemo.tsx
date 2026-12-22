@@ -15,6 +15,8 @@ import {
   formatPmsActionLabel,
   formatRoomTypeLabel,
   formatSmokingShort,
+  pickLocalizedPrimary,
+  t3,
 } from '../utils/i18n';
 
 interface TaskMemoProps {
@@ -30,7 +32,7 @@ interface TaskMemoProps {
 }
 
 export const TaskMemo: React.FC<TaskMemoProps> = ({
-  language = 'ja',
+  language = 'id',
   scenario,
   stepIdx,
   activeReservation,
@@ -39,7 +41,8 @@ export const TaskMemo: React.FC<TaskMemoProps> = ({
   showTranslation = false,
   onToggleCollapse,
 }) => {
-  const isEn = language === 'en';
+  const isId = language === 'id';
+  const effectiveShowTranslation = !isId && showTranslation;
   const scenarioPmsStep = scenario.steps.find((s) => s.waitFor === 'pms');
   const scenarioPmsActions = scenarioPmsStep?.requiredPmsActions || [];
   const pastPmsStep =
@@ -53,42 +56,67 @@ export const TaskMemo: React.FC<TaskMemoProps> = ({
   const totalCount = scenarioPmsActions.length;
   const exp = scenario.pmsExpectations;
 
-  const paymentSummary = isEn
-    ? !exp.paymentRequired
-      ? 'Pre-paid / Settled'
-      : exp.isDepositPreAuthOnly
-        ? `Card Pre-Auth (${formatYen(exp.depositAmount ?? exp.totalBill)})`
-        : exp.totalBill < 0
-          ? `Deposit Refund (${formatYen(Math.abs(exp.totalBill))})`
-          : scenario.preferredPayment === 'Cash'
-            ? `Cash · Tendered ${formatYen(scenario.cashTendered ?? exp.totalBill)} (Bill ${formatYen(exp.totalBill)})`
-            : `Credit Card (${formatYen(exp.totalBill)})`
-    : !exp.paymentRequired
-      ? '事前決済済（精算不要）'
-      : exp.isDepositPreAuthOnly
-        ? `カード事前承認 (${formatYen(exp.depositAmount ?? exp.totalBill)})`
-        : exp.totalBill < 0
-          ? `保証金ご返金 (${formatYen(Math.abs(exp.totalBill))})`
-          : scenario.preferredPayment === 'Cash'
-            ? `現金 · お預かり ${formatYen(scenario.cashTendered ?? exp.totalBill)}（請求 ${formatYen(exp.totalBill)}）`
-            : `クレジットカード（${formatYen(exp.totalBill)}）`;
+  const paymentSummary = !exp.paymentRequired
+    ? t3(
+        language,
+        'Sudah Dibayar / Lunas',
+        'Pre-paid / Settled',
+        '事前決済済（精算不要）'
+      )
+    : exp.isDepositPreAuthOnly
+      ? t3(
+          language,
+          `Pra-Otorisasi Kartu (${formatYen(exp.depositAmount ?? exp.totalBill)})`,
+          `Card Pre-Auth (${formatYen(exp.depositAmount ?? exp.totalBill)})`,
+          `カード事前承認 (${formatYen(exp.depositAmount ?? exp.totalBill)})`
+        )
+      : exp.totalBill < 0
+        ? t3(
+            language,
+            `Pengembalian Deposit (${formatYen(Math.abs(exp.totalBill))})`,
+            `Deposit Refund (${formatYen(Math.abs(exp.totalBill))})`,
+            `保証金ご返金 (${formatYen(Math.abs(exp.totalBill))})`
+          )
+        : scenario.preferredPayment === 'Cash'
+          ? t3(
+              language,
+              `Tunai · Diterima ${formatYen(scenario.cashTendered ?? exp.totalBill)} (Tagihan ${formatYen(exp.totalBill)})`,
+              `Cash · Tendered ${formatYen(scenario.cashTendered ?? exp.totalBill)} (Bill ${formatYen(exp.totalBill)})`,
+              `現金 · お預かり ${formatYen(scenario.cashTendered ?? exp.totalBill)}（請求 ${formatYen(exp.totalBill)}）`
+            )
+          : t3(
+              language,
+              `Kartu Kredit (${formatYen(exp.totalBill)})`,
+              `Credit Card (${formatYen(exp.totalBill)})`,
+              `クレジットカード（${formatYen(exp.totalBill)}）`
+            );
 
-  const roomPlanText = isEn
-    ? exp.roomPlanLabelEn ||
-      cleanEmbeddedJapaneseTerms(exp.roomPlanLabel, 'en') ||
-      exp.roomType
-    : exp.roomPlanLabelJa ||
+  const roomPlanText = pickLocalizedPrimary(
+    language,
+    exp.roomPlanLabelJa ||
       exp.roomPlanLabel ||
-      formatRoomTypeLabel(exp.roomType, 'ja');
+      formatRoomTypeLabel(exp.roomType, 'ja'),
+    exp.roomPlanLabelEn ||
+      cleanEmbeddedJapaneseTerms(exp.roomPlanLabel, 'en') ||
+      exp.roomType,
+    exp.roomPlanLabel || exp.roomType,
+    exp.roomType,
+    exp.roomPlanLabelPlayId
+  );
 
-  const summaryBase = isEn
-    ? scenario.memoSummaryEn ||
+  const summaryBase = pickLocalizedPrimary(
+    language,
+    scenario.memoSummaryJa || scenarioPmsStep?.pmsPromptHintJa || '',
+    scenario.memoSummaryEn ||
       scenarioPmsStep?.pmsPromptHintEn ||
       cleanEmbeddedJapaneseTerms(
         scenario.memoSummaryId || scenarioPmsStep?.pmsPromptHintId,
         'en'
-      )
-    : scenario.memoSummaryJa || scenarioPmsStep?.pmsPromptHintJa || '';
+      ),
+    scenario.memoSummaryId || scenarioPmsStep?.pmsPromptHintId || '',
+    '',
+    scenario.memoSummaryPlayId || scenarioPmsStep?.pmsPromptHintPlayId
+  );
 
   const rawSummaryId = scenario.memoSummaryId || scenarioPmsStep?.pmsPromptHintId;
   const summaryId = cleanEmbeddedJapaneseTerms(rawSummaryId, language);
@@ -195,7 +223,7 @@ export const TaskMemo: React.FC<TaskMemoProps> = ({
     scenario.id,
     stepIdx,
     completedPmsActions.length,
-    showTranslation,
+    effectiveShowTranslation,
     language,
     updateScrollMetrics,
   ]);
@@ -312,12 +340,12 @@ export const TaskMemo: React.FC<TaskMemoProps> = ({
 
   return (
     <aside
-      aria-label={isEn ? 'Task Memo' : '対応メモ'}
+      aria-label={t3(language, 'Catatan Tugas', 'Task Memo', '対応メモ')}
       data-testid="floating-task-memo"
       className={
         isCollapsed
           ? 'pointer-events-auto'
-          : 'group/memo w-72 sm:w-80 pixel-panel bg-[#211913]/95 border-2 border-amber-400 text-[#fef6e4] shadow-2xl pointer-events-auto max-h-[220px] sm:max-h-[240px] flex flex-col overflow-hidden'
+          : 'group/memo w-[228px] sm:w-[256px] md:w-[284px] lg:w-[296px] max-w-[calc(100vw-1rem)] landscape:max-w-[44vw] lg:landscape:max-w-[296px] pixel-panel bg-[#211913]/95 border-2 border-amber-400 text-[#fef6e4] shadow-2xl pointer-events-auto max-h-[78dvh] sm:max-h-[calc(100dvh-76px)] flex flex-col min-h-0 overflow-hidden'
       }
     >
       {/* Memo Header (Minimal toggle-only when collapsed; full header when expanded) */}
@@ -326,7 +354,12 @@ export const TaskMemo: React.FC<TaskMemoProps> = ({
           type="button"
           onClick={onToggleCollapse}
           aria-expanded={false}
-          aria-label={isEn ? 'Expand task memo' : '対応メモを開く'}
+          aria-label={t3(
+            language,
+            'Buka catatan tugas',
+            'Expand task memo',
+            '対応メモを開く'
+          )}
           className="pixel-btn bg-[#2e2118]/95 hover:bg-[#4e3a2c] border-2 border-amber-400 text-amber-200 px-2 py-1 text-[11px] font-mono flex items-center gap-0.5 shadow-xl shrink-0"
         >
           <span>[</span>
@@ -334,15 +367,15 @@ export const TaskMemo: React.FC<TaskMemoProps> = ({
           <span>]</span>
         </button>
       ) : (
-        <div className="shrink-0 bg-[#2e2118] border-b-2 border-amber-500/60 px-2.5 py-1.5 flex items-center justify-between gap-2">
+        <div className="shrink-0 bg-[#2e2118] border-b-2 border-amber-500/60 px-2 py-1 sm:px-2.5 sm:py-1.5 flex items-center justify-between gap-1.5">
           <div className="flex items-center gap-1.5 min-w-0">
             <ClipboardList className="w-3.5 h-3.5 text-amber-300 shrink-0" />
-            <span className="font-pixel-jp text-xs font-bold text-amber-200 truncate">
-              {isEn ? 'Task Memo' : '対応メモ'}
+            <span className="font-pixel-jp text-[11px] sm:text-xs font-bold text-amber-200 truncate">
+              {t3(language, 'Catatan Tugas', 'Task Memo', '対応メモ')}
             </span>
             {totalCount > 0 && (
               <span
-                className={`px-1.5 py-0.5 text-[10px] font-bold border tabular-nums ${
+                className={`px-1 py-0.5 text-[9px] sm:text-[10px] font-bold border tabular-nums shrink-0 ${
                   doneCount === totalCount
                     ? 'bg-emerald-950 border-emerald-400 text-emerald-300'
                     : 'bg-[#1a130f] border-amber-600/70 text-amber-300'
@@ -357,7 +390,12 @@ export const TaskMemo: React.FC<TaskMemoProps> = ({
             type="button"
             onClick={onToggleCollapse}
             aria-expanded={true}
-            aria-label={isEn ? 'Collapse task memo' : '対応メモをたたむ'}
+            aria-label={t3(
+              language,
+              'Tutup catatan tugas',
+              'Collapse task memo',
+              '対応メモをたたむ'
+            )}
             className="pixel-btn bg-[#3d2d22] hover:bg-[#4e3a2c] text-amber-200 px-1.5 py-0.5 text-[11px] font-mono flex items-center gap-0.5 shrink-0"
           >
             <span>[</span>
@@ -378,63 +416,72 @@ export const TaskMemo: React.FC<TaskMemoProps> = ({
             onPointerUp={handleBgPointerUp}
             onPointerCancel={handleBgPointerUp}
             data-memo-drag-bg="true"
-            className={`flex-1 min-h-0 p-2.5 pr-3.5 space-y-2 text-[11px] leading-snug overflow-y-auto no-scrollbar ${
+            className={`flex-1 min-h-0 p-1.5 sm:p-2 pr-3 pb-3 space-y-1.5 text-[10px] sm:text-[11px] leading-snug overflow-y-auto no-scrollbar ${
               isDragging ? 'cursor-grabbing select-none' : ''
             }`}
           >
             {/* Guest Specs */}
             <div
               data-memo-drag-bg="true"
-              className="bg-[#16100c] border border-[#4a3525] p-2 space-y-1"
+              className="bg-[#16100c] border border-[#4a3525] p-1.5 sm:p-2 space-y-1"
             >
-            <div className="flex items-center justify-between gap-2">
-              <span className="font-bold text-amber-300 truncate">
+            <div className="flex flex-col gap-0.5 min-w-0">
+              <span className="font-bold text-amber-300 leading-tight break-words">
                 {scenario.guestName}
               </span>
-              <span className="font-mono text-[10px] text-emerald-300 shrink-0">
+              <span className="font-mono text-[9px] sm:text-[10px] text-emerald-300 leading-tight break-all">
                 {activeReservation?.bookingCode ||
                   (scenario.category === 'walkin'
-                    ? isEn
-                      ? 'Walk-in'
-                      : '当日受付'
-                    : isEn
-                      ? 'No Ref'
-                      : '予約番号なし')}
+                    ? t3(language, 'Walk-in', 'Walk-in', '当日受付')
+                    : t3(language, 'Tanpa Kode', 'No Ref', '予約番号なし'))}
               </span>
             </div>
 
-            <div className="flex flex-wrap items-center gap-1.5 text-amber-100/90">
-              <span className="px-1.5 py-0.5 bg-[#2a1f18] border border-[#5c4030]">
+            <div className="flex flex-col items-start gap-1 text-[10px] text-amber-100/90 min-w-0">
+              <span className="px-1.5 py-0.5 bg-[#2a1f18] border border-[#5c4030] leading-tight break-words max-w-full">
                 {roomPlanText} · {formatSmokingShort(exp.smoking, language)}
               </span>
-              <span className="px-1.5 py-0.5 bg-[#2a1f18] border border-[#5c4030]">
-                {isEn
-                  ? `${exp.nights} ${exp.nights === 1 ? 'Night' : 'Nights'}`
-                  : `${exp.nights}泊`}
+              <span className="px-1.5 py-0.5 bg-[#2a1f18] border border-[#5c4030] leading-tight max-w-full">
+                {t3(
+                  language,
+                  `${exp.nights} Malam`,
+                  `${exp.nights} ${exp.nights === 1 ? 'Night' : 'Nights'}`,
+                  `${exp.nights}泊`
+                )}
               </span>
               {exp.highFloor && (
-                <span className="px-1.5 py-0.5 bg-sky-950 border border-sky-500 text-sky-200">
-                  {isEn ? 'High Floor (5F+)' : '高層階 (5F+)'}
+                <span className="px-1.5 py-0.5 bg-sky-950 border border-sky-500 text-sky-200 leading-tight max-w-full">
+                  {t3(
+                    language,
+                    'Lantai Tinggi (5F+)',
+                    'High Floor (5F+)',
+                    '高層階 (5F+)'
+                  )}
                 </span>
               )}
               {exp.quiet && (
-                <span className="px-1.5 py-0.5 bg-emerald-950 border border-emerald-500 text-emerald-200">
-                  {isEn ? 'Quiet Room' : '静かな部屋'}
+                <span className="px-1.5 py-0.5 bg-emerald-950 border border-emerald-500 text-emerald-200 leading-tight max-w-full">
+                  {t3(language, 'Kamar Tenang', 'Quiet Room', '静かな部屋')}
                 </span>
               )}
             </div>
 
-            <div className="text-emerald-200/90">
+            <div className="text-emerald-200/90 text-[10px] leading-snug break-words">
               <span className="text-amber-300/80 font-bold">
-                {isEn ? 'Payment: ' : '精算：'}
+                {t3(language, 'Pembayaran: ', 'Payment: ', '精算：')}
               </span>
               {paymentSummary}
             </div>
 
             {exp.companyReceiptName && (
-              <div className="text-amber-200">
+              <div className="text-amber-200 text-[10px] leading-snug break-words">
                 <span className="text-amber-300 font-bold">
-                  {isEn ? 'Receipt Payee: ' : '領収書宛名：'}
+                  {t3(
+                    language,
+                    'Penerima Struk: ',
+                    'Receipt Payee: ',
+                    '領収書宛名：'
+                  )}
                 </span>
                 <span className="font-bold">
                   {formatCompanyReceiptName(exp.companyReceiptName, language)}
@@ -443,45 +490,51 @@ export const TaskMemo: React.FC<TaskMemoProps> = ({
             )}
 
             {summaryBase && (
-              <div className="pt-1 border-t border-[#3b2a1e] text-amber-100/85">
+              <div className="pt-1 border-t border-[#3b2a1e] text-amber-100/85 text-[10px] leading-snug break-words">
                 {summaryBase}
               </div>
             )}
-            {showTranslation && summaryId && (
-              <div className="text-amber-200/75 text-[10px]">
+            {effectiveShowTranslation && summaryId && (
+              <div className="text-amber-200/75 text-[10px] leading-snug break-words">
                 {summaryId}
               </div>
             )}
           </div>
 
             {/* Live Checklist */}
-            <div data-memo-drag-bg="true" className="space-y-1">
-            <div className="text-[10px] uppercase tracking-wider text-amber-300/80 font-bold">
-              {isEn
-                ? `Procedure Checklist (${doneCount}/${totalCount} PMS)`
-                : `対応手順チェック（${doneCount}/${totalCount} PMS）`}
+            <div data-memo-drag-bg="true" className="space-y-1 pb-1">
+            <div className="text-[9px] sm:text-[10px] uppercase tracking-wider text-amber-300/80 font-bold leading-tight">
+              {t3(
+                language,
+                `Daftar Prosedur (${doneCount}/${totalCount} PMS)`,
+                `Procedure Checklist (${doneCount}/${totalCount} PMS)`,
+                `対応手順チェック（${doneCount}/${totalCount} PMS）`
+              )}
             </div>
 
             <div
-              className={`px-2 py-1 border flex items-center gap-1.5 ${
+              className={`px-1.5 py-1 border flex items-start gap-1.5 text-[10px] leading-snug ${
                 openingDone
                   ? 'bg-emerald-950/60 border-emerald-600/70 text-emerald-200'
                   : 'bg-[#2a1f15] border-amber-400 text-amber-200'
               }`}
             >
-              <span className="font-mono text-xs shrink-0">
+              <span className="font-mono text-[11px] leading-none pt-0.5 shrink-0">
                 {openingDone ? '☑' : '☐'}
               </span>
-              <span>
-                {isEn
-                  ? 'Greet & Assist Guest Request'
-                  : 'お客様のお迎え・ご用件確認'}
+              <span className="min-w-0 break-words">
+                {t3(
+                  language,
+                  'Sambut & Konfirmasi Kebutuhan Tamu',
+                  'Greet & Assist Guest Request',
+                  'お客様のお迎え・ご用件確認'
+                )}
               </span>
             </div>
 
             {hasCalculationStep && (
               <div
-                className={`px-2 py-1 border flex items-center gap-1.5 ${
+                className={`px-1.5 py-1 border flex items-start gap-1.5 text-[10px] leading-snug ${
                   calcDone
                     ? 'bg-emerald-950/60 border-emerald-600/70 text-emerald-200'
                     : calcActive
@@ -489,13 +542,16 @@ export const TaskMemo: React.FC<TaskMemoProps> = ({
                       : 'bg-[#1a130f] border-amber-600/60 text-amber-100/80'
                 }`}
               >
-                <span className="font-mono text-xs shrink-0">
+                <span className="font-mono text-[11px] leading-none pt-0.5 shrink-0">
                   {calcDone ? '☑' : '☐'}
                 </span>
-                <span>
-                  {isEn
-                    ? 'Calculate & Explain Charges'
-                    : '料金計算・ご説明'}
+                <span className="min-w-0 break-words">
+                  {t3(
+                    language,
+                    'Hitung & Jelaskan Biaya',
+                    'Calculate & Explain Charges',
+                    '料金計算・ご説明'
+                  )}
                 </span>
               </div>
             )}
@@ -505,7 +561,7 @@ export const TaskMemo: React.FC<TaskMemoProps> = ({
               return (
                 <div
                   key={act}
-                  className={`px-2 py-1 border flex items-center gap-1.5 ${
+                  className={`px-1.5 py-1 border flex items-start gap-1.5 text-[10px] leading-snug ${
                     done
                       ? 'bg-emerald-950/60 border-emerald-500 text-emerald-200 line-through opacity-85'
                       : stepIdx === pmsStepIndex
@@ -513,12 +569,12 @@ export const TaskMemo: React.FC<TaskMemoProps> = ({
                         : 'bg-[#121c2b]/90 border-[#334e70] text-sky-100/80'
                   }`}
                 >
-                  <span className="font-mono text-xs shrink-0">
+                  <span className="font-mono text-[11px] leading-none pt-0.5 shrink-0">
                     {done ? '☑' : '☐'}
                   </span>
-                  <span>
+                  <span className="min-w-0 break-words">
                     {formatPmsActionLabel(act, language)}
-                    {showTranslation && ` (${formatPmsActionIdLabel(act)})`}
+                    {effectiveShowTranslation && ` (${formatPmsActionIdLabel(act)})`}
                   </span>
                 </div>
               );
@@ -526,7 +582,7 @@ export const TaskMemo: React.FC<TaskMemoProps> = ({
 
             {firstClosingIdx !== -1 && (
               <div
-                className={`px-2 py-1 border flex items-center gap-1.5 ${
+                className={`px-1.5 py-1 border flex items-start gap-1.5 text-[10px] leading-snug ${
                   closingDone
                     ? 'bg-emerald-950/60 border-emerald-600/70 text-emerald-200'
                     : closingActive
@@ -534,13 +590,16 @@ export const TaskMemo: React.FC<TaskMemoProps> = ({
                       : 'bg-[#1a130f] border-amber-600/60 text-amber-100/80'
                 }`}
               >
-                <span className="font-mono text-xs shrink-0">
+                <span className="font-mono text-[11px] leading-none pt-0.5 shrink-0">
                   {closingDone ? '☑' : '☐'}
                 </span>
-                <span>
-                  {isEn
-                    ? 'Hand Over Key/Receipt & Close'
-                    : '鍵・領収書のお渡し・お見送り'}
+                <span className="min-w-0 break-words">
+                  {t3(
+                    language,
+                    'Serahkan Kunci/Struk & Antar Tamu',
+                    'Hand Over Key/Receipt & Close',
+                    '鍵・領収書のお渡し・お見送り'
+                  )}
                 </span>
               </div>
             )}

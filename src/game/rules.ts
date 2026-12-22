@@ -9,6 +9,13 @@ import {
   ShiftStats,
   SmokingPref,
 } from '../types/game';
+import { selectBackgroundOccupants } from '../data/guestPool';
+
+export interface BackgroundOccupants {
+  room203: string;
+  room304: string;
+  room502: string;
+}
 
 export const PMS_ACTION_LABELS: Record<PmsActionType, string> = {
   CREATE_WALKIN: 'ウォークイン登録',
@@ -68,7 +75,11 @@ export function prepareShuffledScenarios(
 /**
  * Builds the initial 20-room grid across Floors 2-6 (4 rooms per floor: x01-x04).
  */
-export function createInitialRooms(): HotelRoom[] {
+export function createInitialRooms(
+  backgroundOccupants?: Partial<BackgroundOccupants>,
+  excludeGuestNames: string[] = []
+): HotelRoom[] {
+  const defaultOccupants = selectBackgroundOccupants(excludeGuestNames);
   const rooms: HotelRoom[] = [];
   for (let floor = 2; floor <= 6; floor++) {
     for (let idx = 1; idx <= 4; idx++) {
@@ -89,15 +100,18 @@ export function createInitialRooms(): HotelRoom[] {
         status = 'Dirty';
       } else if (roomNumber === '203') {
         status = 'Occupied';
-        occupantName = '高橋 健太';
+        occupantName =
+          backgroundOccupants?.room203 ?? defaultOccupants.room203.romajiFull;
       } else if (roomNumber === '304') {
         status = 'Occupied';
-        occupantName = 'Miller David';
+        occupantName =
+          backgroundOccupants?.room304 ?? defaultOccupants.room304.romajiFull;
       } else if (roomNumber === '402') {
         status = 'Dirty';
       } else if (roomNumber === '502') {
         status = 'Occupied';
-        occupantName = '山本 花子';
+        occupantName =
+          backgroundOccupants?.room502 ?? defaultOccupants.room502.romajiFull;
       }
 
       rooms.push({
